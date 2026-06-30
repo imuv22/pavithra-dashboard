@@ -1,0 +1,375 @@
+
+
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Figtree:ital,wght@0,300..900;1,300..900&family=Inter:wght@100..900&family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=Jost:ital,wght@0,100..900;1,100..900&family=Karla:ital,wght@0,200..800;1,200..800&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Public+Sans:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+:root {
+  --toastify-color-info: #3498db;
+  --toastify-color-success: #00df80;
+  --toastify-color-warning: #FFD21E;
+  --toastify-color-error: #F04248;
+
+  --toastify-color-progress-info: var(--toastify-color-info);
+  --toastify-color-progress-success: var(--toastify-color-success);
+  --toastify-color-progress-warning: var(--toastify-color-warning);
+  --toastify-color-progress-error: var(--toastify-color-error);
+}
+
+body {
+  background: #FAFBFF;
+}
+
+.fontSize {
+  font-size: 16px;
+}
+
+.fs2 {
+  font-size: 18px;
+}
+
+.fs3 {
+  font-size: 16px;
+}
+
+.heroText {
+  font-size: 38px;
+}
+
+.btext,
+.btext2 {
+  font-size: 32px;
+}
+
+.highlight {
+  font-size: 23px;
+  color: #343441;
+}
+
+.fyp {
+  display: flex;
+  justify-content: space-between;
+}
+
+.Toastify__toast--success {
+  /* background-image: url("../public/assets/icons/success.svg"); */
+  background-repeat: no-repeat;
+  background-size: 300px;
+  background-position: left;
+  background: '#00CC99';
+}
+
+.Toastify__toast--warning {
+  /* background-image: url("../public/assets/icons/warning.svg");ij */
+  background-repeat: no-repeat;
+  background-size: 300px;
+  background-position: left;
+}
+
+.Toastify__toast--error {
+  /* background-image: url("../public/assets/icons/error.svg"); */
+  background-repeat: no-repeat;
+  background-size: 300px;
+  background-position: left;
+}
+
+button:disabled {
+  opacity: 0.8;
+}
+
+.react-date-picker {
+  border: none !important;
+  background-color: transparent;
+}
+
+/* Remove border from the DatePicker wrapper */
+.react-date-picker__wrapper {
+  border: none !important;
+  background-color: transparent;
+  box-shadow: none;
+  /* Optional: remove box-shadow if present */
+}
+
+
+
+.custom-calendar {
+  border: none;
+  font-family: 'Arial', sans-serif;
+  padding: 20px;
+}
+
+.react-calendar__navigation button {
+  background-color: transparent;
+  border: none;
+  color: #222222;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Poppins';
+  margin-top: 10px;
+  padding: 0 10px;
+}
+
+.react-calendar__navigation button:disabled {
+  color: #ccc;
+}
+
+.react-calendar__navigation button:enabled:hover {
+  cursor: pointer;
+}
+
+.react-calendar__navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.react-calendar__month-view__days__day--weekend {
+  color: #000;
+
+}
+
+.react-calendar__tile--now {
+  background: #E87819;
+  color: white;
+  border-radius: 50%;
+}
+
+.react-calendar__tile--active {
+  background: #E87819;
+  color: white;
+  border-radius: 50%;
+}
+
+.react-calendar__tile {
+  padding: 10px 0;
+  text-align: center;
+  border: none;
+  /* background-color: #fff; */
+}
+
+.react-calendar__tile:enabled:hover {
+  background-color: #eee;
+  border-radius: 50%;
+}
+
+/* Custom Toolbar Styling */
+.ql-toolbar {
+  background-color: #fff;
+  /* Light gray background */
+  border: none;
+  /* Border color */
+  border-top-left-radius: 8px;
+  /* Rounded corners */
+  border-top-right-radius: 8px;
+}
+
+/* Custom Editor Area Styling */
+.ql-editor {
+  min-height: 200px;
+  /* Minimum height of editor */
+  font-family: 'Nunito Sans';
+  /* Custom font */
+  font-size: 14px;
+  /* Font size */
+  color: #081735;
+  /* Text color */
+  padding: 10px;
+  /* Padding inside editor */
+  /* border: 1px solid #E0E2E7;   Border for the editor */
+  border-bottom-left-radius: '8px !important';
+  /* Rounded corners */
+  border-bottom-right-radius: '8px !important';
+  /* Rounded corners */
+  font-weight: 400;
+}
+
+/* Placeholder Styling */
+.ql-editor.ql-blank::before {
+  color: #081735;
+  border: none;
+  /*Border for the editor */
+  border-bottom-left-radius: 8px;
+  /* Rounded corners */
+  border-bottom-right-radius: 8px;
+  /* Rounded corners */
+}
+
+/* Focused Editor Border */
+.ql-container.ql-snow:focus-within {
+  border: 1px solid #007bff;
+  /* Blue border on focus */
+}
+
+/* Remove focus outline */
+.ql-container:focus {
+  outline: none;
+  border: none;
+}
+.ql-container.ql-snow {
+  border: 1px solid #E0E2E7;
+  border-bottom-left-radius: 8px;
+  /* Rounded corners */
+  border-bottom-right-radius: 8px;
+}
+
+
+.customMultiselect {
+  text-align: center;
+  /* Centers text inside the dropdown */
+}
+
+.dropdownContent {
+  display: flex;
+  justify-content: center;
+  /* Centers items horizontally */
+}
+
+.dropdownHeading {
+  text-align: center;
+  /* Centers selected items in the heading */
+}
+
+.dropdownOption {
+  justify-content: center;
+  /* Centers text in the dropdown options */
+}
+
+
+
+
+
+.ql-font-rubik {
+  font-family: 'Rubik', sans-serif;
+}
+.ql-font-poppins {
+  font-family: 'Poppins', sans-serif;
+}
+.ql-font-jost {
+  font-family: 'Jost', sans-serif;
+}
+.ql-font-roboto {
+  font-family: 'Roboto', sans-serif;
+}
+.ql-font-dm-sans {
+  font-family: 'DM Sans', sans-serif;
+}
+.ql-font-inter {
+  font-family: 'Inter', sans-serif;
+}
+.ql-font-public-sans {
+  font-family: 'Public Sans', sans-serif;
+}
+.ql-font-nunito-sans {
+  font-family: 'Nunito Sans', sans-serif;
+}
+
+
+.ql-picker.ql-font .ql-picker-label[data-value="rubik"]::before,
+.ql-picker.ql-font .ql-picker-item[data-value="rubik"]::before {
+  font-family: 'Rubik', sans-serif;
+  content: "Rubik";
+}
+
+.ql-picker.ql-font .ql-picker-label[data-value="poppins"]::before,
+.ql-picker.ql-font .ql-picker-item[data-value="poppins"]::before {
+  font-family: 'Poppins', sans-serif;
+  content: "Poppins";
+}
+
+.ql-picker.ql-font .ql-picker-label[data-value="jost"]::before,
+.ql-picker.ql-font .ql-picker-item[data-value="jost"]::before {
+  font-family: 'Jost', sans-serif;
+  content: "Jost";
+}
+
+.ql-picker.ql-font .ql-picker-label[data-value="inter"]::before,
+.ql-picker.ql-font .ql-picker-item[data-value="inter"]::before {
+  font-family: 'Inter', sans-serif;
+  content: "Inter";
+}
+
+.ql-picker.ql-font .ql-picker-label[data-value="dm-sans"]::before,
+.ql-picker.ql-font .ql-picker-item[data-value="dm-sans"]::before {
+  font-family: 'DM Sans', sans-serif;
+  content: "DM Sans";
+}
+
+.ql-picker.ql-font .ql-picker-label[data-value="public-sans"]::before,
+.ql-picker.ql-font .ql-picker-item[data-value="public-sans"]::before {
+  font-family: 'Public Sans', sans-serif;
+  content: "Public Sans";
+}
+
+.ql-picker.ql-font .ql-picker-label[data-value="nunito-sans"]::before,
+.ql-picker.ql-font .ql-picker-item[data-value="nunito-sans"]::before {
+  font-family: 'Nunito Sans', sans-serif;
+  content: "Nunito Sans";
+}
+
+.ql-picker.ql-font .ql-picker-label[data-value="roboto"]::before,
+.ql-picker.ql-font .ql-picker-item[data-value="roboto"]::before {
+  font-family: 'Roboto', sans-serif;
+  content: "Roboto";
+}
+
+
+
+
+
+
+
+@media screen and (max-width: 1087px) {
+  .btext2 {
+    font-size: 23px;
+  }
+}
+
+@media screen and (max-width: 973px) {
+  .fyp {
+    display: block;
+  }
+
+  .highlight {
+    font-size: 18px;
+  }
+}
+
+@media screen and (max-width: 603px) {
+  .btext2 {
+    font-size: 22px;
+  }
+}
+
+@media screen and (max-width: 525px) {
+  .fontSize {
+    font-size: 15px;
+  }
+
+  .fs2 {
+    font-size: 16.5px;
+  }
+
+  .fs3 {
+    font-size: 15px;
+  }
+
+  .heroText {
+    font-size: 32px;
+  }
+
+  .btext {
+    font-size: 28px;
+    text-align: center;
+  }
+
+  .btext2 {
+    font-size: 19px;
+  }
+}
+
