@@ -324,6 +324,7 @@ const AddProduct = () => {
                 totalstock: 0,
             },
             status: "",
+            isFeaturedOnApp: false,
             shipping: {
                 weight: 0,
                 height: 0,
@@ -460,50 +461,6 @@ const AddProduct = () => {
             Toastify.error("Error uploading images");
         }
     };
-    // const handleImageChange = async (e, index, values) => {
-    //     const files = e.target?.files; // Get all selected files
-    //     if (!files || files.length === 0) return;
-
-    //     try {
-    //         const uploadedImages = []; // Temporary array to store uploaded image URLs
-
-    //         for (const file of files) {
-    //             const body = {
-    //                 key: `${Date.now()}_${file.name}`,
-    //                 fileType: file.type,
-    //                 fileName: file.name,
-    //             };
-
-    //             const { data, status } = await api.getPutSignedUrl(body);
-
-    //             if (status === 200) {
-    //                 await axios.put(data.data?.preSigned, file, {
-    //                     headers: { "Content-Type": file.type },
-    //                 });
-
-    //                 uploadedImages.push(data?.data?.url); // Add the uploaded image URL to the array
-    //             }
-    //         }
-
-    //         // Add the uploaded images to the product at the specified index
-    //         const updatedProducts = values?.map((product, idx) =>
-    //             index === idx
-    //                 ? {
-    //                       ...product,
-    //                       images: [...(product.images || []), ...uploadedImages], // Append new images
-    //                   }
-    //                 : product
-    //         );
-
-    //         setFieldValue("media.photo", updatedProducts);
-
-    //         console.log("Uploaded Images:", uploadedImages);
-    //     } catch (err) {
-    //         console.error("Error uploading files", err);
-    //         toast.error("Error uploading files");
-    //     }
-    // };
-
 
     // Media Video
     const handleVideoChange = async (e, attribute, repo) => {
@@ -611,6 +568,11 @@ const AddProduct = () => {
     };
     const handleCheckFeature = (e) => {
         setFieldValue('features.feature.status', e.target.checked);
+    };
+
+    //handleCheckFeaturedOnApp
+    const handleCheckFeaturedOnApp = (e) => {
+        setFieldValue('isFeaturedOnApp', e.target.checked);
     };
 
     const imageHandler = async () => {
@@ -2391,6 +2353,12 @@ const AddProduct = () => {
                                 Draft
                             </div>
                         </div>
+
+                        {/* App carousel toggle */}
+                        <div className={productStyle.checkBoxStyle} style={{ marginLeft: -10, marginTop: 15 }}>
+                            <CustomizedCheckbox handleCheck={handleCheckFeaturedOnApp} checked={values.isFeaturedOnApp} /> <span>Show on App Home Carousel</span>
+                        </div>
+
                         <div style={{ marginTop: 15 }}>
                             <label className={productStyle.label}>Product Status*</label>
                             <br />
