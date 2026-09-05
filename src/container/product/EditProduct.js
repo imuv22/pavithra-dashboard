@@ -342,7 +342,6 @@ const EditProduct = () => {
                 totalstock: 0,
             },
             status: "",
-            isFeaturedOnApp: false,
             shipping: {
                 weight: 0,
                 height: 0,
@@ -376,7 +375,6 @@ const EditProduct = () => {
                 productName: productsDetailsData?.data?.productName || '',
                 description: productsDetailsData?.data?.description || '',
                 status: productsDetailsData?.data?.status || '',
-                isFeaturedOnApp: productsDetailsData?.data?.isFeaturedOnApp || false,
                 tags: productsDetailsData?.data?.tags || [],
                 media: {
                     photo: productsDetailsData?.data?.media?.photo || [],
@@ -536,7 +534,6 @@ const EditProduct = () => {
                 productName: productsDetailsData?.data?.productName || '',
                 description: productsDetailsData?.data?.description || '',
                 status: productsDetailsData?.data?.status || '',
-                isFeaturedOnApp: productsDetailsData?.data?.isFeaturedOnApp || false,
                 tags: productsDetailsData?.data?.tags || [],
                 media: {
                     photo: productsDetailsData?.data?.media?.photo || [],
@@ -821,11 +818,6 @@ const EditProduct = () => {
     };
     const handleCheckFeature = (e) => {
         setFieldValue('features.feature.status', e.target.checked);
-    };
-
-    //handleCheckFeaturedOnApp
-    const handleCheckFeaturedOnApp = (e) => {
-        setFieldValue('isFeaturedOnApp', e.target.checked);
     };
 
     const imageHandler = async () => {
@@ -2612,12 +2604,6 @@ const EditProduct = () => {
                                 Draft
                             </div>
                         </div>
-
-                        {/* App carousel toggle */}
-                        <div className={productStyle.checkBoxStyle} style={{ marginLeft: -10, marginTop: 15 }}>
-                            <CustomizedCheckbox handleCheck={handleCheckFeaturedOnApp} checked={values.isFeaturedOnApp} /> <span>Show on App Home Carousel</span>
-                        </div>
-
                         <div style={{ marginTop: 15 }}>
                             <label className={productStyle.label}>Product Status*</label>
                             <br />
