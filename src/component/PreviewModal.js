@@ -6,7 +6,9 @@ import orderStyle from '../container/orders/orders.module.css';
 import { saveAs } from 'file-saver'
 
 
-const PreviewModal = ({ open, onClose, data }) => {
+// CHANGE: added optional `title` prop. Default is 'PAN Preview', so every
+// existing usage (PAN card) behaves exactly as before.
+const PreviewModal = ({ open, onClose, data, title = 'PAN Preview' }) => {
   console.log('data', data);
 
   // Function to handle image download
@@ -79,7 +81,8 @@ const PreviewModal = ({ open, onClose, data }) => {
     >
       <Box sx={style}>
         <div className={Styles.notification}>
-          <div className={Styles.notifText}>PAN Preview</div>
+          {/* CHANGE: was hardcoded "PAN Preview" */}
+          <div className={Styles.notifText}>{title}</div>
           <div className={Styles.notificationAll} onClick={onClose}>
             <CancelIcon />
           </div>
@@ -97,7 +100,8 @@ const PreviewModal = ({ open, onClose, data }) => {
          <div onClick={handleDownload} className={orderStyle.downloadingButtonStyle} style={{ marginTop: 20, marginBottom: 20, cursor: 'pointer' }}>
           <DownloadIcon /> Download
         </div>
-        <img src={data} style={{ width: '100%', height: "300px", objectFit: 'cover', minHeight: '20vh' }} alt='Pancard' />
+        {/* CHANGE: alt stays 'Pancard' for the default PAN usage */}
+        <img src={data} style={{ width: '100%', height: "300px", objectFit: 'cover', minHeight: '20vh' }} alt={title === 'PAN Preview' ? 'Pancard' : title} />
       </Box>
     </Modal>
   );

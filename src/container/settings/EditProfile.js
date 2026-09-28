@@ -14,6 +14,8 @@ import { fieldText } from '../../MaterialsUI';
 import { editProfile } from '../../redux/settingSlice';
 import axios from 'axios';
 import ChangePassword from '../../component/ChangePassword';
+// CHANGE: bank transfer details form (new)
+import BankDetailsForm from '../../component/BankDetailsForm';
 
 
 
@@ -241,6 +243,12 @@ const EditProfile = () => {
                     </p>
                 </div>
             </div>
+
+            {/* CHANGE: bank transfer details (new) */}
+            <div style={{ paddingTop: 30 }}>
+                <BankDetailsForm />
+            </div>
+
             {/* <OtpModal
                 open={showModal}
                 desc={` We have sent you an OTP to your  ${maskEmail(user?.email)}, please check and verify.`}

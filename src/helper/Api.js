@@ -1,3 +1,4 @@
+// [ADMIN] /Users/personal/Desktop/pavithra-dashboard/pavithra-dashboard/src/helper/Api.js
 import axios from "axios";
 
 const getToken = async () => {
@@ -347,6 +348,14 @@ class Api {
     }
     addTermsCondition = (data) => {
         return this.init().post('/admin/addTermsAndCondition', data)
+    }
+
+    // ===== NEW: Bank transfer details (used by src/component/BankDetailsForm.js) =====
+    getBankTransferDetails = () => {
+        return this.init().get('/admin/bank-transfer/details')
+    }
+    updateBankTransferDetails = (data) => {
+        return this.init().put('/admin/bank-transfer/details', data)
     }
 
 }
