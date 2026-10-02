@@ -12,6 +12,7 @@ import { MenuItem, Select } from '@mui/material';
 import { useFormik } from 'formik';
 import { ArrowDropDownIcon } from '@mui/x-date-pickers';
 import CustomSeparator from '../../component/CustomizedBreadcrumb';
+import { MTO_STATUSES, currentStatus, getStatusMeta } from '../../helper/madeToOrderStatus';
 
 export const OrderDetails = () => {
     const navigate = useNavigate()
@@ -34,6 +35,22 @@ export const OrderDetails = () => {
     const [copiedPhone, setCopiedPhone] = useState(false);
     const [copiedPaymentid, setCopiedPaymentId] = useState(false);
     const [copiedShippingId, setCopiedShippingId] = useState(false);
+
+    // Order is "made to order" only when every product in it is made to order
+    const orderProducts = ordersDetailsData?.data?.products || [];
+    const isMTO = orderProducts.length > 0 && orderProducts.every((p) => p?.orderType === 'Made to orders');
+
+    // Dropdown options (shared by the desktop card and the tab-view card)
+    const statusMenuItems = isMTO
+        ? MTO_STATUSES.map((s) => (
+            <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>
+        ))
+        : [
+            <MenuItem key="NEW" value="NEW">New</MenuItem>,
+            <MenuItem key="PROCESSING" value="PROCESSING">Processing</MenuItem>,
+            <MenuItem key="SHIPPED" value="SHIPPED">Out for delivery</MenuItem>,
+            <MenuItem key="DELIVERED" value="DELIVERED">Delivered</MenuItem>,
+        ];
 
 
     const openModal = (data) => {
@@ -82,8 +99,13 @@ export const OrderDetails = () => {
     const handleStatusChange = (event) => {
         const selectedStatus = event.target.value;
         if (selectedStatus) {
+            if (selectedStatus === 'CANCELLED' && !window.confirm('Are you sure you want to cancel this order?')) return;
             setFieldValue("status", selectedStatus); // Update Formik state
-            dispatch(updateStatus({ val: { status: selectedStatus }, id: id, orderType: ordersDetailsData?.data?.orderType })); // Trigger API call
+           dispatch(updateStatus({
+    val: { status: selectedStatus },
+    id: id,
+    orderType: isMTO ? 'Made to orders' : ordersDetailsData?.data?.orderType
+})); // Trigger API call// Trigger API call
         } else {
             setValues({
                 status: selectedStatus
@@ -102,7 +124,8 @@ export const OrderDetails = () => {
                     if (item.orderType === 'Ready to ship orders') {
                         setFieldValue("status", lastStatus.name);
                     } else if (item.orderType === 'Made to orders') {
-                        setFieldValue("status", lastStatus.name);
+                        // map old saved values (NEW, PROCESSING, SHIPPED...) to the new made-to-order statuses
+                        setFieldValue("status", currentStatus(item));
                     }
                 }
             });
@@ -301,19 +324,21 @@ export const OrderDetails = () => {
                                     {ordersDetailsData?.data?.products?.map((item, index) => {
                                         const arr = item?.status;
                                         const lastValue = arr?.at(-1);
+                                        const isMTOItem = item?.orderType === 'Made to orders';
+                                        const meta = getStatusMeta(currentStatus(item));
                                         return (
                                             <>
                                                 <div className={orderStyle.info} key={index}>
                                                     <div style={{ width: '35%' }}>
                                                         <div
                                                             style={{
-                                                                backgroundColor: lastValue?.name === 'NEW'
+                                                                backgroundColor: isMTOItem ? meta.bg : (lastValue?.name === 'NEW'
                                                                     ? "#4A4C561A" : lastValue?.name === 'PROCESSING'
                                                                         ? '#F439391A' : lastValue?.name === 'DELIVERED'
-                                                                            ? '#EAF8FF' : '#3250FF1A',
+                                                                            ? '#EAF8FF' : '#3250FF1A'),
                                                                 width: '80%',
                                                                 borderRadius: 10,
-                                                                height: 30,
+                                                                minHeight: 30,
                                                                 alignContent: 'center',
                                                                 justifyContent: 'center',
                                                                 display: 'flex',
@@ -321,7 +346,9 @@ export const OrderDetails = () => {
                                                                 // marginLeft: 20,
                                                                 alignSelf: 'center',
                                                                 paddingLeft: 7,
-                                                                paddingRight: 7
+                                                                paddingRight: 7,
+                                                                paddingTop: 3,
+                                                                paddingBottom: 3
                                                             }}
                                                         >
                                                             <span
@@ -333,15 +360,15 @@ export const OrderDetails = () => {
                                                                     letterSpacing: 0.1,
                                                                     textAlign: 'center',
                                                                     // textTransform: 'capitalize',
-                                                                    color: lastValue?.name === 'NEW'
+                                                                    color: isMTOItem ? meta.color : (lastValue?.name === 'NEW'
                                                                         ? "#4A4C56" : lastValue?.name === 'PROCESSING'
                                                                             ? '#F86624' : lastValue?.name === 'DELIVERED'
-                                                                                ? '#2BB2FE' : '#3250FF',
+                                                                                ? '#2BB2FE' : '#3250FF'),
                                                                 }}
-                                                            >{lastValue?.name === 'NEW'
+                                                            >{isMTOItem ? meta.label : (lastValue?.name === 'NEW'
                                                                 ? "New" : lastValue?.name === 'PROCESSING'
                                                                     ? 'Processing' : lastValue?.name === 'DELIVERED'
-                                                                        ? 'Delivered' : 'Out for delivery'}
+                                                                        ? 'Delivered' : 'Out for delivery')}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -550,12 +577,10 @@ export const OrderDetails = () => {
                                     name="status"
                                     value={values.status}
                                     onChange={handleStatusChange} // Custom handler
+                                    MenuProps={{ PaperProps: { style: { maxHeight: '60vh' } } }}
                                 >
                                     <MenuItem value="">Select</MenuItem>
-                                    <MenuItem value="NEW">New</MenuItem>
-                                    <MenuItem value="PROCESSING">Processing</MenuItem>
-                                    <MenuItem value="SHIPPED">Out for delivery</MenuItem>
-                                    <MenuItem value="DELIVERED">Delivered</MenuItem>
+                                    {statusMenuItems}
                                 </Select>
                             </div>
 
@@ -642,12 +667,10 @@ export const OrderDetails = () => {
                                         name="status"
                                         value={values.status}
                                         onChange={handleStatusChange} // Custom handler
+                                        MenuProps={{ PaperProps: { style: { maxHeight: '60vh' } } }}
                                     >
                                         <MenuItem value="">Select</MenuItem>
-                                        <MenuItem value="NEW">New</MenuItem>
-                                        <MenuItem value="PROCESSING">Processing</MenuItem>
-                                        <MenuItem value="SHIPPED">Out for delivery</MenuItem>
-                                        <MenuItem value="DELIVERED">Delivered</MenuItem>
+                                        {statusMenuItems}
                                     </Select>
                                 </div>
 

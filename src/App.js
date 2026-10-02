@@ -44,7 +44,7 @@ import AddTermsCondition from './container/termsAndCondition/AddTermsCondition';
 import { Orders } from './container/orders/Orders';
 import { OrderDetails } from './container/orders/OrderDetails';
 import { MultiProductOrderDetails } from './container/orders/MultiProdOrders';
-
+import Offers from "./container/Offers/Offers";
 function App() {
   return (
     <ThemeProvider theme={theme}>
@@ -98,6 +98,7 @@ function App() {
             <Route path='/notification/Notifications' element={<Notifications />} />
             <Route path='/settings/EditProfile' element={<EditProfile />} />
             <Route path='/termsAndCondition/AddTermsCondition' element={<AddTermsCondition />} />
+            <Route path="/offers" element={<Offers />} />
           </Routes>
         </Layout>
       </BrowserRouter>

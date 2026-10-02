@@ -1,4 +1,3 @@
-// [ADMIN] /Users/personal/Desktop/pavithra-dashboard/pavithra-dashboard/src/helper/Api.js
 import axios from "axios";
 
 const getToken = async () => {
@@ -16,9 +15,9 @@ class Api {
         // this.api_url = process.env.NODE_ENV === "development" ? "https://admin.kingster.edu.in/pavitra/api" : `https://admin.kingster.edu.in/pavitra/api`;
 
         // Remote/production backend (currently missing the featured-products route — not deployed yet):
-        // this.api_url = process.env.NODE_ENV === "development" ? "https://pavithra-backend.duckdns.org/api" : `https://pavithra-backend.duckdns.org/api`;
+        this.api_url = process.env.NODE_ENV === "development" ? "https://pavithra-api.duckdns.org/api" : `https://pavithra-api.duckdns.org/api`;
 
-        this.api_url = process.env.NODE_ENV === "development" ? "http://localhost:4000/api" : `http://localhost:4000/api`;
+        // this.api_url = process.env.NODE_ENV === "development" ? "http://localhost:4000/api" : `http://localhost:4000/api`;
     }
 
     init = (type) => {
@@ -348,14 +347,6 @@ class Api {
     }
     addTermsCondition = (data) => {
         return this.init().post('/admin/addTermsAndCondition', data)
-    }
-
-    // ===== NEW: Bank transfer details (used by src/component/BankDetailsForm.js) =====
-    getBankTransferDetails = () => {
-        return this.init().get('/admin/bank-transfer/details')
-    }
-    updateBankTransferDetails = (data) => {
-        return this.init().put('/admin/bank-transfer/details', data)
     }
 
 }
