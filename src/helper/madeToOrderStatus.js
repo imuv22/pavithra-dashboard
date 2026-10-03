@@ -1,11 +1,11 @@
 export const MTO_STATUSES = [
-  { value: "NEW ORDER PLACED",      label: "New Order Placed",      bg: "#4A4C561A", color: "#4A4C56" },
-  { value: "50% ADVANCE PAID",      label: "50% Advance Paid",      bg: "#FFF4E5",   color: "#E87819" },
-  { value: "PRODUCT READY",         label: "Product Ready",         bg: "#EDDF181A", color: "#B8A800" },
-  { value: "FULL PAYMENT RECEIVED", label: "Full Payment Received", bg: "#E7F8EE",   color: "#1E9E5A" },
-  { value: "OUT FOR DELIVERY",      label: "Out for Delivery",      bg: "#EAF8FF",   color: "#2BB2FE" },
-  { value: "DELIVERED",             label: "Delivered",             bg: "#E7F8EE",   color: "#12805C" },
-  { value: "CANCELLED",             label: "Cancelled",             bg: "#F439391A", color: "#F43939" },
+  { value: "NEW ORDER PLACED",      label: "New Order Placed" },
+  { value: "50% ADVANCE PAID",      label: "50% Advance Paid" },
+  { value: "PRODUCT READY",         label: "Product Ready" },
+  { value: "FULL PAYMENT RECEIVED", label: "Full Payment Received" },
+  { value: "OUT FOR DELIVERY",      label: "Out for Delivery" },
+  { value: "DELIVERED",             label: "Delivered" },
+  { value: "CANCELLED",             label: "Cancelled" },
 ];
 
 // old values already saved in your DB, mapped to the closest new status
@@ -24,6 +24,6 @@ export const currentStatus = (order) => {
 };
 
 export const getStatusMeta = (name) =>
-  MTO_STATUSES.find((s) => s.value === name) || { label: name || "-", bg: "#EAF8FF", color: "#3250FF" };
+  MTO_STATUSES.find((s) => s.value === name) || { label: name || "-" };
 
 export const isMadeToOrder = (order) => order?.orderType === "Made to orders";

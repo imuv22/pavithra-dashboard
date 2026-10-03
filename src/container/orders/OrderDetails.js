@@ -53,6 +53,15 @@ export const OrderDetails = () => {
         ];
 
 
+    // Makes the PAN image URL loadable whether it came from web (full URL) or the app (relative path / raw base64)
+    const PAN_BASE_URL = process.env.REACT_APP_BASE_URL || ''; // set this to wherever your backend serves uploads
+    const resolvePanImage = (src) => {
+        if (!src || typeof src !== 'string') return '';
+        if (/^(https?:|data:|blob:)/i.test(src)) return src;                              // already usable
+        if (/^[A-Za-z0-9+/=\s]{100,}$/.test(src)) return `data:image/jpeg;base64,${src}`; // raw base64
+        return `${PAN_BASE_URL}/${src.replace(/^\//, '')}`;                               // relative path
+    };
+
     const openModal = (data) => {
         setData(data);
         setIsModalOpen(true);
@@ -329,26 +338,26 @@ export const OrderDetails = () => {
                                         return (
                                             <>
                                                 <div className={orderStyle.info} key={index}>
-                                                    <div style={{ width: '35%' }}>
+                                                    {/* FIX: wrapper is now a flex container that centers the badge vertically */}
+                                                    <div style={{ width: '35%', display: 'flex', alignItems: 'center' }}>
                                                         <div
                                                             style={{
                                                                 backgroundColor: isMTOItem ? meta.bg : (lastValue?.name === 'NEW'
-                                                                    ? "#4A4C561A" : lastValue?.name === 'PROCESSING'
+                                                                    ? '#FFFFFF' : lastValue?.name === 'PROCESSING'
                                                                         ? '#F439391A' : lastValue?.name === 'DELIVERED'
                                                                             ? '#EAF8FF' : '#3250FF1A'),
                                                                 width: '80%',
+                                                                height: '30px',
+                                                                minHeight: '30px',
+                                                                maxHeight: '30px',
                                                                 borderRadius: 10,
-                                                                minHeight: 30,
-                                                                alignContent: 'center',
-                                                                justifyContent: 'center',
                                                                 display: 'flex',
                                                                 alignItems: 'center',
-                                                                // marginLeft: 20,
-                                                                alignSelf: 'center',
+                                                                justifyContent: 'center',
                                                                 paddingLeft: 7,
                                                                 paddingRight: 7,
-                                                                paddingTop: 3,
-                                                                paddingBottom: 3
+                                                                boxSizing: 'border-box',
+                                                                flexShrink: 0,
                                                             }}
                                                         >
                                                             <span
@@ -459,11 +468,11 @@ export const OrderDetails = () => {
                                     </div>
                                 </div>
                                 <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 20 }}
-                                    onClick={() => openModal(ordersDetailsData?.data?.panImage)}
+                                    onClick={() => openModal(resolvePanImage(ordersDetailsData?.data?.panImage))}
                                 >
                                     <DownloadIcon />
                                     <div>
-                                        <img src={ordersDetailsData?.data?.panImage} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
+                                        <img src={resolvePanImage(ordersDetailsData?.data?.panImage)} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
                                     </div>
                                 </div>
 
@@ -763,11 +772,11 @@ export const OrderDetails = () => {
                                     </div>
                                 </div>
                                 <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 20 }}
-                                    onClick={() => openModal(ordersDetailsData?.data?.panImage)}
+                                    onClick={() => openModal(resolvePanImage(ordersDetailsData?.data?.panImage))}
                                 >
                                     <DownloadIcon />
                                     <div>
-                                        <img src={ordersDetailsData?.data?.panImage} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
+                                        <img src={resolvePanImage(ordersDetailsData?.data?.panImage)} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
                                     </div>
                                 </div>
 

@@ -44,7 +44,7 @@ import AddTermsCondition from './container/termsAndCondition/AddTermsCondition';
 import { Orders } from './container/orders/Orders';
 import { OrderDetails } from './container/orders/OrderDetails';
 import { MultiProductOrderDetails } from './container/orders/MultiProdOrders';
-import Offers from "./container/Offers/Offers";
+import Offers from "./container/offers/Offers";
 function App() {
   return (
     <ThemeProvider theme={theme}>
