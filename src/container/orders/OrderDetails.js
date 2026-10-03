@@ -14,14 +14,69 @@ import { ArrowDropDownIcon } from '@mui/x-date-pickers';
 import CustomSeparator from '../../component/CustomizedBreadcrumb';
 import { MTO_STATUSES, currentStatus, getStatusMeta } from '../../helper/madeToOrderStatus';
 
+/* ============================================================
+   PAYMENT STATE
+   "Fully Paid" is shown ONLY when real money was received.
+   cancelled / failed  -> red label
+   nothing received    -> "Unpaid"
+   money + balance due -> "Ad paid / Pending"
+   money + no balance  -> "Fully Paid"
+============================================================ */
+
+const PAID_WORDS = ['fully paid', 'full paid', 'paid', 'charged', 'success'];
+
+export const getPaymentState = (order) => {
+    const status = String(
+        order?.payment?.status ?? order?.paymentStatus ?? ''
+    ).trim().toLowerCase();
+
+    const method = order?.payment?.method;
+
+    const paidAmount = Number(order?.paidAmount ?? order?.advancePaid ?? 0) || 0;
+    const pendingAmount = Number(order?.pendingAmount ?? 0) || 0;
+    const grandTotal = Number(order?.grandTotal ?? 0) || 0;
+
+    // cancelled / failed always wins over everything else
+    const isCancelled = /cancel|abort/.test(status);
+    const isFailed = /fail|declin/.test(status);
+
+    // money must actually have been received
+    // (non-HDFC orders such as Razorpay also count a stored payment id)
+    const hasMoneyReceived =
+        paidAmount > 0.01 ||
+        (method !== 'HDFC' && Boolean(order?.payment?.id));
+
+    const statusSaysPaid = PAID_WORDS.includes(status);
+    const amountsSayPaid = grandTotal > 0 && paidAmount >= grandTotal - 0.01;
+
+    let state = 'partial';
+
+    if (isCancelled) {
+        state = 'cancelled';
+    } else if (isFailed) {
+        state = 'failed';
+    } else if (!hasMoneyReceived) {
+        state = 'unpaid';
+    } else if (pendingAmount <= 0.01 && (statusSaysPaid || amountsSayPaid)) {
+        state = 'fully_paid';
+    }
+
+    return { state, paidAmount, pendingAmount };
+};
+
+const money = (n) =>
+    Number(n || 0).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+
+
 export const OrderDetails = () => {
     const navigate = useNavigate()
     const { id } = useParams();
 
     const dispatch = useDispatch();
     const { ordersDetailsData, isRefresh } = useSelector((state) => state.orders);
-    // console.log('ordersDetailsData', ordersDetailsData);
-
 
     useEffect(() => {
         dispatch(getOrdersDetails(id))
@@ -36,8 +91,10 @@ export const OrderDetails = () => {
     const [copiedPaymentid, setCopiedPaymentId] = useState(false);
     const [copiedShippingId, setCopiedShippingId] = useState(false);
 
+    const order = ordersDetailsData?.data;
+
     // Order is "made to order" only when every product in it is made to order
-    const orderProducts = ordersDetailsData?.data?.products || [];
+    const orderProducts = order?.products || [];
     const isMTO = orderProducts.length > 0 && orderProducts.every((p) => p?.orderType === 'Made to orders');
 
     // Dropdown options (shared by the desktop card and the tab-view card)
@@ -51,6 +108,9 @@ export const OrderDetails = () => {
             <MenuItem key="SHIPPED" value="SHIPPED">Out for delivery</MenuItem>,
             <MenuItem key="DELIVERED" value="DELIVERED">Delivered</MenuItem>,
         ];
+
+    // Payment state (order level)
+    const paymentInfo = getPaymentState(order);
 
 
     // Makes the PAN image URL loadable whether it came from web (full URL) or the app (relative path / raw base64)
@@ -132,7 +192,7 @@ export const OrderDetails = () => {
                 id: id,
                 orderType: isMTO
                     ? 'Made to orders'
-                    : ordersDetailsData?.data?.orderType
+                    : order?.orderType
             }));
         } else {
             setValues({
@@ -160,59 +220,414 @@ export const OrderDetails = () => {
     }, [ordersDetailsData, setFieldValue]);
 
 
-    const handleCopyEmail = () => {
-        const email = ordersDetailsData?.data?.userId?.email;
-
-        if (email) {
-            navigator.clipboard.writeText(email)
+    const copyText = (text, setFlag) => {
+        if (text) {
+            navigator.clipboard.writeText(text)
                 .then(() => {
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
+                    setFlag(true);
+                    setTimeout(() => setFlag(false), 2000);
                 })
                 .catch(err => console.error("Failed to copy:", err));
         }
     };
 
+    const handleCopyEmail = () => copyText(order?.userId?.email, setCopied);
 
-    const handleCopyPhone = () => {
-        const phone = ordersDetailsData?.data?.userId?.phone
+    const handleCopyPhone = () => copyText(order?.userId?.phone, setCopiedPhone);
 
-        if (phone) {
-            navigator.clipboard.writeText(phone)
-                .then(() => {
-                    setCopiedPhone(true);
-                    setTimeout(() => setCopiedPhone(false), 2000);
-                })
-                .catch(err => console.error("Failed to copy:", err));
+    const handleCopyPaymentId = () => copyText(order?.payment?.id, setCopiedPaymentId);
+
+    const handleCopyShippingId = () => copyText(order?.payment?.id, setCopiedShippingId);
+
+
+    /* ============================================================
+       SMALL RENDER HELPERS (used by both desktop and tab layouts)
+    ============================================================ */
+
+    const copiedLabel = (
+        <span
+            style={{
+                marginLeft: 5,
+                color: '#000',
+                fontSize: 14,
+                fontFamily: 'Poppins'
+            }}
+        >
+            Copied!
+        </span>
+    );
+
+    const renderCardHeader = (icon, title, lineWidth) => (
+        <>
+            <div className={orderStyle.generalInfoStyle}>
+                <div className={orderStyle.backgroundStyle}>
+                    {icon}
+                </div>
+
+                <div
+                    className={orderStyle.generalInfoTextStyle}
+                    style={{ paddingLeft: 10 }}
+                >
+                    {title}
+                </div>
+            </div>
+
+            <div
+                className={orderStyle.lineStyle}
+                style={lineWidth ? { marginTop: 20, width: lineWidth } : { marginTop: 20 }}
+            />
+        </>
+    );
+
+    const renderLabel = (icon, label) => (
+        <div
+            className={orderStyle.generalInfoStyle}
+            style={{ marginTop: 20 }}
+        >
+            {icon}
+
+            <p
+                className={orderStyle.textStyle}
+                style={{ paddingLeft: 10 }}
+            >
+                {label}
+            </p>
+        </div>
+    );
+
+    const renderAddressCard = (title, addr) => (
+        <div
+            className={orderStyle.shipingCardStyle}
+            style={{ marginTop: 20, padding: 20 }}
+        >
+            {renderCardHeader(<LocationIcon />, title, 290)}
+
+            {renderLabel(<HomeIcon />, 'Address')}
+
+            <div
+                className={orderStyle.proNameText}
+                style={{ marginLeft: 30, marginTop: 10 }}
+            >
+                {addr?.firstName}{' '}
+                {addr?.lastName},
+                <br />
+
+                {addr?.unit}{', '}
+                {addr?.streetAddress}{', '}
+                {addr?.city}
+
+                {' '}
+                {addr?.state}{' '}
+                {addr?.pincode}{','}
+                {addr?.country}
+            </div>
+        </div>
+    );
+
+    const renderPanCard = () => (
+        <div
+            className={orderStyle.viewCardStyle}
+            style={{ marginTop: 20, padding: 20 }}
+        >
+            {renderCardHeader(<PaymentIcon />, 'Pancard details')}
+
+            <div className={orderStyle.iconStyle}>
+
+                <div>
+                    {renderLabel(<PayIcon />, 'Pan no')}
+
+                    <div
+                        className={orderStyle.proNameText}
+                        style={{ marginLeft: 30, marginTop: 10 }}
+                    >
+                        {order?.panNumber}
+                    </div>
+                </div>
+
+                <div
+                    style={{
+                        marginTop: 20,
+                        display: 'flex',
+                        justifyContent: 'flex-start',
+                        alignItems: 'flex-start',
+                        gap: 20
+                    }}
+                    onClick={() => openModal(resolvePanImage(order?.panImage))}
+                >
+                    <DownloadIcon />
+
+                    <div>
+                        <img
+                            src={resolvePanImage(order?.panImage)}
+                            alt='pancard'
+                            style={{
+                                width: 50,
+                                height: 50,
+                                objectFit: 'cover',
+                                borderRadius: 5
+                            }}
+                        />
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    );
+
+    const renderPaymentCard = () => (
+        <div
+            className={orderStyle.viewCardStyle}
+            style={{ marginTop: 20, padding: 20 }}
+        >
+            {renderCardHeader(<PaymentIcon />, 'Payment')}
+
+            <div className={orderStyle.iconStyle}>
+
+                <div>
+                    {renderLabel(<IDIcon />, 'ID')}
+
+                    <div
+                        className={orderStyle.proNameText}
+                        style={{ marginLeft: 30, marginTop: 10 }}
+                    >
+                        {order?.payment?.method === 'HDFC'
+                            ? order?.hdfc_order_id
+                            : order?.payment?.id}
+                    </div>
+                </div>
+
+                <div
+                    style={{ marginTop: 20, cursor: 'pointer' }}
+                    onClick={handleCopyPaymentId}
+                >
+                    <CopyIcon />
+
+                    {copiedPaymentid && copiedLabel}
+                </div>
+
+            </div>
+
+            {renderLabel(<PayIcon />, 'Payment Method')}
+
+            <div
+                className={orderStyle.proNameText}
+                style={{ marginLeft: 30, marginTop: 10 }}
+            >
+                {order?.payment?.method === 'HDFC' ? 'HDFC' : 'Razorpay'}
+            </div>
+        </div>
+    );
+
+    const renderShippingCard = () => (
+        <div
+            className={orderStyle.viewCardStyle}
+            style={{ marginTop: 20, padding: 20 }}
+        >
+            {renderCardHeader(<ShipingIcon />, 'Shipping')}
+
+            <div className={orderStyle.iconStyle}>
+
+                <div>
+                    {renderLabel(<IDIcon />, 'Shipping ID')}
+
+                    <div
+                        className={orderStyle.proNameText}
+                        style={{ marginLeft: 30, marginTop: 10 }}
+                    >
+                        NA
+                    </div>
+                </div>
+
+                <div
+                    style={{ marginTop: 20 }}
+                    onClick={handleCopyShippingId}
+                >
+                    <CopyIcon />
+
+                    {copiedShippingId && copiedLabel}
+                </div>
+
+            </div>
+
+            {renderLabel(<ShipMethodIcon />, 'Shipping Method')}
+
+            <div
+                className={orderStyle.proNameText}
+                style={{ marginLeft: 30, marginTop: 10 }}
+            >
+                Regular
+            </div>
+        </div>
+    );
+
+    const renderGeneralInfoCard = () => (
+        <div
+            className={orderStyle.viewCardStyle}
+            style={{ marginTop: 20, padding: 20 }}
+        >
+            {renderCardHeader(<InfoReviewIcon />, 'General Information')}
+
+            {renderLabel(<Orders />, 'Order status')}
+
+            <div style={{ marginLeft: 30, marginTop: 10 }}>
+
+                <Select
+                    labelId="demo-simple-select-label"
+                    id="demo-simple-select"
+                    sx={{
+                        ...formselect,
+                        "& .MuiSelect-select": {
+                            fontWeight: values.status ? "500" : "400",
+                            color: values.status ? "#081735" : "#858D9D",
+                        },
+                    }}
+                    IconComponent={(props) => (
+                        <ArrowDropDownIcon
+                            {...props}
+                            style={{ fontSize: "18px" }}
+                        />
+                    )}
+                    displayEmpty
+                    defaultValue=""
+                    name="status"
+                    value={values.status}
+                    onChange={handleStatusChange}
+                    MenuProps={{
+                        PaperProps: {
+                            style: {
+                                maxHeight: '60vh'
+                            }
+                        }
+                    }}
+                >
+                    <MenuItem value="">
+                        Select
+                    </MenuItem>
+
+                    {statusMenuItems}
+                </Select>
+
+            </div>
+
+            {renderLabel(<Customer />, 'Customer')}
+
+            <div
+                className={orderStyle.proNameText}
+                style={{ marginLeft: 30, marginTop: 10 }}
+            >
+                {order?.userId?.firstName}{' '}
+                {order?.userId?.lastName}
+            </div>
+
+            <div className={orderStyle.iconStyle}>
+
+                <div>
+                    {renderLabel(<EmailIcon />, 'Email')}
+
+                    <div
+                        className={orderStyle.proNameText}
+                        style={{
+                            marginLeft: 30,
+                            marginTop: 10,
+                            textTransform: 'none'
+                        }}
+                    >
+                        {order?.userId?.email}
+                    </div>
+                </div>
+
+                <div
+                    style={{ marginTop: 20, cursor: 'pointer' }}
+                    onClick={handleCopyEmail}
+                >
+                    <CopyIcon />
+
+                    {copied && copiedLabel}
+                </div>
+
+            </div>
+
+            <div className={orderStyle.iconStyle}>
+
+                <div>
+                    {renderLabel(<PhoneIcon />, 'Phone Number')}
+
+                    <div
+                        className={orderStyle.proNameText}
+                        style={{ marginLeft: 30, marginTop: 10 }}
+                    >
+                        {order?.userId?.phone}
+                    </div>
+                </div>
+
+                <div
+                    style={{ marginTop: 20, cursor: 'pointer' }}
+                    onClick={handleCopyPhone}
+                >
+                    <CopyIcon />
+
+                    {copiedPhone && copiedLabel}
+                </div>
+
+            </div>
+        </div>
+    );
+
+    // Payment cell shown in the "Payment" column
+    const renderPaymentStatusCell = () => {
+        const { state, paidAmount, pendingAmount } = paymentInfo;
+
+        if (state === 'cancelled') {
+            return (
+                <div style={{ color: '#E4483D', fontSize: 12, fontWeight: 500 }}>
+                    Payment Cancelled
+                </div>
+            );
         }
-    };
 
-
-    const handleCopyPaymentId = () => {
-        const paymentId = ordersDetailsData?.data?.payment?.id
-
-        if (paymentId) {
-            navigator.clipboard.writeText(paymentId)
-                .then(() => {
-                    setCopiedPaymentId(true);
-                    setTimeout(() => setCopiedPaymentId(false), 2000);
-                })
-                .catch(err => console.error("Failed to copy:", err));
+        if (state === 'failed') {
+            return (
+                <div style={{ color: '#E4483D', fontSize: 12, fontWeight: 500 }}>
+                    Payment Failed
+                </div>
+            );
         }
-    };
 
-
-    const handleCopyShippingId = () => {
-        const shippingId = ordersDetailsData?.data?.payment?.id
-
-        if (shippingId) {
-            navigator.clipboard.writeText(shippingId)
-                .then(() => {
-                    setCopiedShippingId(true);
-                    setTimeout(() => setCopiedShippingId(false), 2000);
-                })
-                .catch(err => console.error("Failed to copy:", err));
+        if (state === 'unpaid') {
+            return (
+                <div style={{ color: '#858D9D', fontSize: 12, fontWeight: 500 }}>
+                    Unpaid
+                </div>
+            );
         }
+
+        if (state === 'fully_paid') {
+            return (
+                <div className={orderStyle.fullyPaid}>
+                    Fully Paid
+                </div>
+            );
+        }
+
+        return (
+            <div
+                className={orderStyle.pendingAmountStyle}
+                style={{ fontSize: 10 }}
+            >
+                Ad paid: ₹{money(paidAmount)}
+
+                <br />
+
+                <p
+                    className={orderStyle.pendingAmount}
+                    onClick={() => openEditPriceModal(ordersDetailsData)}
+                >
+                    Pending: ₹{money(pendingAmount)}
+
+                    <EditBlackIcon />
+                </p>
+            </div>
+        );
     };
 
 
@@ -224,7 +639,7 @@ export const OrderDetails = () => {
                 <div>
                     <div>
                         <h2 className={productStyle.categoryText}>
-                            Order {ordersDetailsData?.data?._id}
+                            Order {order?._id}
                         </h2>
                     </div>
 
@@ -235,7 +650,7 @@ export const OrderDetails = () => {
                         <CustomSeparator
                             dashboard="Dashboard"
                             type="Orders"
-                            subType={`Order #${ordersDetailsData?.data?._id}`}
+                            subType={`Order #${order?._id}`}
                         />
                     </div>
                 </div>
@@ -248,9 +663,7 @@ export const OrderDetails = () => {
                     <div
                         className={orderStyle.exportStyle}
                         onClick={() =>
-                            navigate(
-                                `/orders/Orders/CustomerReviews/${ordersDetailsData?.data?._id}`
-                            )
+                            navigate(`/orders/Orders/CustomerReviews/${order?._id}`)
                         }
                     >
                         Customer reviews
@@ -314,7 +727,7 @@ export const OrderDetails = () => {
                                         fontWeight: '600'
                                     }}
                                 >
-                                    {ordersDetailsData?.data?.products?.length}
+                                    {order?.products?.length}
                                 </span>
                             </div>
 
@@ -336,9 +749,7 @@ export const OrderDetails = () => {
                                 <DatePickerIcon />
 
                                 <div className={orderStyle.filterTextStyle}>
-                                    {formatDate(
-                                        ordersDetailsData?.data?.updatedAt
-                                    )}
+                                    {formatDate(order?.updatedAt)}
                                 </div>
                             </div>
 
@@ -346,14 +757,14 @@ export const OrderDetails = () => {
                             <div className={orderStyle.goldRateStyle}>
                                 Gold rate 18k:
                                 <span>
-                                    ₹{ordersDetailsData?.data?.goldRate18k}/g
+                                    ₹{order?.goldRate18k}/g
                                 </span>
 
                                 <br />
 
                                 Gold rate 22k:
                                 <span>
-                                    ₹{ordersDetailsData?.data?.goldRate22k}/g
+                                    ₹{order?.goldRate22k}/g
                                 </span>
                             </div>
 
@@ -377,218 +788,162 @@ export const OrderDetails = () => {
 
                                 <div className={orderStyle.header}>
 
-                                    <div className={orderStyle.productTextStyle}>
-                                        Product
-                                    </div>
-
-                                    <div className={orderStyle.goldTypeText}>
-                                        Gold Type
-                                    </div>
-
-                                    <div className={orderStyle.goldWeightText}>
-                                        Gold Weight
-                                    </div>
-
-                                    <div className={orderStyle.goldRateText}>
-                                        Gold Rate
-                                    </div>
-
-                                    <div className={orderStyle.makingChargesText}>
-                                        Making Charges
-                                    </div>
-
-                                    <div className={orderStyle.stoneChargesText}>
-                                        Stone Charges
-                                    </div>
-
-                                    <div className={orderStyle.diamondCaratText}>
-                                        Diamond Carat
-                                    </div>
-
-                                    <div className={orderStyle.diamondPerCaratText}>
-                                        Diamond Per Carat
-                                    </div>
-
-                                    <div className={orderStyle.diamondCostText}>
-                                        Diamond Cost
-                                    </div>
-
-                                    <div className={orderStyle.polkiCarateText}>
-                                        Polki Carat
-                                    </div>
-
-                                    <div className={orderStyle.polkiPerCaratText}>
-                                        Polki Per Carat
-                                    </div>
-
-                                    <div className={orderStyle.polkiCostText}>
-                                        Polki Cost
-                                    </div>
-
-                                    <div className={orderStyle.gstText}>
-                                        Gst
-                                    </div>
-
-                                    <div className={orderStyle.finalPriceText}>
-                                        Final Sale Price
-                                    </div>
+                                    <div className={orderStyle.productTextStyle}>Product</div>
+                                    <div className={orderStyle.goldTypeText}>Gold Type</div>
+                                    <div className={orderStyle.goldWeightText}>Gold Weight</div>
+                                    <div className={orderStyle.goldRateText}>Gold Rate</div>
+                                    <div className={orderStyle.makingChargesText}>Making Charges</div>
+                                    <div className={orderStyle.stoneChargesText}>Stone Charges</div>
+                                    <div className={orderStyle.diamondCaratText}>Diamond Carat</div>
+                                    <div className={orderStyle.diamondPerCaratText}>Diamond Per Carat</div>
+                                    <div className={orderStyle.diamondCostText}>Diamond Cost</div>
+                                    <div className={orderStyle.polkiCarateText}>Polki Carat</div>
+                                    <div className={orderStyle.polkiPerCaratText}>Polki Per Carat</div>
+                                    <div className={orderStyle.polkiCostText}>Polki Cost</div>
+                                    <div className={orderStyle.gstText}>Gst</div>
+                                    <div className={orderStyle.finalPriceText}>Final Sale Price</div>
 
                                 </div>
 
 
                                 <div>
 
-                                    {ordersDetailsData?.data?.products?.map(
-                                        (item, index) => {
+                                    {order?.products?.map((item, index) => {
 
-                                            return (
-                                                <React.Fragment key={index}>
+                                        return (
+                                            <React.Fragment key={index}>
 
-                                                    <div
-                                                        className={orderStyle.info}
-                                                    >
+                                                <div className={orderStyle.info}>
 
-                                                        <div
-                                                            className={orderStyle.productTextStyle}
-                                                        >
+                                                    <div className={orderStyle.productTextStyle}>
 
-                                                            <div>
-                                                                <img
-                                                                    src={item?.productId?.featurerdImage}
-                                                                    width={40}
-                                                                    height={40}
-                                                                    style={{
-                                                                        borderRadius: 5,
-                                                                        objectFit: 'cover'
-                                                                    }}
-                                                                    alt=""
-                                                                />
-                                                            </div>
-
-                                                            <div
+                                                        <div>
+                                                            <img
+                                                                src={item?.productId?.featurerdImage}
+                                                                width={40}
+                                                                height={40}
                                                                 style={{
-                                                                    marginLeft: 5
+                                                                    borderRadius: 5,
+                                                                    objectFit: 'cover'
                                                                 }}
-                                                            >
+                                                                alt=""
+                                                            />
+                                                        </div>
 
-                                                                <div
-                                                                    className={orderStyle.orderTypeStyle}
-                                                                >
-                                                                    {item?.orderType ===
-                                                                        'Made to orders'
-                                                                        ? 'Made to order'
-                                                                        : 'Ready to ship'}
-                                                                </div>
+                                                        <div style={{ marginLeft: 5 }}>
 
-                                                                <p
-                                                                    className={orderStyle.proNameText}
-                                                                >
-                                                                    {item?.productId?.productName &&
-                                                                    item?.productId?.productName?.length > 25
-                                                                        ? `${item?.productId?.productName?.substring(0, 25)}...`
-                                                                        : item?.productId?.productName}
-                                                                </p>
-
+                                                            <div className={orderStyle.orderTypeStyle}>
+                                                                {item?.orderType === 'Made to orders'
+                                                                    ? 'Made to order'
+                                                                    : 'Ready to ship'}
                                                             </div>
 
-                                                        </div>
+                                                            <p className={orderStyle.proNameText}>
+                                                                {item?.productId?.productName &&
+                                                                    item?.productId?.productName?.length > 25
+                                                                    ? `${item?.productId?.productName?.substring(0, 25)}...`
+                                                                    : item?.productId?.productName}
+                                                            </p>
 
-
-                                                        <div className={orderStyle.goldTypeText}>
-                                                            {item?.productId?.gold?.type === 'k18'
-                                                                ? '18k'
-                                                                : '22k'}
-                                                        </div>
-
-
-                                                        <div
-                                                            className={orderStyle.goldWeightText}
-                                                            style={{
-                                                                letterSpacing: '-0.5px',
-                                                                textTransform: 'lowercase'
-                                                            }}
-                                                        >
-                                                            {item?.productId?.pricing?.goldWeight?.value || '-'}g
-
-                                                            <br />
-
-                                                            {ordersDetailsData?.data?.extraWeight > 0 ? (
-                                                                <p className={orderStyle.exWeighttyle}>
-                                                                    Ex:{ordersDetailsData?.data?.extraWeight}g
-                                                                </p>
-                                                            ) : null}
-
-                                                        </div>
-
-
-                                                        <div className={orderStyle.goldRateText}>
-                                                            ₹{item?.productId?.pricing?.goldRate?.value?.toLocaleString("en-IN") || '-'}
-                                                        </div>
-
-
-                                                        <div className={orderStyle.makingChargesText}>
-                                                            {item?.productId?.pricing?.makingCharges?.value || '-'}%
-                                                        </div>
-
-
-                                                        <div className={orderStyle.stoneChargesText}>
-                                                            ₹{item?.productId?.pricing?.stoneCharges?.value?.toLocaleString("en-IN") || '-'}
-                                                        </div>
-
-
-                                                        <div className={orderStyle.diamondCaratText}>
-                                                            {item?.productId?.pricing?.diamondCarat?.value || '-'}
-                                                        </div>
-
-
-                                                        <div className={orderStyle.diamondPerCaratText}>
-                                                            ₹{item?.productId?.pricing?.diamondPerCarat?.value?.toLocaleString("en-IN") || '-'}
-                                                        </div>
-
-
-                                                        <div className={orderStyle.diamondCostText}>
-                                                            ₹{item?.productId?.pricing?.diamondCost?.value?.toLocaleString("en-IN") || '-'}
-                                                        </div>
-
-
-                                                        <div className={orderStyle.polkiCarateText}>
-                                                            {item?.productId?.pricing?.polkiCarat?.value || '-'}
-                                                        </div>
-
-
-                                                        <div className={orderStyle.polkiPerCaratText}>
-                                                            ₹{item?.productId?.pricing?.polkiPerCarat?.value?.toLocaleString("en-IN") || '-'}
-                                                        </div>
-
-
-                                                        <div className={orderStyle.polkiCostText}>
-                                                            ₹{item?.productId?.pricing?.polkiCost?.value?.toLocaleString("en-IN") || '-'}
-                                                        </div>
-
-
-                                                        <div className={orderStyle.gstText}>
-                                                            {item?.productId?.pricing?.gst?.value}%
-                                                        </div>
-
-
-                                                        <div className={orderStyle.finalPriceText}>
-                                                            ₹{item?.sellingPrice?.toLocaleString(
-                                                                "en-IN",
-                                                                {
-                                                                    minimumFractionDigits: 2,
-                                                                    maximumFractionDigits: 2
-                                                                }
-                                                            )}
                                                         </div>
 
                                                     </div>
 
-                                                    <div className={orderStyle.bottomLineStyle} />
 
-                                                </React.Fragment>
-                                            )
-                                        }
-                                    )}
+                                                    <div className={orderStyle.goldTypeText}>
+                                                        {item?.productId?.gold?.type === 'k18'
+                                                            ? '18k'
+                                                            : '22k'}
+                                                    </div>
+
+
+                                                    <div
+                                                        className={orderStyle.goldWeightText}
+                                                        style={{
+                                                            letterSpacing: '-0.5px',
+                                                            textTransform: 'lowercase'
+                                                        }}
+                                                    >
+                                                        {item?.productId?.pricing?.goldWeight?.value || '-'}g
+
+                                                        <br />
+
+                                                        {order?.extraWeight > 0 ? (
+                                                            <p className={orderStyle.exWeighttyle}>
+                                                                Ex:{order?.extraWeight}g
+                                                            </p>
+                                                        ) : null}
+
+                                                    </div>
+
+
+                                                    <div className={orderStyle.goldRateText}>
+                                                        ₹{item?.productId?.pricing?.goldRate?.value?.toLocaleString("en-IN") || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.makingChargesText}>
+                                                        {item?.productId?.pricing?.makingCharges?.value || '-'}%
+                                                    </div>
+
+
+                                                    <div className={orderStyle.stoneChargesText}>
+                                                        ₹{item?.productId?.pricing?.stoneCharges?.value?.toLocaleString("en-IN") || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.diamondCaratText}>
+                                                        {item?.productId?.pricing?.diamondCarat?.value || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.diamondPerCaratText}>
+                                                        ₹{item?.productId?.pricing?.diamondPerCarat?.value?.toLocaleString("en-IN") || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.diamondCostText}>
+                                                        ₹{item?.productId?.pricing?.diamondCost?.value?.toLocaleString("en-IN") || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.polkiCarateText}>
+                                                        {item?.productId?.pricing?.polkiCarat?.value || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.polkiPerCaratText}>
+                                                        ₹{item?.productId?.pricing?.polkiPerCarat?.value?.toLocaleString("en-IN") || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.polkiCostText}>
+                                                        ₹{item?.productId?.pricing?.polkiCost?.value?.toLocaleString("en-IN") || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.gstText}>
+                                                        {item?.productId?.pricing?.gst?.value}%
+                                                    </div>
+
+
+                                                    <div className={orderStyle.finalPriceText}>
+                                                        ₹{item?.sellingPrice?.toLocaleString(
+                                                            "en-IN",
+                                                            {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2
+                                                            }
+                                                        )}
+                                                    </div>
+
+                                                </div>
+
+                                                <div className={orderStyle.bottomLineStyle} />
+
+                                            </React.Fragment>
+                                        )
+                                    })}
 
                                 </div>
 
@@ -633,245 +988,135 @@ export const OrderDetails = () => {
 
                                 <div>
 
-                                    {ordersDetailsData?.data?.products?.map(
-                                        (item, index) => {
+                                    {order?.products?.map((item, index) => {
 
-                                            const arr = item?.status;
-                                            const lastValue = arr?.at(-1);
+                                        const arr = item?.status;
+                                        const lastValue = arr?.at(-1);
 
-                                            const isMTOItem =
-                                                item?.orderType === 'Made to orders';
+                                        const isMTOItem = item?.orderType === 'Made to orders';
 
-                                            const meta =
-                                                getStatusMeta(
-                                                    currentStatus(item)
-                                                );
+                                        const meta = getStatusMeta(currentStatus(item));
 
+                                        return (
+                                            <React.Fragment key={index}>
 
-                                            /*
-                                             * =====================================================
-                                             * PAYMENT STATUS
-                                             * =====================================================
-                                             *
-                                             * payment.status is the PRIMARY source.
-                                             *
-                                             * Examples:
-                                             *
-                                             * payment.status = "Fully Paid"
-                                             * payment.status = "FULLY PAID"
-                                             * payment.status = "Paid"
-                                             *
-                                             * All of these mean Fully Paid.
-                                             *
-                                             * paidAmount / pendingAmount are only used
-                                             * as a fallback.
-                                             *
-                                             * This keeps PAYMENT STATUS separate from
-                                             * ORDER/FULFILLMENT STATUS.
-                                             * =====================================================
-                                             */
+                                                <div className={orderStyle.info}>
 
-                                            const paymentStatus = String(
-                                                ordersDetailsData?.data?.payment?.status ?? ''
-                                            )
-                                                .trim()
-                                                .toLowerCase();
+                                                    {/* ORDER / FULFILLMENT STATUS */}
 
-
-                                            const pendingAmount = Number(
-                                                ordersDetailsData?.data?.pendingAmount ?? 0
-                                            );
-
-
-                                            const grandTotal = Number(
-                                                ordersDetailsData?.data?.grandTotal ?? 0
-                                            );
-
-
-                                            const paidAmount = Number(
-                                                ordersDetailsData?.data?.paidAmount ?? 0
-                                            );
-
-
-                                            const isFullyPaid =
-                                                paymentStatus === 'fully paid' ||
-                                                paymentStatus === 'full paid' ||
-                                                paymentStatus === 'paid' ||
-                                                (
-                                                    grandTotal > 0 &&
-                                                    paidAmount >= grandTotal - 0.01 &&
-                                                    pendingAmount <= 0.01
-                                                );
-
-
-                                            return (
-                                                <React.Fragment key={index}>
-
-                                                    <div className={orderStyle.info}>
-
-                                                        {/* ORDER / FULFILLMENT STATUS */}
+                                                    <div
+                                                        style={{
+                                                            width: '35%',
+                                                            display: 'flex',
+                                                            alignItems: 'center'
+                                                        }}
+                                                    >
 
                                                         <div
                                                             style={{
-                                                                width: '35%',
+                                                                backgroundColor:
+                                                                    isMTOItem
+                                                                        ? meta.bg
+                                                                        : (
+                                                                            lastValue?.name === 'NEW'
+                                                                                ? '#FFFFFF'
+                                                                                : lastValue?.name === 'PROCESSING'
+                                                                                    ? '#F439391A'
+                                                                                    : lastValue?.name === 'DELIVERED'
+                                                                                        ? '#EAF8FF'
+                                                                                        : '#3250FF1A'
+                                                                        ),
+
+                                                                width: '80%',
+                                                                height: '30px',
+                                                                minHeight: '30px',
+                                                                maxHeight: '30px',
+
+                                                                borderRadius: 10,
+
                                                                 display: 'flex',
-                                                                alignItems: 'center'
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+
+                                                                paddingLeft: 7,
+                                                                paddingRight: 7,
+
+                                                                boxSizing: 'border-box',
+                                                                flexShrink: 0
                                                             }}
                                                         >
 
-                                                            <div
+                                                            <span
                                                                 style={{
-                                                                    backgroundColor:
+                                                                    fontFamily: 'DM Sans',
+                                                                    fontSize: 11,
+                                                                    fontWeight: '400',
+                                                                    lineHeight: 18.23,
+                                                                    letterSpacing: 0.1,
+                                                                    textAlign: 'center',
+
+                                                                    color:
                                                                         isMTOItem
-                                                                            ? meta.bg
+                                                                            ? meta.color
                                                                             : (
                                                                                 lastValue?.name === 'NEW'
-                                                                                    ? '#FFFFFF'
+                                                                                    ? "#4A4C56"
                                                                                     : lastValue?.name === 'PROCESSING'
-                                                                                        ? '#F439391A'
+                                                                                        ? '#F86624'
                                                                                         : lastValue?.name === 'DELIVERED'
-                                                                                            ? '#EAF8FF'
-                                                                                            : '#3250FF1A'
-                                                                            ),
-
-                                                                    width: '80%',
-                                                                    height: '30px',
-                                                                    minHeight: '30px',
-                                                                    maxHeight: '30px',
-
-                                                                    borderRadius: 10,
-
-                                                                    display: 'flex',
-                                                                    alignItems: 'center',
-                                                                    justifyContent: 'center',
-
-                                                                    paddingLeft: 7,
-                                                                    paddingRight: 7,
-
-                                                                    boxSizing: 'border-box',
-                                                                    flexShrink: 0
+                                                                                            ? '#2BB2FE'
+                                                                                            : '#3250FF'
+                                                                            )
                                                                 }}
                                                             >
 
-                                                                <span
-                                                                    style={{
-                                                                        fontFamily: 'DM Sans',
-                                                                        fontSize: 11,
-                                                                        fontWeight: '400',
-                                                                        lineHeight: 18.23,
-                                                                        letterSpacing: 0.1,
-                                                                        textAlign: 'center',
-
-                                                                        color:
-                                                                            isMTOItem
-                                                                                ? meta.color
-                                                                                : (
-                                                                                    lastValue?.name === 'NEW'
-                                                                                        ? "#4A4C56"
-                                                                                        : lastValue?.name === 'PROCESSING'
-                                                                                            ? '#F86624'
-                                                                                            : lastValue?.name === 'DELIVERED'
-                                                                                                ? '#2BB2FE'
-                                                                                                : '#3250FF'
-                                                                                )
-                                                                    }}
-                                                                >
-
-                                                                    {isMTOItem
-                                                                        ? meta.label
-                                                                        : (
-                                                                            lastValue?.name === 'NEW'
-                                                                                ? "New"
-                                                                                : lastValue?.name === 'PROCESSING'
-                                                                                    ? 'Processing'
-                                                                                    : lastValue?.name === 'DELIVERED'
-                                                                                        ? 'Delivered'
-                                                                                        : 'Out for delivery'
-                                                                        )
-                                                                    }
-
-                                                                </span>
-
-                                                            </div>
-
-                                                        </div>
-
-
-                                                        {/* PAYMENT STATUS */}
-
-                                                        {isFullyPaid ? (
-
-                                                            <div
-                                                                className={orderStyle.fullyPaid}
-                                                            >
-                                                                Fully Paid
-                                                            </div>
-
-                                                        ) : (
-
-                                                            <div
-                                                                className={orderStyle.pendingAmountStyle}
-                                                                style={{ fontSize: 10 }}
-                                                            >
-
-                                                                Ad paid: ₹
-                                                                {Number(
-                                                                    ordersDetailsData?.data?.advancePaid ?? 0
-                                                                ).toLocaleString("en-IN", {
-                                                                    minimumFractionDigits: 2,
-                                                                    maximumFractionDigits: 2
-                                                                })}
-
-                                                                <br />
-
-                                                                <p
-                                                                    className={orderStyle.pendingAmount}
-                                                                    onClick={() =>
-                                                                        openEditPriceModal(
-                                                                            ordersDetailsData
-                                                                        )
-                                                                    }
-                                                                >
-
-                                                                    Pending: ₹
-                                                                    {Number(
-                                                                        ordersDetailsData?.data?.pendingAmount ?? 0
-                                                                    ).toLocaleString("en-IN", {
-                                                                        minimumFractionDigits: 2,
-                                                                        maximumFractionDigits: 2
-                                                                    })}
-
-                                                                    <EditBlackIcon />
-
-                                                                </p>
-
-                                                            </div>
-                                                        )}
-
-
-                                                        {/* TOTAL */}
-
-                                                        <div className={orderStyle.priceStyle}>
-
-                                                            ₹ {ordersDetailsData?.data?.total?.toLocaleString(
-                                                                "en-IN",
-                                                                {
-                                                                    minimumFractionDigits: 2,
-                                                                    maximumFractionDigits: 2
+                                                                {isMTOItem
+                                                                    ? meta.label
+                                                                    : (
+                                                                        lastValue?.name === 'NEW'
+                                                                            ? "New"
+                                                                            : lastValue?.name === 'PROCESSING'
+                                                                                ? 'Processing'
+                                                                                : lastValue?.name === 'DELIVERED'
+                                                                                    ? 'Delivered'
+                                                                                    : 'Out for delivery'
+                                                                    )
                                                                 }
-                                                            )}
+
+                                                            </span>
 
                                                         </div>
 
                                                     </div>
 
 
-                                                    <div className={orderStyle.bottomLineStyle} />
+                                                    {/* PAYMENT STATUS */}
 
-                                                </React.Fragment>
-                                            )
-                                        }
-                                    )}
+                                                    {renderPaymentStatusCell()}
+
+
+                                                    {/* TOTAL */}
+
+                                                    <div className={orderStyle.priceStyle}>
+
+                                                        ₹ {order?.total?.toLocaleString(
+                                                            "en-IN",
+                                                            {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2
+                                                            }
+                                                        )}
+
+                                                    </div>
+
+                                                </div>
+
+
+                                                <div className={orderStyle.bottomLineStyle} />
+
+                                            </React.Fragment>
+                                        )
+                                    })}
 
                                 </div>
 
@@ -886,7 +1131,7 @@ export const OrderDetails = () => {
                                     </div>
 
                                     <div className={orderStyle.totalAmountStyle}>
-                                        ₹ {ordersDetailsData?.data?.shippingRate}
+                                        ₹ {order?.shippingRate}
                                     </div>
 
                                 </div>
@@ -908,7 +1153,7 @@ export const OrderDetails = () => {
                                         className={orderStyle.totalAmountStyle}
                                         style={{ fontWeight: 500 }}
                                     >
-                                        ₹ {ordersDetailsData?.data?.grandTotal?.toLocaleString(
+                                        ₹ {order?.grandTotal?.toLocaleString(
                                             "en-IN",
                                             {
                                                 minimumFractionDigits: 2,
@@ -933,684 +1178,16 @@ export const OrderDetails = () => {
                 <div className={orderStyle.cardWrap}>
 
                     <div>
-
-                        {/* SHIPPING ADDRESS */}
-
-                        <div
-                            className={orderStyle.shipingCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <LocationIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Shipping Address
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{
-                                    marginTop: 20,
-                                    width: 290
-                                }}
-                            />
-
-
-                            <div
-                                className={orderStyle.generalInfoStyle}
-                                style={{ marginTop: 20 }}
-                            >
-                                <HomeIcon />
-
-                                <p
-                                    className={orderStyle.textStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Address
-                                </p>
-                            </div>
-
-
-                            <div
-                                className={orderStyle.proNameText}
-                                style={{
-                                    marginLeft: 30,
-                                    marginTop: 10
-                                }}
-                            >
-                                {ordersDetailsData?.data?.shippingAddress?.firstName}{' '}
-                                {ordersDetailsData?.data?.shippingAddress?.lastName},
-                                <br />
-
-                                {ordersDetailsData?.data?.shippingAddress?.unit}{', '}
-                                {ordersDetailsData?.data?.shippingAddress?.streetAddress}{', '}
-                                {ordersDetailsData?.data?.shippingAddress?.city}
-
-                                {' '}
-                                {ordersDetailsData?.data?.shippingAddress?.state}{' '}
-                                {ordersDetailsData?.data?.shippingAddress?.pincode}{','}
-                                {ordersDetailsData?.data?.shippingAddress?.country}
-                            </div>
-
-                        </div>
-
-
-                        {/* PAN CARD */}
-
-                        <div
-                            className={orderStyle.viewCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <PaymentIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Pancard details
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{ marginTop: 20 }}
-                            />
-
-
-                            <div className={orderStyle.iconStyle}>
-
-                                <div>
-
-                                    <div
-                                        className={orderStyle.generalInfoStyle}
-                                        style={{ marginTop: 20 }}
-                                    >
-                                        <PayIcon />
-
-                                        <p
-                                            className={orderStyle.textStyle}
-                                            style={{ paddingLeft: 10 }}
-                                        >
-                                            Pan no
-                                        </p>
-                                    </div>
-
-
-                                    <div
-                                        className={orderStyle.proNameText}
-                                        style={{
-                                            marginLeft: 30,
-                                            marginTop: 10
-                                        }}
-                                    >
-                                        {ordersDetailsData?.data?.panNumber}
-                                    </div>
-
-                                </div>
-
-
-                                <div
-                                    style={{
-                                        marginTop: 20,
-                                        display: 'flex',
-                                        justifyContent: 'flex-start',
-                                        alignItems: 'flex-start',
-                                        gap: 20
-                                    }}
-                                    onClick={() =>
-                                        openModal(
-                                            resolvePanImage(
-                                                ordersDetailsData?.data?.panImage
-                                            )
-                                        )
-                                    }
-                                >
-
-                                    <DownloadIcon />
-
-                                    <div>
-
-                                        <img
-                                            src={resolvePanImage(
-                                                ordersDetailsData?.data?.panImage
-                                            )}
-                                            alt='pancard'
-                                            style={{
-                                                width: 50,
-                                                height: 50,
-                                                objectFit: 'cover',
-                                                borderRadius: 5
-                                            }}
-                                        />
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
+                        {renderAddressCard('Shipping Address', order?.shippingAddress)}
+                        {renderPanCard()}
                     </div>
-
 
                     <div>
-
-                        {/* BILLING ADDRESS */}
-
-                        <div
-                            className={orderStyle.shipingCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <LocationIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Billing Address
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{
-                                    marginTop: 20,
-                                    width: 290
-                                }}
-                            />
-
-
-                            <div
-                                className={orderStyle.generalInfoStyle}
-                                style={{ marginTop: 20 }}
-                            >
-
-                                <HomeIcon />
-
-                                <p
-                                    className={orderStyle.textStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Address
-                                </p>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.proNameText}
-                                style={{
-                                    marginLeft: 30,
-                                    marginTop: 10
-                                }}
-                            >
-
-                                {ordersDetailsData?.data?.billingAddress?.firstName}{' '}
-                                {ordersDetailsData?.data?.billingAddress?.lastName},
-                                <br />
-
-                                {ordersDetailsData?.data?.billingAddress?.unit}{', '}
-                                {ordersDetailsData?.data?.billingAddress?.streetAddress}{', '}
-                                {ordersDetailsData?.data?.billingAddress?.city}
-
-                                {' '}
-                                {ordersDetailsData?.data?.billingAddress?.state}{' '}
-                                {ordersDetailsData?.data?.billingAddress?.pincode}{','}
-                                {ordersDetailsData?.data?.billingAddress?.country}
-
-                            </div>
-
-                        </div>
-
-
-                        {/* PAYMENT */}
-
-                        <div
-                            className={orderStyle.viewCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <PaymentIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Payment
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{ marginTop: 20 }}
-                            />
-
-
-                            <div className={orderStyle.iconStyle}>
-
-                                <div>
-
-                                    <div
-                                        className={orderStyle.generalInfoStyle}
-                                        style={{ marginTop: 20 }}
-                                    >
-
-                                        <IDIcon />
-
-                                        <p
-                                            className={orderStyle.textStyle}
-                                            style={{ paddingLeft: 10 }}
-                                        >
-                                            ID
-                                        </p>
-
-                                    </div>
-
-
-                                    {ordersDetailsData?.data?.payment?.method === 'HDFC' ? (
-
-                                        <div
-                                            className={orderStyle.proNameText}
-                                            style={{
-                                                marginLeft: 30,
-                                                marginTop: 10
-                                            }}
-                                        >
-                                            {ordersDetailsData?.data?.hdfc_order_id}
-                                        </div>
-
-                                    ) : (
-
-                                        <div
-                                            className={orderStyle.proNameText}
-                                            style={{
-                                                marginLeft: 30,
-                                                marginTop: 10
-                                            }}
-                                        >
-                                            {ordersDetailsData?.data?.payment?.id}
-                                        </div>
-
-                                    )}
-
-                                </div>
-
-
-                                <div
-                                    style={{
-                                        marginTop: 20,
-                                        cursor: 'pointer'
-                                    }}
-                                    onClick={handleCopyPaymentId}
-                                >
-
-                                    <CopyIcon />
-
-                                    {copiedPaymentid && (
-                                        <span
-                                            style={{
-                                                marginLeft: 5,
-                                                color: '#000',
-                                                fontSize: 14,
-                                                fontFamily: 'Poppins'
-                                            }}
-                                        >
-                                            Copied!
-                                        </span>
-                                    )}
-
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.generalInfoStyle}
-                                style={{ marginTop: 20 }}
-                            >
-
-                                <PayIcon />
-
-                                <p
-                                    className={orderStyle.textStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Payment Method
-                                </p>
-
-                            </div>
-
-
-                            {ordersDetailsData?.data?.payment?.method === 'HDFC' ? (
-
-                                <div
-                                    className={orderStyle.proNameText}
-                                    style={{
-                                        marginLeft: 30,
-                                        marginTop: 10
-                                    }}
-                                >
-                                    HDFC
-                                </div>
-
-                            ) : (
-
-                                <div
-                                    className={orderStyle.proNameText}
-                                    style={{
-                                        marginLeft: 30,
-                                        marginTop: 10
-                                    }}
-                                >
-                                    Razorpay
-                                </div>
-
-                            )}
-
-                        </div>
-
+                        {renderAddressCard('Billing Address', order?.billingAddress)}
+                        {renderPaymentCard()}
                     </div>
 
-
-                    {/* GENERAL INFORMATION */}
-
-                    <div
-                        className={orderStyle.viewCardStyle}
-                        style={{
-                            marginTop: 20,
-                            padding: 20
-                        }}
-                    >
-
-                        <div className={orderStyle.generalInfoStyle}>
-
-                            <div className={orderStyle.backgroundStyle}>
-                                <InfoReviewIcon />
-                            </div>
-
-                            <div
-                                className={orderStyle.generalInfoTextStyle}
-                                style={{ paddingLeft: 10 }}
-                            >
-                                General Information
-                            </div>
-
-                        </div>
-
-
-                        <div
-                            className={orderStyle.lineStyle}
-                            style={{ marginTop: 20 }}
-                        />
-
-
-                        <div
-                            className={orderStyle.generalInfoStyle}
-                            style={{ marginTop: 20 }}
-                        >
-
-                            <Orders />
-
-                            <p
-                                className={orderStyle.textStyle}
-                                style={{ paddingLeft: 10 }}
-                            >
-                                Order status
-                            </p>
-
-                        </div>
-
-
-                        <div
-                            style={{
-                                marginLeft: 30,
-                                marginTop: 10
-                            }}
-                        >
-
-                            <Select
-                                labelId="demo-simple-select-label"
-                                id="demo-simple-select"
-                                sx={{
-                                    ...formselect,
-                                    "& .MuiSelect-select": {
-                                        fontWeight: values.status
-                                            ? "500"
-                                            : "400",
-
-                                        color: values.status
-                                            ? "#081735"
-                                            : "#858D9D",
-                                    },
-                                }}
-                                IconComponent={(props) => (
-                                    <ArrowDropDownIcon
-                                        {...props}
-                                        style={{ fontSize: "18px" }}
-                                    />
-                                )}
-                                displayEmpty
-                                defaultValue=""
-                                name="status"
-                                value={values.status}
-                                onChange={handleStatusChange}
-                                MenuProps={{
-                                    PaperProps: {
-                                        style: {
-                                            maxHeight: '60vh'
-                                        }
-                                    }
-                                }}
-                            >
-
-                                <MenuItem value="">
-                                    Select
-                                </MenuItem>
-
-                                {statusMenuItems}
-
-                            </Select>
-
-                        </div>
-
-
-                        <div
-                            className={orderStyle.generalInfoStyle}
-                            style={{ marginTop: 20 }}
-                        >
-
-                            <Customer />
-
-                            <p
-                                className={orderStyle.textStyle}
-                                style={{ paddingLeft: 10 }}
-                            >
-                                Customer
-                            </p>
-
-                        </div>
-
-
-                        <div
-                            className={orderStyle.proNameText}
-                            style={{
-                                marginLeft: 30,
-                                marginTop: 10
-                            }}
-                        >
-                            {ordersDetailsData?.data?.userId?.firstName}{' '}
-                            {ordersDetailsData?.data?.userId?.lastName}
-                        </div>
-
-
-                        <div className={orderStyle.iconStyle}>
-
-                            <div>
-
-                                <div
-                                    className={orderStyle.generalInfoStyle}
-                                    style={{ marginTop: 20 }}
-                                >
-
-                                    <EmailIcon />
-
-                                    <p
-                                        className={orderStyle.textStyle}
-                                        style={{ paddingLeft: 10 }}
-                                    >
-                                        Email
-                                    </p>
-
-                                </div>
-
-
-                                <div
-                                    className={orderStyle.proNameText}
-                                    style={{
-                                        marginLeft: 30,
-                                        marginTop: 10,
-                                        textTransform: 'none'
-                                    }}
-                                >
-                                    {ordersDetailsData?.data?.userId?.email}
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                style={{
-                                    marginTop: 20,
-                                    cursor: 'pointer'
-                                }}
-                                onClick={handleCopyEmail}
-                            >
-
-                                <CopyIcon />
-
-                                {copied && (
-                                    <span
-                                        style={{
-                                            marginLeft: 5,
-                                            color: '#000',
-                                            fontSize: 14,
-                                            fontFamily: 'Poppins'
-                                        }}
-                                    >
-                                        Copied!
-                                    </span>
-                                )}
-
-                            </div>
-
-                        </div>
-
-
-                        <div className={orderStyle.iconStyle}>
-
-                            <div>
-
-                                <div
-                                    className={orderStyle.generalInfoStyle}
-                                    style={{ marginTop: 20 }}
-                                >
-
-                                    <PhoneIcon />
-
-                                    <p
-                                        className={orderStyle.textStyle}
-                                        style={{ paddingLeft: 10 }}
-                                    >
-                                        Phone Number
-                                    </p>
-
-                                </div>
-
-
-                                <div
-                                    className={orderStyle.proNameText}
-                                    style={{
-                                        marginLeft: 30,
-                                        marginTop: 10
-                                    }}
-                                >
-                                    {ordersDetailsData?.data?.userId?.phone}
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                style={{
-                                    marginTop: 20,
-                                    cursor: 'pointer'
-                                }}
-                                onClick={handleCopyPhone}
-                            >
-
-                                <CopyIcon />
-
-                                {copiedPhone && (
-                                    <span
-                                        style={{
-                                            marginLeft: 5,
-                                            color: '#000',
-                                            fontSize: 14,
-                                            fontFamily: 'Poppins'
-                                        }}
-                                    >
-                                        Copied!
-                                    </span>
-                                )}
-
-                            </div>
-
-                        </div>
-
-                    </div>
+                    {renderGeneralInfoCard()}
 
                 </div>
 
@@ -1620,810 +1197,15 @@ export const OrderDetails = () => {
                 <div className={orderStyle.tabViewCard}>
 
                     <div>
-
-                        {/* GENERAL INFORMATION */}
-
-                        <div
-                            className={orderStyle.viewCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <InfoReviewIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    General Information
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{ marginTop: 20 }}
-                            />
-
-
-                            <div
-                                className={orderStyle.generalInfoStyle}
-                                style={{ marginTop: 20 }}
-                            >
-
-                                <Orders />
-
-                                <p
-                                    className={orderStyle.textStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Order status
-                                </p>
-
-                            </div>
-
-
-                            <div
-                                style={{
-                                    marginLeft: 30,
-                                    marginTop: 10
-                                }}
-                            >
-
-                                <Select
-                                    labelId="demo-simple-select-label"
-                                    id="demo-simple-select"
-                                    sx={{
-                                        ...formselect,
-                                        "& .MuiSelect-select": {
-                                            fontWeight: values.status
-                                                ? "500"
-                                                : "400",
-
-                                            color: values.status
-                                                ? "#081735"
-                                                : "#858D9D",
-                                        },
-                                    }}
-                                    IconComponent={(props) => (
-                                        <ArrowDropDownIcon
-                                            {...props}
-                                            style={{ fontSize: "18px" }}
-                                        />
-                                    )}
-                                    displayEmpty
-                                    defaultValue=""
-                                    name="status"
-                                    value={values.status}
-                                    onChange={handleStatusChange}
-                                    MenuProps={{
-                                        PaperProps: {
-                                            style: {
-                                                maxHeight: '60vh'
-                                            }
-                                        }
-                                    }}
-                                >
-
-                                    <MenuItem value="">
-                                        Select
-                                    </MenuItem>
-
-                                    {statusMenuItems}
-
-                                </Select>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.generalInfoStyle}
-                                style={{ marginTop: 20 }}
-                            >
-
-                                <Customer />
-
-                                <p
-                                    className={orderStyle.textStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Customer
-                                </p>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.proNameText}
-                                style={{
-                                    marginLeft: 30,
-                                    marginTop: 10
-                                }}
-                            >
-                                {ordersDetailsData?.data?.userId?.firstName}{' '}
-                                {ordersDetailsData?.data?.userId?.lastName}
-                            </div>
-
-
-                            <div className={orderStyle.iconStyle}>
-
-                                <div>
-
-                                    <div
-                                        className={orderStyle.generalInfoStyle}
-                                        style={{ marginTop: 20 }}
-                                    >
-
-                                        <EmailIcon />
-
-                                        <p
-                                            className={orderStyle.textStyle}
-                                            style={{ paddingLeft: 10 }}
-                                        >
-                                            Email
-                                        </p>
-
-                                    </div>
-
-
-                                    <div
-                                        className={orderStyle.proNameText}
-                                        style={{
-                                            marginLeft: 30,
-                                            marginTop: 10,
-                                            textTransform: 'none'
-                                        }}
-                                    >
-                                        {ordersDetailsData?.data?.userId?.email}
-                                    </div>
-
-                                </div>
-
-
-                                <div
-                                    style={{
-                                        marginTop: 20,
-                                        cursor: 'pointer'
-                                    }}
-                                    onClick={handleCopyEmail}
-                                >
-
-                                    <CopyIcon />
-
-                                    {copied && (
-                                        <span
-                                            style={{
-                                                marginLeft: 5,
-                                                color: '#000',
-                                                fontSize: 14,
-                                                fontFamily: 'Poppins'
-                                            }}
-                                        >
-                                            Copied!
-                                        </span>
-                                    )}
-
-                                </div>
-
-                            </div>
-
-
-                            <div className={orderStyle.iconStyle}>
-
-                                <div>
-
-                                    <div
-                                        className={orderStyle.generalInfoStyle}
-                                        style={{ marginTop: 20 }}
-                                    >
-
-                                        <PhoneIcon />
-
-                                        <p
-                                            className={orderStyle.textStyle}
-                                            style={{ paddingLeft: 10 }}
-                                        >
-                                            Phone Number
-                                        </p>
-
-                                    </div>
-
-
-                                    <div
-                                        className={orderStyle.proNameText}
-                                        style={{
-                                            marginLeft: 30,
-                                            marginTop: 10
-                                        }}
-                                    >
-                                        {ordersDetailsData?.data?.userId?.phone}
-                                    </div>
-
-                                </div>
-
-
-                                <div
-                                    style={{
-                                        marginTop: 20,
-                                        cursor: 'pointer'
-                                    }}
-                                    onClick={handleCopyPhone}
-                                >
-
-                                    <CopyIcon />
-
-                                    {copiedPhone && (
-                                        <span
-                                            style={{
-                                                marginLeft: 5,
-                                                color: '#000',
-                                                fontSize: 14,
-                                                fontFamily: 'Poppins'
-                                            }}
-                                        >
-                                            Copied!
-                                        </span>
-                                    )}
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        {/* SHIPPING ADDRESS */}
-
-                        <div
-                            className={orderStyle.shipingCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <LocationIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Shipping Address
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{
-                                    marginTop: 20,
-                                    width: 290
-                                }}
-                            />
-
-
-                            <div
-                                className={orderStyle.generalInfoStyle}
-                                style={{ marginTop: 20 }}
-                            >
-
-                                <HomeIcon />
-
-                                <p
-                                    className={orderStyle.textStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Address
-                                </p>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.proNameText}
-                                style={{
-                                    marginLeft: 30,
-                                    marginTop: 10
-                                }}
-                            >
-
-                                {ordersDetailsData?.data?.shippingAddress?.firstName}{' '}
-                                {ordersDetailsData?.data?.shippingAddress?.lastName},
-                                <br />
-
-                                {ordersDetailsData?.data?.shippingAddress?.unit}{', '}
-                                {ordersDetailsData?.data?.shippingAddress?.streetAddress}{', '}
-                                {ordersDetailsData?.data?.shippingAddress?.city}
-
-                                {' '}
-                                {ordersDetailsData?.data?.shippingAddress?.state}{' '}
-                                {ordersDetailsData?.data?.shippingAddress?.pincode}{','}
-                                {ordersDetailsData?.data?.shippingAddress?.country}
-
-                            </div>
-
-                        </div>
-
-
-                        {/* PAN CARD */}
-
-                        <div
-                            className={orderStyle.viewCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <PaymentIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Pancard details
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{ marginTop: 20 }}
-                            />
-
-
-                            <div className={orderStyle.iconStyle}>
-
-                                <div>
-
-                                    <div
-                                        className={orderStyle.generalInfoStyle}
-                                        style={{ marginTop: 20 }}
-                                    >
-
-                                        <PayIcon />
-
-                                        <p
-                                            className={orderStyle.textStyle}
-                                            style={{ paddingLeft: 10 }}
-                                        >
-                                            Pan no
-                                        </p>
-
-                                    </div>
-
-
-                                    <div
-                                        className={orderStyle.proNameText}
-                                        style={{
-                                            marginLeft: 30,
-                                            marginTop: 10
-                                        }}
-                                    >
-                                        {ordersDetailsData?.data?.panNumber}
-                                    </div>
-
-                                </div>
-
-
-                                <div
-                                    style={{
-                                        marginTop: 20,
-                                        display: 'flex',
-                                        justifyContent: 'flex-start',
-                                        alignItems: 'flex-start',
-                                        gap: 20
-                                    }}
-                                    onClick={() =>
-                                        openModal(
-                                            resolvePanImage(
-                                                ordersDetailsData?.data?.panImage
-                                            )
-                                        )
-                                    }
-                                >
-
-                                    <DownloadIcon />
-
-                                    <div>
-
-                                        <img
-                                            src={resolvePanImage(
-                                                ordersDetailsData?.data?.panImage
-                                            )}
-                                            alt='pancard'
-                                            style={{
-                                                width: 50,
-                                                height: 50,
-                                                objectFit: 'cover',
-                                                borderRadius: 5
-                                            }}
-                                        />
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
+                        {renderGeneralInfoCard()}
+                        {renderAddressCard('Shipping Address', order?.shippingAddress)}
+                        {renderPanCard()}
                     </div>
 
-
                     <div>
-
-                        {/* BILLING ADDRESS */}
-
-                        <div
-                            className={orderStyle.shipingCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <LocationIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Billing Address
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{
-                                    marginTop: 20,
-                                    width: 290
-                                }}
-                            />
-
-
-                            <div
-                                className={orderStyle.generalInfoStyle}
-                                style={{ marginTop: 20 }}
-                            >
-
-                                <HomeIcon />
-
-                                <p
-                                    className={orderStyle.textStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Address
-                                </p>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.proNameText}
-                                style={{
-                                    marginLeft: 30,
-                                    marginTop: 10
-                                }}
-                            >
-
-                                {ordersDetailsData?.data?.billingAddress?.firstName}{' '}
-                                {ordersDetailsData?.data?.billingAddress?.lastName},
-                                <br />
-
-                                {ordersDetailsData?.data?.billingAddress?.unit}{', '}
-                                {ordersDetailsData?.data?.billingAddress?.streetAddress}{', '}
-                                {ordersDetailsData?.data?.billingAddress?.city}
-
-                                {' '}
-                                {ordersDetailsData?.data?.billingAddress?.state}{' '}
-                                {ordersDetailsData?.data?.billingAddress?.pincode}{','}
-                                {ordersDetailsData?.data?.billingAddress?.country}
-
-                            </div>
-
-                        </div>
-
-
-                        {/* PAYMENT */}
-
-                        <div
-                            className={orderStyle.viewCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <PaymentIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Payment
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{ marginTop: 20 }}
-                            />
-
-
-                            <div className={orderStyle.iconStyle}>
-
-                                <div>
-
-                                    <div
-                                        className={orderStyle.generalInfoStyle}
-                                        style={{ marginTop: 20 }}
-                                    >
-
-                                        <IDIcon />
-
-                                        <p
-                                            className={orderStyle.textStyle}
-                                            style={{ paddingLeft: 10 }}
-                                        >
-                                            ID
-                                        </p>
-
-                                    </div>
-
-
-                                    {ordersDetailsData?.data?.payment?.method === 'HDFC' ? (
-
-                                        <div
-                                            className={orderStyle.proNameText}
-                                            style={{
-                                                marginLeft: 30,
-                                                marginTop: 10
-                                            }}
-                                        >
-                                            {ordersDetailsData?.data?.hdfc_order_id}
-                                        </div>
-
-                                    ) : (
-
-                                        <div
-                                            className={orderStyle.proNameText}
-                                            style={{
-                                                marginLeft: 30,
-                                                marginTop: 10
-                                            }}
-                                        >
-                                            {ordersDetailsData?.data?.payment?.id}
-                                        </div>
-
-                                    )}
-
-                                </div>
-
-
-                                <div
-                                    style={{
-                                        marginTop: 20,
-                                        cursor: 'pointer'
-                                    }}
-                                    onClick={handleCopyPaymentId}
-                                >
-
-                                    <CopyIcon />
-
-                                    {copiedPaymentid && (
-                                        <span
-                                            style={{
-                                                marginLeft: 5,
-                                                color: '#000',
-                                                fontSize: 14,
-                                                fontFamily: 'Poppins'
-                                            }}
-                                        >
-                                            Copied!
-                                        </span>
-                                    )}
-
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.generalInfoStyle}
-                                style={{ marginTop: 20 }}
-                            >
-
-                                <PayIcon />
-
-                                <p
-                                    className={orderStyle.textStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Payment Method
-                                </p>
-
-                            </div>
-
-
-                            {ordersDetailsData?.data?.payment?.method === 'HDFC' ? (
-
-                                <div
-                                    className={orderStyle.proNameText}
-                                    style={{
-                                        marginLeft: 30,
-                                        marginTop: 10
-                                    }}
-                                >
-                                    HDFC
-                                </div>
-
-                            ) : (
-
-                                <div
-                                    className={orderStyle.proNameText}
-                                    style={{
-                                        marginLeft: 30,
-                                        marginTop: 10
-                                    }}
-                                >
-                                    Razorpay
-                                </div>
-
-                            )}
-
-                        </div>
-
-
-                        {/* SHIPPING */}
-
-                        <div
-                            className={orderStyle.viewCardStyle}
-                            style={{
-                                marginTop: 20,
-                                padding: 20
-                            }}
-                        >
-
-                            <div className={orderStyle.generalInfoStyle}>
-
-                                <div className={orderStyle.backgroundStyle}>
-                                    <ShipingIcon />
-                                </div>
-
-                                <div
-                                    className={orderStyle.generalInfoTextStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Shipping
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.lineStyle}
-                                style={{ marginTop: 20 }}
-                            />
-
-
-                            <div className={orderStyle.iconStyle}>
-
-                                <div>
-
-                                    <div
-                                        className={orderStyle.generalInfoStyle}
-                                        style={{ marginTop: 20 }}
-                                    >
-
-                                        <IDIcon />
-
-                                        <p
-                                            className={orderStyle.textStyle}
-                                            style={{ paddingLeft: 10 }}
-                                        >
-                                            Shipping ID
-                                        </p>
-
-                                    </div>
-
-
-                                    <div
-                                        className={orderStyle.proNameText}
-                                        style={{
-                                            marginLeft: 30,
-                                            marginTop: 10
-                                        }}
-                                    >
-                                        NA
-                                    </div>
-
-                                </div>
-
-
-                                <div
-                                    style={{ marginTop: 20 }}
-                                    onClick={handleCopyShippingId}
-                                >
-
-                                    <CopyIcon />
-
-                                    {copiedShippingId && (
-                                        <span
-                                            style={{
-                                                marginLeft: 5,
-                                                color: '#000',
-                                                fontSize: 14,
-                                                fontFamily: 'Poppins'
-                                            }}
-                                        >
-                                            Copied!
-                                        </span>
-                                    )}
-
-                                </div>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.generalInfoStyle}
-                                style={{ marginTop: 20 }}
-                            >
-
-                                <ShipMethodIcon />
-
-                                <p
-                                    className={orderStyle.textStyle}
-                                    style={{ paddingLeft: 10 }}
-                                >
-                                    Shipping Method
-                                </p>
-
-                            </div>
-
-
-                            <div
-                                className={orderStyle.proNameText}
-                                style={{
-                                    marginLeft: 30,
-                                    marginTop: 10
-                                }}
-                            >
-                                Regular
-                            </div>
-
-                        </div>
-
+                        {renderAddressCard('Billing Address', order?.billingAddress)}
+                        {renderPaymentCard()}
+                        {renderShippingCard()}
                     </div>
 
                 </div>
