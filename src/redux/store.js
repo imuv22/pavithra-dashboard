@@ -13,6 +13,7 @@ import countrySlice from "./countrySlice";
 import settingSlice from "./settingSlice";
 import appearanceSlice from "./appearanceSlice";
 import termsConditionSlice from "./terms&ConditionSlice";
+import offersSlice from "./offersSlice";
 
 
 export const store = configureStore({
@@ -30,6 +31,7 @@ export const store = configureStore({
         country: countrySlice,
         settings: settingSlice,
         appearance:appearanceSlice,
-        termscondition:termsConditionSlice
+        termscondition:termsConditionSlice,
+        offers: offersSlice
     }
 })

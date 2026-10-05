@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import orderStyle from './orders.module.css';
 import productStyle from '../../container/product/product.module.css'
+import catStyle from '../category/category.module.css'
 import SwitchTab from '../../component/SwicthTab';
 import { DatePickerIcon, DeleteIcon, DeliveredIcon, Drop, ExportIcon, FilterIcon, NewIcon, ProcessingIcon, SearchIcon, ShippingIcon, ViewIcon } from '../../svg';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -80,21 +81,60 @@ export const Orders = () => {
     };
 
 
+    // ---------- Pagination (same as Customers page) ----------
     const calculateShowingRange = () => {
-        const start = (ordersData?.currentPage - 1) * ordersData.limit + 1;
-        const end = Math.min(
-            ordersData?.currentPage * ordersData.limit,
-            ordersData?.totalItems
-        );
+        const limit = ordersData?.limit || 0;
+        const currentPage = ordersData?.currentPage || 1;
+        const totalItems = ordersData?.totalItems || 0;
+        const start = totalItems === 0 ? 0 : (currentPage - 1) * limit + 1;
+        const end = Math.min(currentPage * limit, totalItems);
         return { start, end };
     };
 
     const { start, end } = calculateShowingRange();
 
-    // Handler function to handle category click
     const handlePageChange = (event, page) => {
         dispatch(setFilterValues({ page }));
     };
+
+    // Used in both Single Product and Multiple Product tables
+    const paginationView = (
+        <div
+            className={catStyle.entryView}
+            style={{ padding: 20, flexWrap: 'wrap', gap: 10 }}
+        >
+            <div className={catStyle.showingText}>
+                Showing {start}-{end} from {ordersData?.totalItems}{" "}
+            </div>
+            <Pagination
+                count={ordersData?.totalPages}
+                page={filterOptions?.page}
+                onChange={handlePageChange}
+                shape="rounded"
+                siblingCount={1} // Show one sibling page (previous and next)
+                boundaryCount={0} // Do not show first and last buttons
+                sx={{
+                    "& .MuiPaginationItem-root": {
+                        margin: "0 4px",
+                        //   color: "#512DA8",
+                        border: "1px solid #E0E2E7",
+                        borderRadius: "6px",
+                        fontSize: "14px",
+                        fontFamily: `'Public Sans', sans-serif`,
+                    },
+                    "& .Mui-selected": {
+                        color: "#fff",
+                        backgroundColor: "#E87819  !important", // custom color for selected page
+                    },
+                    "& .MuiPaginationItem-root:hover": {
+                        color: "#fff",
+                        backgroundColor: "#E87819", // custom hover color
+                    },
+                }}
+            />
+        </div>
+    );
+    // ---------------------------------------------------------
 
     const handleSearch = (e) => {
         setSearch(e.target.value);
@@ -707,41 +747,7 @@ export const Orders = () => {
                                                 )
                                             })}
 
-                                            <div
-                                                className={productStyle.entryView}
-                                                style={{ padding: 20, }}
-                                            >
-                                                <div className={productStyle.showingText}>
-                                                    Showing {start}-{end} from {ordersData?.totalItems}{" "}
-
-                                                </div>
-                                                <Pagination
-                                                    count={ordersData?.totalPages}
-                                                    page={filterOptions?.page}
-                                                    onChange={handlePageChange}
-                                                    shape="rounded"
-                                                    siblingCount={1} // Show one sibling page (previous and next)
-                                                    boundaryCount={0} // Do not show first and last buttons
-                                                    sx={{
-                                                        "& .MuiPaginationItem-root": {
-                                                            margin: "0 4px",
-                                                            color: "#E87819",
-                                                            border: "1px solid #E0E2E7",
-                                                            borderRadius: "6px",
-                                                            fontSize: "14px",
-                                                            fontFamily: `'Public Sans', sans-serif`,
-                                                        },
-                                                        "& .Mui-selected": {
-                                                            color: "#fff",
-                                                            backgroundColor: "#E87819  !important", // custom color for selected page
-                                                        },
-                                                        "& .MuiPaginationItem-root:hover": {
-                                                            color: "#fff",
-                                                            backgroundColor: "#E87819", // custom hover color
-                                                        },
-                                                    }}
-                                                />
-                                            </div>
+                                            {paginationView}
                                         </div>
                                     </>
                                 ) : (
@@ -892,41 +898,7 @@ export const Orders = () => {
                                                 )
                                             })}
 
-                                            <div
-                                                className={productStyle.entryView}
-                                                style={{ padding: 20, }}
-                                            >
-                                                <div className={productStyle.showingText}>
-                                                    Showing {start}-{end} from {ordersData?.totalItems}{" "}
-
-                                                </div>
-                                                <Pagination
-                                                    count={ordersData?.totalPages}
-                                                    page={filterOptions?.page}
-                                                    onChange={handlePageChange}
-                                                    shape="rounded"
-                                                    siblingCount={1} // Show one sibling page (previous and next)
-                                                    boundaryCount={0} // Do not show first and last buttons
-                                                    sx={{
-                                                        "& .MuiPaginationItem-root": {
-                                                            margin: "0 4px",
-                                                            color: "#E87819",
-                                                            border: "1px solid #E0E2E7",
-                                                            borderRadius: "6px",
-                                                            fontSize: "14px",
-                                                            fontFamily: `'Public Sans', sans-serif`,
-                                                        },
-                                                        "& .Mui-selected": {
-                                                            color: "#fff",
-                                                            backgroundColor: "#E87819  !important", // custom color for selected page
-                                                        },
-                                                        "& .MuiPaginationItem-root:hover": {
-                                                            color: "#fff",
-                                                            backgroundColor: "#E87819", // custom hover color
-                                                        },
-                                                    }}
-                                                />
-                                            </div>
+                                            {paginationView}
                                         </div>
                                     </>
                                 ) : (

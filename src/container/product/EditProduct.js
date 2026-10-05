@@ -2608,9 +2608,9 @@ const EditProduct = () => {
                     <div className={productStyle.thumbanilStyle} style={{ marginTop: 20 }}>
                         <div className={productStyle.catStatusStyle}>
                             <h6 className={productStyle.variationText}>Status</h6>
-                            <div className={productStyle.draftStyle}>
-                                Draft
-                            </div>
+                          <div className={productStyle.draftStyle}>
+    {values.status ? values.status.charAt(0) + values.status.slice(1).toLowerCase() : 'Draft'}
+</div>
                         </div>
 
                         {/* App carousel toggle */}

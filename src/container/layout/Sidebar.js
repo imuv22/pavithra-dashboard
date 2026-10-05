@@ -174,6 +174,29 @@ const Sidebar = ({ children }) => {
 
                         </div> : ''
                 } */}
+                <div onClick={() => navigate('/offers')} className={path === 'offers' ? `${Styles.width} ${Styles.active}` : Styles.width}>
+                    <div>
+                        {path === 'offers' ?
+                            (
+                                <div style={{ width: 30, marginTop: 5 }}>
+                                    <CouponIcon color='#fff' outline='#E87819' />
+                                </div>
+                            )
+                            :
+                            <div style={{ width: 30, marginTop: 5 }}>
+                                <CouponIcon outline='#fff' color='#858D9D' />
+                            </div>
+                        }
+                        {path === 'offers' ? (
+                            <p className={Styles.dashboardText} style={{ color: '#fff' }}>
+                                Offers
+                            </p>
+                        ) : <p className={Styles.dashboardText}>
+                            Offers
+                        </p>
+                        }
+                    </div>
+                </div>
                 <div onClick={() => navigate('/customer/Customers')} className={path === 'customer' ? `${Styles.width} ${Styles.active}` : Styles.width}>
                     <div>
                         {path === 'customer' ?
