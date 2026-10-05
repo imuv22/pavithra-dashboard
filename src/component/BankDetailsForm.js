@@ -1,23 +1,24 @@
-// [ADMIN] /Users/personal/Desktop/pavithra-dashboard/pavithra-dashboard/src/component/BankDetailsForm.js
 import React, { useEffect, useState } from "react";
-// Admin API helper (src/helper/Api.js)
 import api from "../helper/Api";
 
-const EMPTY = { bankName: "", branch: "", accountName: "", accountNumber: "", ifsc: "", swift: "" };
+const EMPTY = {
+  bankName: "",
+  branch: "",
+  accountName: "",
+  accountNumber: "",
+  ifsc: "",
+  swift: "",
+};
 
 const FIELDS = [
-  ["bankName", "Bank name"],
-  ["branch", "Branch"],
-  ["accountName", "Account name"],
-  ["accountNumber", "Account number"],
-  ["ifsc", "IFSC"],
-  ["swift", "SWIFT"],
+  ["bankName", "Bank name", "Enter bank name"],
+  ["branch", "Branch", "Enter branch name"],
+  ["accountName", "Account name", "Enter account holder name"],
+  ["accountNumber", "Account number", "Enter account number"],
+  ["ifsc", "IFSC", "Enter IFSC code"],
+  ["swift", "SWIFT", "Enter SWIFT code"],
 ];
 
-/**
- * Admin form to view/edit the bank details customers see in the app.
- * Put it on your Settings page (or its own page/tab).
- */
 export default function BankDetailsForm() {
   const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(true);
@@ -27,97 +28,311 @@ export default function BankDetailsForm() {
   useEffect(() => {
     api
       .getBankTransferDetails()
-      .then((r) => setForm({ ...EMPTY, ...(r.data?.data ?? r.data) }))
-      .catch(() => setMsg({ type: "error", text: "Could not load bank details" }))
-      .finally(() => setLoading(false));
+      .then((r) => {
+        setForm({
+          ...EMPTY,
+          ...(r.data?.data ?? r.data),
+        });
+      })
+      .catch((error) => {
+        console.error("Could not load bank details:", error);
+
+        setMsg({
+          type: "error",
+          text: "Could not load bank details",
+        });
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
-  const onChange = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const onChange = (key) => (e) => {
+    setForm((current) => ({
+      ...current,
+      [key]: e.target.value,
+    }));
+  };
 
   const save = async () => {
-    setMsg({ type: "", text: "" });
+    setMsg({
+      type: "",
+      text: "",
+    });
 
-    const v = {};
-    Object.keys(form).forEach((k) => (v[k] = (form[k] || "").trim()));
+    const values = {};
 
-    if (!v.bankName || !v.accountName || !v.accountNumber || !v.ifsc) {
-      return setMsg({ type: "error", text: "Bank name, account name, account number and IFSC are required" });
+    Object.keys(form).forEach((key) => {
+      values[key] = (form[key] || "").trim();
+    });
+
+    if (
+      !values.bankName ||
+      !values.accountName ||
+      !values.accountNumber ||
+      !values.ifsc
+    ) {
+      return setMsg({
+        type: "error",
+        text: "Bank name, account name, account number and IFSC are required",
+      });
     }
-    v.ifsc = v.ifsc.toUpperCase();
-    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(v.ifsc)) {
-      return setMsg({ type: "error", text: "IFSC looks invalid (example: HDFC0000361)" });
+
+    values.ifsc = values.ifsc.toUpperCase();
+
+    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(values.ifsc)) {
+      return setMsg({
+        type: "error",
+        text: "IFSC looks invalid (example: HDFC0000361)",
+      });
     }
-    if (!/^\d{6,20}$/.test(v.accountNumber)) {
-      return setMsg({ type: "error", text: "Account number should be digits only" });
+
+    if (!/^\d{6,20}$/.test(values.accountNumber)) {
+      return setMsg({
+        type: "error",
+        text: "Account number should be digits only",
+      });
     }
 
     const ok = window.confirm(
       "Customers will transfer money to these details immediately. Save changes?"
     );
+
     if (!ok) return;
 
     setSaving(true);
+
     try {
-      await api.updateBankTransferDetails(v);
-      setForm(v);
-      setMsg({ type: "success", text: "Bank details updated" });
-    } catch (e) {
-      setMsg({ type: "error", text: e?.response?.data?.message || "Could not save" });
+      await api.updateBankTransferDetails(values);
+
+      setForm(values);
+
+      setMsg({
+        type: "success",
+        text: "Bank details updated successfully",
+      });
+    } catch (error) {
+      console.error("Could not save bank details:", error);
+
+      setMsg({
+        type: "error",
+        text:
+          error?.response?.data?.message ||
+          "Could not save bank details",
+      });
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) {
+    return (
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "900px",
+          background: "#fff",
+          border: "1px solid #e4e7ec",
+          borderRadius: "12px",
+          padding: "30px",
+          boxSizing: "border-box",
+          color: "#667085",
+          fontSize: "14px",
+        }}
+      >
+        Loading bank details...
+      </div>
+    );
+  }
 
   return (
     <div
       style={{
-        background: "#fff",
-        borderRadius: 12,
-        padding: 20,
         width: "100%",
-        maxWidth: 460,
+        maxWidth: "900px",
+        background: "#ffffff",
+        border: "1px solid #e1e4e8",
+        borderRadius: "14px",
+        padding: "28px",
         boxSizing: "border-box",
+        boxShadow: "0 2px 8px rgba(16, 24, 40, 0.04)",
       }}
     >
-      <h5 style={{ marginTop: 0 }}>Bank Transfer Details</h5>
-      <p style={{ fontSize: 13, color: "#666" }}>
-        Shown to customers in the app when they choose Bank Transfer.
-      </p>
-
-      {FIELDS.map(([key, label]) => (
-        <div key={key} style={{ marginBottom: 12 }}>
-          <label style={{ fontSize: 12, display: "block", marginBottom: 4 }}>{label}</label>
-          <input
-            value={form[key] || ""}
-            onChange={onChange(key)}
-            style={{ width: "100%", padding: 8, boxSizing: "border-box" }}
-          />
-        </div>
-      ))}
-
-      <button
-        onClick={save}
-        disabled={saving}
+      {/* Header */}
+      <div
         style={{
-          background: "#e0621a",
-          color: "#fff",
-          border: 0,
-          borderRadius: 6,
-          padding: "9px 18px",
-          cursor: "pointer",
-          opacity: saving ? 0.6 : 1,
+          marginBottom: "26px",
+          paddingBottom: "18px",
+          borderBottom: "1px solid #eaecf0",
         }}
       >
-        {saving ? "Saving..." : "Save changes"}
-      </button>
+        <h3
+          style={{
+            margin: 0,
+            fontSize: "20px",
+            fontWeight: 600,
+            color: "#1d2939",
+            lineHeight: 1.4,
+          }}
+        >
+          Bank Transfer Details
+        </h3>
 
+        <p
+          style={{
+            margin: "6px 0 0",
+            fontSize: "14px",
+            color: "#667085",
+            lineHeight: 1.5,
+          }}
+        >
+          These details will be shown to customers when they choose Bank
+          Transfer as their payment method.
+        </p>
+      </div>
+
+      {/* Form fields */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          gap: "22px 24px",
+        }}
+      >
+        {FIELDS.map(([key, label, placeholder]) => (
+          <div
+            key={key}
+            style={{
+              width: "100%",
+              minWidth: 0,
+            }}
+          >
+            <label
+              htmlFor={`bank-${key}`}
+              style={{
+                display: "block",
+                marginBottom: "8px",
+                fontSize: "14px",
+                fontWeight: 500,
+                color: "#344054",
+              }}
+            >
+              {label}
+
+              {["bankName", "accountName", "accountNumber", "ifsc"].includes(
+                key
+              ) && (
+                <span
+                  style={{
+                    color: "#d92d20",
+                    marginLeft: "3px",
+                  }}
+                >
+                  *
+                </span>
+              )}
+            </label>
+
+            <input
+              id={`bank-${key}`}
+              type="text"
+              value={form[key]}
+              onChange={onChange(key)}
+              placeholder={placeholder}
+              disabled={saving}
+              autoComplete="off"
+              style={{
+                width: "100%",
+                height: "46px",
+                padding: "0 14px",
+                boxSizing: "border-box",
+                border: "1px solid #d0d5dd",
+                borderRadius: "8px",
+                backgroundColor: saving ? "#f9fafb" : "#ffffff",
+                color: "#101828",
+                fontSize: "14px",
+                outline: "none",
+                transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+              }}
+              onFocus={(e) => {
+                e.currentTarget.style.borderColor = "#f27c0c";
+                e.currentTarget.style.boxShadow =
+                  "0 0 0 3px rgba(242, 124, 12, 0.12)";
+              }}
+              onBlur={(e) => {
+                e.currentTarget.style.borderColor = "#d0d5dd";
+                e.currentTarget.style.boxShadow = "none";
+              }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Message */}
       {msg.text && (
-        <div style={{ marginTop: 10, fontSize: 13, color: msg.type === "error" ? "#c62828" : "#1a7f37" }}>
+        <div
+          style={{
+            marginTop: "22px",
+            padding: "11px 14px",
+            borderRadius: "8px",
+            fontSize: "13px",
+            lineHeight: 1.5,
+            border:
+              msg.type === "success"
+                ? "1px solid #abefc6"
+                : "1px solid #fecdca",
+            backgroundColor:
+              msg.type === "success" ? "#ecfdf3" : "#fef3f2",
+            color: msg.type === "success" ? "#067647" : "#b42318",
+          }}
+        >
           {msg.text}
         </div>
       )}
+
+      {/* Footer / Save */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          alignItems: "center",
+          marginTop: "28px",
+          paddingTop: "20px",
+          borderTop: "1px solid #eaecf0",
+        }}
+      >
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          style={{
+            minWidth: "145px",
+            height: "44px",
+            padding: "0 22px",
+            border: "none",
+            borderRadius: "7px",
+            backgroundColor: saving ? "#f6a15c" : "#f47b0b",
+            color: "#ffffff",
+            fontSize: "14px",
+            fontWeight: 600,
+            cursor: saving ? "not-allowed" : "pointer",
+            boxShadow: "none",
+            transition: "background-color 0.2s ease",
+          }}
+          onMouseEnter={(e) => {
+            if (!saving) {
+              e.currentTarget.style.backgroundColor = "#df6d05";
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (!saving) {
+              e.currentTarget.style.backgroundColor = "#f47b0b";
+            }
+          }}
+        >
+          {saving ? "Saving..." : "Save changes"}
+        </button>
+      </div>
     </div>
   );
 }
