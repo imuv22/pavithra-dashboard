@@ -341,10 +341,20 @@ class Api {
         return this.init().delete('/admin/delete-all-read-notifications');
     }
 
+       // Bank Transfer
+    getBankTransferDetails = () => {
+        return this.init().get('/admin/bank-transfer/details')
+    }
+
+    updateBankTransferDetails = (data) => {
+        return this.init().put('/admin/bank-transfer/details', data)
+    }
+
     //getTermsCondition
     getTermsCondition = (data) => {
         return this.init().get('/admin/getTermsAndCondition')
     }
+
     addTermsCondition = (data) => {
         return this.init().post('/admin/addTermsAndCondition', data)
     }
