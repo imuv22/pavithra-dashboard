@@ -1,6 +1,9 @@
+
 import { configureStore } from "@reduxjs/toolkit";
+
 // import loginSlice from "./loginSlice";
-import userSlice from "./userSlice"
+
+import userSlice from "./userSlice";
 import productSlice from "./productSlice";
 import ordersSlice from "./ordersSlice";
 import customerSlice from "./customerSlice";
@@ -13,25 +16,23 @@ import countrySlice from "./countrySlice";
 import settingSlice from "./settingSlice";
 import appearanceSlice from "./appearanceSlice";
 import termsConditionSlice from "./terms&ConditionSlice";
-import offersSlice from "./offersSlice";
-
 
 export const store = configureStore({
     reducer: {
         // login: loginSlice,
-        user:userSlice,
+
+        user: userSlice,
         products: productSlice,
         orders: ordersSlice,
         customers: customerSlice,
-        notification:notificationSlice,
-        categories:categoriesSlice,
-        subCategories:subCategoriesSlice,
+        notification: notificationSlice,
+        categories: categoriesSlice,
+        subCategories: subCategoriesSlice,
         dashboard: dashboardSlice,
         coupons: couponSlice,
         country: countrySlice,
         settings: settingSlice,
-        appearance:appearanceSlice,
-        termscondition:termsConditionSlice,
-        offers: offersSlice
+        appearance: appearanceSlice,
+        termscondition: termsConditionSlice
     }
-})
+});
