@@ -38,6 +38,7 @@ import { useFormik } from 'formik';
 import { ArrowDropDownIcon } from '@mui/x-date-pickers';
 
 import CustomSeparator from '../../component/CustomizedBreadcrumb';
+import api from '../../helper/Api';
 
 import {
     MTO_STATUSES,
@@ -314,6 +315,123 @@ export const OrderDetails = () => {
        ============================================================ */
 
     const order = ordersDetailsData?.data;
+
+    const [bankTransferBusy, setBankTransferBusy] = useState(false);
+const [bankTransferError, setBankTransferError] = useState('');
+
+const handleBankTransferStatusChange = async (event) => {
+    const nextStatus = event.target.value;
+    const bankTransfer = order?.bankTransfer;
+    const currentStatus =
+        bankTransfer?.verificationStatus || 'PENDING_VERIFICATION';
+
+    if (!order?._id || bankTransferBusy || nextStatus === currentStatus) {
+        return;
+    }
+
+    // A verified payment cannot be downgraded.
+    if (currentStatus === 'VERIFIED') {
+        window.alert('This payment is already verified. Its status cannot be changed.');
+        return;
+    }
+
+    let endpoint;
+    let body = {};
+
+    if (nextStatus === 'VERIFIED') {
+        if (currentStatus !== 'PENDING_VERIFICATION') {
+            window.alert('Only a pending payment can be verified.');
+            return;
+        }
+
+        const amountInput = window.prompt(
+            'Enter the amount actually received in the bank (₹):',
+            String(bankTransfer?.amountExpected ?? '')
+        );
+
+        if (amountInput === null) return;
+
+        const amountReceived = Number(amountInput);
+        const amountExpected = Number(bankTransfer?.amountExpected ?? 0);
+
+        if (!Number.isFinite(amountReceived) || amountReceived <= 0) {
+            window.alert('Enter a valid amount received.');
+            return;
+        }
+
+        if (!Number.isFinite(amountExpected) || amountExpected <= 0) {
+            window.alert('The expected payment amount is invalid. Please check the order.');
+            return;
+        }
+
+        if (amountReceived < amountExpected) {
+            window.alert('The received amount is less than the expected amount.');
+            return;
+        }
+
+        if (!window.confirm('Confirm that this payment was received and verified?')) {
+            return;
+        }
+
+        endpoint = 'verify';
+        body = { amountReceived };
+    } else if (nextStatus === 'REJECTED') {
+        if (currentStatus !== 'PENDING_VERIFICATION') {
+            window.alert('Only a pending payment can be rejected.');
+            return;
+        }
+
+        const reason = window.prompt(
+            'Enter the reason for rejecting this payment:'
+        );
+
+        if (reason === null) return;
+
+        if (!reason.trim()) {
+            window.alert('A rejection reason is required.');
+            return;
+        }
+
+        endpoint = 'reject';
+        body = { reason: reason.trim() };
+    } else if (nextStatus === 'PENDING_VERIFICATION') {
+        if (currentStatus !== 'REJECTED') {
+            return;
+        }
+
+        if (!window.confirm(
+            'Return this rejected transfer to pending verification?'
+        )) {
+            return;
+        }
+
+        endpoint = 'pending';
+    } else {
+        return;
+    }
+
+    setBankTransferBusy(true);
+    setBankTransferError('');
+
+    try {
+        await api.init().patch(
+            `/admin/bank-transfer/orders/${order._id}/${endpoint}`,
+            body
+        );
+
+        await dispatch(getOrdersDetails(id));
+    } catch (error) {
+        const message =
+            error?.response?.data?.message ||
+            error?.message ||
+            'Unable to update bank transfer status.';
+
+        setBankTransferError(message);
+        window.alert(message);
+    } finally {
+        setBankTransferBusy(false);
+    }
+};
 
     const orderProducts = order?.products || [];
 
@@ -938,23 +1056,57 @@ const renderBankTransferReceipt = () => {
             </div>
 
             {/* Verification Status */}
-            <div>
-                {renderLabel(
-                    <PaymentIcon />,
-                    'Verification status'
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                    marginTop: 12,
+                }}
+            >
+                <label
+                    htmlFor="bank-transfer-verification-status"
+                    style={{ fontWeight: 600 }}
+                >
+                    Payment Verification Status
+                </label>
+
+                <Select
+                    id="bank-transfer-verification-status"
+                    size="small"
+                    fullWidth
+                    value={
+                        bankTransfer?.verificationStatus ||
+                        'PENDING_VERIFICATION'
+                    }
+                    disabled={
+                        bankTransferBusy ||
+                        bankTransfer?.verificationStatus === 'VERIFIED'
+                    }
+                    onChange={handleBankTransferStatusChange}
+                >
+                    <MenuItem value="PENDING_VERIFICATION">
+                        Payment Verification in Progress
+                    </MenuItem>
+
+                    <MenuItem value="VERIFIED">
+                        Payment Verified
+                    </MenuItem>
+
+                    <MenuItem value="REJECTED">
+                        Payment Verification Failed
+                    </MenuItem>
+                </Select>
+
+                {bankTransferBusy && (
+                    <span>Updating payment status...</span>
                 )}
 
-                <div
-                    className={orderStyle.proNameText}
-                    style={{
-                        marginLeft: 30,
-                        marginTop: 10,
-                        textTransform: 'none',
-                    }}
-                >
-                    {bankTransfer?.verificationStatus ||
-                        'PENDING_VERIFICATION'}
-                </div>
+                {bankTransferError && (
+                    <span style={{ color: 'red' }}>
+                        {bankTransferError}
+                    </span>
+                )}
             </div>
 
             {/* Remarks */}
