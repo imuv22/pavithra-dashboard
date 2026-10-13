@@ -38,6 +38,7 @@ import { useFormik } from 'formik';
 import { ArrowDropDownIcon } from '@mui/x-date-pickers';
 
 import CustomSeparator from '../../component/CustomizedBreadcrumb';
+import api from '../../helper/Api';
 
 import {
     MTO_STATUSES,
@@ -314,6 +315,123 @@ export const OrderDetails = () => {
        ============================================================ */
 
     const order = ordersDetailsData?.data;
+
+    const [bankTransferBusy, setBankTransferBusy] = useState(false);
+const [bankTransferError, setBankTransferError] = useState('');
+
+const handleBankTransferStatusChange = async (event) => {
+    const nextStatus = event.target.value;
+    const bankTransfer = order?.bankTransfer;
+    const currentStatus =
+        bankTransfer?.verificationStatus || 'PENDING_VERIFICATION';
+
+    if (!order?._id || bankTransferBusy || nextStatus === currentStatus) {
+        return;
+    }
+
+    // A verified payment cannot be downgraded.
+    if (currentStatus === 'VERIFIED') {
+        window.alert('This payment is already verified. Its status cannot be changed.');
+        return;
+    }
+
+    let endpoint;
+    let body = {};
+
+    if (nextStatus === 'VERIFIED') {
+        if (currentStatus !== 'PENDING_VERIFICATION') {
+            window.alert('Only a pending payment can be verified.');
+            return;
+        }
+
+        const amountInput = window.prompt(
+            'Enter the amount actually received in the bank (₹):',
+            String(bankTransfer?.amountExpected ?? '')
+        );
+
+        if (amountInput === null) return;
+
+        const amountReceived = Number(amountInput);
+        const amountExpected = Number(bankTransfer?.amountExpected ?? 0);
+
+        if (!Number.isFinite(amountReceived) || amountReceived <= 0) {
+            window.alert('Enter a valid amount received.');
+            return;
+        }
+
+        if (!Number.isFinite(amountExpected) || amountExpected <= 0) {
+            window.alert('The expected payment amount is invalid. Please check the order.');
+            return;
+        }
+
+        if (amountReceived < amountExpected) {
+            window.alert('The received amount is less than the expected amount.');
+            return;
+        }
+
+        if (!window.confirm('Confirm that this payment was received and verified?')) {
+            return;
+        }
+
+        endpoint = 'verify';
+        body = { amountReceived };
+    } else if (nextStatus === 'REJECTED') {
+        if (currentStatus !== 'PENDING_VERIFICATION') {
+            window.alert('Only a pending payment can be rejected.');
+            return;
+        }
+
+        const reason = window.prompt(
+            'Enter the reason for rejecting this payment:'
+        );
+
+        if (reason === null) return;
+
+        if (!reason.trim()) {
+            window.alert('A rejection reason is required.');
+            return;
+        }
+
+        endpoint = 'reject';
+        body = { reason: reason.trim() };
+    } else if (nextStatus === 'PENDING_VERIFICATION') {
+        if (currentStatus !== 'REJECTED') {
+            return;
+        }
+
+        if (!window.confirm(
+            'Return this rejected transfer to pending verification?'
+        )) {
+            return;
+        }
+
+        endpoint = 'pending';
+    } else {
+        return;
+    }
+
+    setBankTransferBusy(true);
+    setBankTransferError('');
+
+    try {
+        await api.init().patch(
+            `/admin/bank-transfer/orders/${order._id}/${endpoint}`,
+            body
+        );
+
+        await dispatch(getOrdersDetails(id));
+    } catch (error) {
+        const message =
+            error?.response?.data?.message ||
+            error?.message ||
+            'Unable to update bank transfer status.';
+
+        setBankTransferError(message);
+        window.alert(message);
+    } finally {
+        setBankTransferBusy(false);
+    }
+};
 
     const orderProducts = order?.products || [];
 
@@ -892,7 +1010,179 @@ export const OrderDetails = () => {
         </div>
     );
 
+/* ============================================================
+   BANK TRANSFER RECEIPT CARD
+   ============================================================ */
 
+const renderBankTransferReceipt = () => {
+    const bankTransfer = order?.bankTransfer;
+    const receiptUrl = bankTransfer?.receiptUrl;
+
+    // Do not show the section when this is not a bank-transfer order
+    // or when no receipt has been uploaded.
+    if (!receiptUrl) {
+        return null;
+    }
+
+    return (
+        <div
+            className={orderStyle.viewCardStyle}
+            style={{
+                marginTop: 20,
+                padding: 20,
+            }}
+        >
+            {renderCardHeader(
+                <PaymentIcon />,
+                'Bank Transfer Receipt'
+            )}
+
+            {/* Reference Number */}
+            <div>
+                {renderLabel(
+                    <PayIcon />,
+                    'Reference number'
+                )}
+
+                <div
+                    className={orderStyle.proNameText}
+                    style={{
+                        marginLeft: 30,
+                        marginTop: 10,
+                    }}
+                >
+                    {bankTransfer?.referenceNumber || 'NA'}
+                </div>
+            </div>
+
+            {/* Verification Status */}
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                    marginTop: 12,
+                }}
+            >
+                <label
+                    htmlFor="bank-transfer-verification-status"
+                    style={{ fontWeight: 600 }}
+                >
+                    Payment Verification Status
+                </label>
+
+                <Select
+                    id="bank-transfer-verification-status"
+                    size="small"
+                    fullWidth
+                    value={
+                        bankTransfer?.verificationStatus ||
+                        'PENDING_VERIFICATION'
+                    }
+                    disabled={
+                        bankTransferBusy ||
+                        bankTransfer?.verificationStatus === 'VERIFIED'
+                    }
+                    onChange={handleBankTransferStatusChange}
+                >
+                    <MenuItem value="PENDING_VERIFICATION">
+                        Payment Verification in Progress
+                    </MenuItem>
+
+                    <MenuItem value="VERIFIED">
+                        Payment Verified
+                    </MenuItem>
+
+                    <MenuItem value="REJECTED">
+                        Payment Verification Failed
+                    </MenuItem>
+                </Select>
+
+                {bankTransferBusy && (
+                    <span>Updating payment status...</span>
+                )}
+
+                {bankTransferError && (
+                    <span style={{ color: 'red' }}>
+                        {bankTransferError}
+                    </span>
+                )}
+            </div>
+
+            {/* Remarks */}
+            {bankTransfer?.remarks && (
+                <div>
+                    {renderLabel(
+                        <InfoReviewIcon />,
+                        'Remarks'
+                    )}
+
+                    <div
+                        className={orderStyle.proNameText}
+                        style={{
+                            marginLeft: 30,
+                            marginTop: 10,
+                            textTransform: 'none',
+                            wordBreak: 'break-word',
+                        }}
+                    >
+                        {bankTransfer.remarks}
+                    </div>
+                </div>
+            )}
+
+            {/* Receipt */}
+            {renderLabel(
+                <PaymentIcon />,
+                'Payment receipt'
+            )}
+
+            <div
+                style={{
+                    marginLeft: 30,
+                    marginTop: 10,
+                }}
+            >
+                <img
+                    src={receiptUrl}
+                    alt="Bank transfer receipt"
+                    style={{
+                        width: 220,
+                        maxWidth: '100%',
+                        maxHeight: 300,
+                        objectFit: 'contain',
+                        border: '1px solid #E5E7EB',
+                        borderRadius: 8,
+                        display: 'block',
+                        backgroundColor: '#fff',
+                    }}
+                    onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                    }}
+                />
+
+                <a
+                    href={receiptUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                        display: 'inline-block',
+                        marginTop: 12,
+                        padding: '10px 16px',
+                        borderRadius: 6,
+                        backgroundColor: '#E87819',
+                        color: '#fff',
+                        textDecoration: 'none',
+                        fontSize: 13,
+                        fontWeight: 500,
+                    }}
+                >
+                    View Receipt
+                </a>
+            </div>
+        </div>
+    );
+};
     /* ============================================================
        PAYMENT CARD
        ============================================================ */
@@ -2390,14 +2680,16 @@ export const OrderDetails = () => {
                         orderStyle.cardWrap
                     }
                 >
-                    <div>
-                        {renderAddressCard(
-                            'Shipping Address',
-                            order?.shippingAddress
-                        )}
+  <div>
+    {renderAddressCard(
+        'Shipping Address',
+        order?.shippingAddress
+    )}
 
-                        {renderPanCard()}
-                    </div>
+    {renderPanCard()}
+
+    {renderBankTransferReceipt()}
+</div>
 
                     <div>
                         {renderAddressCard(
@@ -2421,16 +2713,18 @@ export const OrderDetails = () => {
                         orderStyle.tabViewCard
                     }
                 >
-                    <div>
-                        {renderGeneralInfoCard()}
+     <div>
+    {renderGeneralInfoCard()}
 
-                        {renderAddressCard(
-                            'Shipping Address',
-                            order?.shippingAddress
-                        )}
+    {renderAddressCard(
+        'Shipping Address',
+        order?.shippingAddress
+    )}
 
-                        {renderPanCard()}
-                    </div>
+    {renderPanCard()}
+
+    {renderBankTransferReceipt()}
+</div>
 
                     <div>
                         {renderAddressCard(

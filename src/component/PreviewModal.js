@@ -126,16 +126,22 @@ const PreviewModal = ({ open, onClose, data, title = 'PAN Preview' }) => {
         </div>
 
         {/* CHANGE: alt stays 'Pancard' for the default PAN usage */}
-        <img
-          src={data}
-          style={{
-            width: '100%',
-            height: "300px",
-            objectFit: 'cover',
-            minHeight: '20vh'
-          }}
-          alt={title === 'PAN Preview' ? 'Pancard' : title}
-        />
+     <img
+  src={data}
+  onError={(event) => {
+    console.error('PAN preview image failed to load:', {
+      src: event.currentTarget.src,
+      data,
+    });
+  }}
+  style={{
+    width: '100%',
+    height: '300px',
+    objectFit: 'contain',
+    minHeight: '20vh',
+  }}
+  alt={title === 'PAN Preview' ? 'Pancard' : title}
+/>
 
       </Box>
     </Modal>
