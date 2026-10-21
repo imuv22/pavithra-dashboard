@@ -981,9 +981,7 @@ const handleBankTransferStatusChange = async (event) => {
                     }}
                     onClick={() =>
                         openModal(
-                            resolvePanImage(
-                                order?.panImage
-                            )
+                          resolvePanImage(order?.panImage || order?.dlImage)
                         )
                     }
                 >

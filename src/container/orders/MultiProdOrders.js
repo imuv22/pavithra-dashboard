@@ -442,11 +442,11 @@ export const MultiProductOrderDetails = () => {
                                     </div>
                                 </div>
                                 <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 20 }}
-                                    onClick={() => openModal(ordersDetailsData?.data?.panImage)}
+                                    onClick={() => openModal((ordersDetailsData?.data?.panImage || ordersDetailsData?.data?.dlImage))}
                                 >
                                     <DownloadIcon />
                                     <div>
-                                        <img src={ordersDetailsData?.data?.panImage} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
+                                        <img src={(ordersDetailsData?.data?.panImage || ordersDetailsData?.data?.dlImage)} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
                                     </div>
                                 </div>
 
@@ -812,11 +812,11 @@ export const MultiProductOrderDetails = () => {
                                     </div>
                                 </div>
                                 <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 20 }}
-                                    onClick={() => openModal(ordersDetailsData?.data?.panImage)}
+                                    onClick={() => openModal((ordersDetailsData?.data?.panImage || ordersDetailsData?.data?.dlImage))}
                                 >
                                     <DownloadIcon />
                                     <div>
-                                        <img src={ordersDetailsData?.data?.panImage} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
+                                        <img src={(ordersDetailsData?.data?.panImage || ordersDetailsData?.data?.dlImage)} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
                                     </div>
                                 </div>
 
