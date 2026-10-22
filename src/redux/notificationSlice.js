@@ -74,7 +74,9 @@ export const notificationSlice = createSlice({
             if (page === 1) {
                 state.incomingNotification = newNotifications;
             } else {
-                const existingIds = new Set(state.incomingNotification.map(n => n._id));
+const existingIds = new Set(
+    state.incomingNotification.map((n) => n._id)
+);
                 const uniqueNew = newNotifications.filter(n => !existingIds.has(n._id));
                 state.incomingNotification = [...state.incomingNotification, ...uniqueNew];
             }
