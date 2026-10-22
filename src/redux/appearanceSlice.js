@@ -3,6 +3,7 @@ import api from "../helper/Api";
 import Toastify from "../helper/Toastify";
 
 const initialState = {
+    
     isLoading: false,
     isRefresh: false,
     addSlidersData: {},
