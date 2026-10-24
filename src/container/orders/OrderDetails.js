@@ -1008,19 +1008,45 @@ const handleBankTransferStatusChange = async (event) => {
         </div>
     );
 
+
 /* ============================================================
    BANK TRANSFER RECEIPT CARD
    ============================================================ */
 
 const renderBankTransferReceipt = () => {
     const bankTransfer = order?.bankTransfer;
-    const receiptUrl = bankTransfer?.receiptUrl;
 
-    // Do not show the section when this is not a bank-transfer order
-    // or when no receipt has been uploaded.
-    if (!receiptUrl) {
+    // Show this card only for orders that have bank-transfer data.
+    if (!bankTransfer) {
         return null;
     }
+
+    const rawReceiptUrl =
+        bankTransfer.receiptUrl ||
+        bankTransfer.paymentReceipt ||
+        bankTransfer.receipt ||
+        '';
+
+    const receiptUrl =
+        typeof rawReceiptUrl === 'string'
+            ? rawReceiptUrl.trim()
+            : typeof rawReceiptUrl === 'object'
+                ? rawReceiptUrl.url ||
+                  rawReceiptUrl.location ||
+                  ''
+                : '';
+
+    const resolvedReceiptUrl =
+        receiptUrl && /^(https?:|data:|blob:)/i.test(receiptUrl)
+            ? receiptUrl
+            : receiptUrl
+                ? `${(
+                    process.env.REACT_APP_BASE_URL || ''
+                ).replace(/\/+$/, '')}/${receiptUrl.replace(/^\/+/, '')}`
+                : '';
+
+    const isPdf =
+        /\.pdf(?:$|[?#])/i.test(resolvedReceiptUrl);
 
     return (
         <div
@@ -1035,51 +1061,46 @@ const renderBankTransferReceipt = () => {
                 'Bank Transfer Receipt'
             )}
 
-            {/* Reference Number */}
-            <div>
-                {renderLabel(
-                    <PayIcon />,
-                    'Reference number'
-                )}
+            {renderLabel(
+                <PayIcon />,
+                'Reference number'
+            )}
 
-                <div
-                    className={orderStyle.proNameText}
-                    style={{
-                        marginLeft: 30,
-                        marginTop: 10,
-                    }}
-                >
-                    {bankTransfer?.referenceNumber || 'NA'}
-                </div>
+            <div
+                className={orderStyle.proNameText}
+                style={{
+                    marginLeft: 30,
+                    marginTop: 10,
+                }}
+            >
+                {bankTransfer.referenceNumber || 'Not provided'}
             </div>
 
-            {/* Verification Status */}
+            {renderLabel(
+                <InfoReviewIcon />,
+                'Payment Verification Status'
+            )}
+
             <div
                 style={{
+                    marginLeft: 30,
+                    marginTop: 10,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 8,
-                    marginTop: 12,
                 }}
             >
-                <label
-                    htmlFor="bank-transfer-verification-status"
-                    style={{ fontWeight: 600 }}
-                >
-                    Payment Verification Status
-                </label>
-
                 <Select
                     id="bank-transfer-verification-status"
                     size="small"
                     fullWidth
                     value={
-                        bankTransfer?.verificationStatus ||
+                        bankTransfer.verificationStatus ||
                         'PENDING_VERIFICATION'
                     }
                     disabled={
                         bankTransferBusy ||
-                        bankTransfer?.verificationStatus === 'VERIFIED'
+                        bankTransfer.verificationStatus === 'VERIFIED'
                     }
                     onChange={handleBankTransferStatusChange}
                 >
@@ -1107,9 +1128,8 @@ const renderBankTransferReceipt = () => {
                 )}
             </div>
 
-            {/* Remarks */}
-            {bankTransfer?.remarks && (
-                <div>
+            {bankTransfer.remarks && (
+                <>
                     {renderLabel(
                         <InfoReviewIcon />,
                         'Remarks'
@@ -1126,13 +1146,12 @@ const renderBankTransferReceipt = () => {
                     >
                         {bankTransfer.remarks}
                     </div>
-                </div>
+                </>
             )}
 
-            {/* Receipt */}
             {renderLabel(
                 <PaymentIcon />,
-                'Payment receipt'
+                'Payment Receipt'
             )}
 
             <div
@@ -1141,46 +1160,63 @@ const renderBankTransferReceipt = () => {
                     marginTop: 10,
                 }}
             >
-                <img
-                    src={receiptUrl}
-                    alt="Bank transfer receipt"
-                    style={{
-                        width: 220,
-                        maxWidth: '100%',
-                        maxHeight: 300,
-                        objectFit: 'contain',
-                        border: '1px solid #E5E7EB',
-                        borderRadius: 8,
-                        display: 'block',
-                        backgroundColor: '#fff',
-                    }}
-                    onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                    }}
-                />
+                {!resolvedReceiptUrl ? (
+                    <p
+                        style={{
+                            color: '#858D9D',
+                            fontSize: 13,
+                        }}
+                    >
+                        No payment receipt has been uploaded or saved for this order.
+                    </p>
+                ) : (
+                    <>
+                        {!isPdf && (
+                            <img
+                                src={resolvedReceiptUrl}
+                                alt="Bank transfer payment receipt"
+                                style={{
+                                    width: 220,
+                                    maxWidth: '100%',
+                                    maxHeight: 300,
+                                    objectFit: 'contain',
+                                    border: '1px solid #E5E7EB',
+                                    borderRadius: 8,
+                                    display: 'block',
+                                    backgroundColor: '#fff',
+                                }}
+                                onError={(event) => {
+                                    event.currentTarget.style.display =
+                                        'none';
+                                }}
+                            />
+                        )}
 
-                <a
-                    href={receiptUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                        display: 'inline-block',
-                        marginTop: 12,
-                        padding: '10px 16px',
-                        borderRadius: 6,
-                        backgroundColor: '#E87819',
-                        color: '#fff',
-                        textDecoration: 'none',
-                        fontSize: 13,
-                        fontWeight: 500,
-                    }}
-                >
-                    View Receipt
-                </a>
+                        <a
+                            href={resolvedReceiptUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                                display: 'inline-block',
+                                marginTop: 12,
+                                padding: '10px 16px',
+                                borderRadius: 6,
+                                backgroundColor: '#E87819',
+                                color: '#fff',
+                                textDecoration: 'none',
+                                fontSize: 13,
+                                fontWeight: 500,
+                            }}
+                        >
+                            View Receipt
+                        </a>
+                    </>
+                )}
             </div>
         </div>
     );
 };
+
     /* ============================================================
        PAYMENT CARD
        ============================================================ */
@@ -1255,10 +1291,13 @@ const renderBankTransferReceipt = () => {
                     marginTop: 10,
                 }}
             >
-                {order?.payment?.method ===
-                'HDFC'
-                    ? 'HDFC'
-                    : 'Razorpay'}
+{order?.bankTransfer
+    ? 'Bank Transfer'
+    : order?.payment?.method === 'HDFC'
+        ? 'HDFC'
+        : order?.payment?.method === 'Razorpay'
+            ? 'Razorpay'
+            : order?.payment?.method || 'NA'}
             </div>
         </div>
     );
