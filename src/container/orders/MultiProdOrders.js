@@ -13,6 +13,73 @@ import { useFormik } from 'formik';
 import { ArrowDropDownIcon } from '@mui/x-date-pickers';
 import CustomSeparator from '../../component/CustomizedBreadcrumb';
 
+
+const getOrderDocumentDetails = (order) => {
+    const normalizeCountry = (value) => {
+        if (!value) return '';
+
+        if (typeof value === 'object') {
+            return String(
+                value.name ||
+                value.country ||
+                value.label ||
+                value.code ||
+                value.isoCode ||
+                ''
+            ).trim().toLowerCase();
+        }
+
+        return String(value).trim().toLowerCase();
+    };
+
+    const countries = [
+        order?.shippingAddress?.country,
+        order?.deliveryAddress?.country,
+        order?.address?.country,
+        order?.billingAddress?.country,
+        order?.country,
+        order?.user?.country,
+        order?.userDetails?.country,
+        order?.userId?.country,
+    ];
+
+    const country = normalizeCountry(
+        countries.find((value) => normalizeCountry(value) !== '')
+    );
+
+    const isIndia =
+        ['in', 'ind', 'india'].includes(country) ||
+        country.includes('india');
+
+    const dlNumber =
+        order?.dlNumber ||
+        order?.drivingLicenseNumber ||
+        order?.drivingLicenceNumber ||
+        '';
+
+    const dlImage =
+        order?.dlImage ||
+        order?.drivingLicenseImage ||
+        order?.drivingLicenceImage ||
+        '';
+
+    const isInternational = country
+        ? !isIndia
+        : Boolean(dlNumber || dlImage);
+
+    return {
+        title: isInternational
+            ? 'Driving Licence Details'
+            : 'PAN Card Details',
+        numberLabel: isInternational
+            ? 'Driving Licence no'
+            : 'Pan no',
+        number: isInternational ? dlNumber : order?.panNumber,
+        image: isInternational ? dlImage : order?.panImage,
+        imageAlt: isInternational ? 'Driving Licence' : 'PAN Card',
+    };
+};
+
 export const MultiProductOrderDetails = () => {
     const navigate = useNavigate()
     const { id } = useParams();
@@ -426,7 +493,7 @@ export const MultiProductOrderDetails = () => {
                             <div className={orderStyle.generalInfoStyle}>
                                 <div className={orderStyle.backgroundStyle}><PaymentIcon /></div>
                                 <div className={orderStyle.generalInfoTextStyle} style={{ paddingLeft: 10 }}>
-                                    Pancard details
+                                    {getOrderDocumentDetails(ordersDetailsData?.data).title}
                                 </div>
                             </div>
                             <div className={orderStyle.lineStyle} style={{ marginTop: 20, }} />
@@ -434,19 +501,19 @@ export const MultiProductOrderDetails = () => {
                                 <div>
                                     <div className={orderStyle.generalInfoStyle} style={{ marginTop: 20, }}>
                                         <PayIcon />
-                                        <p className={orderStyle.textStyle} style={{ paddingLeft: 10 }}>Pan no</p>
+                                        <p className={orderStyle.textStyle} style={{ paddingLeft: 10 }}>{getOrderDocumentDetails(ordersDetailsData?.data).numberLabel}</p>
 
                                     </div>
                                     <div className={orderStyle.proNameText} style={{ marginLeft: 30, marginTop: 10 }}>
-                                        {ordersDetailsData?.data?.panNumber}
+                                        {getOrderDocumentDetails(ordersDetailsData?.data).number || 'Not provided'}
                                     </div>
                                 </div>
                                 <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 20 }}
-                                    onClick={() => openModal((ordersDetailsData?.data?.panImage || ordersDetailsData?.data?.dlImage))}
+                                    onClick={() => openModal(getOrderDocumentDetails(ordersDetailsData?.data).image)}
                                 >
                                     <DownloadIcon />
                                     <div>
-                                        <img src={(ordersDetailsData?.data?.panImage || ordersDetailsData?.data?.dlImage)} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
+                                        <img src={getOrderDocumentDetails(ordersDetailsData?.data).image} alt={getOrderDocumentDetails(ordersDetailsData?.data).imageAlt} style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
                                     </div>
                                 </div>
 
@@ -796,7 +863,7 @@ export const MultiProductOrderDetails = () => {
                             <div className={orderStyle.generalInfoStyle}>
                                 <div className={orderStyle.backgroundStyle}><PaymentIcon /></div>
                                 <div className={orderStyle.generalInfoTextStyle} style={{ paddingLeft: 10 }}>
-                                    Pancard details
+                                    {getOrderDocumentDetails(ordersDetailsData?.data).title}
                                 </div>
                             </div>
                             <div className={orderStyle.lineStyle} style={{ marginTop: 20, }} />
@@ -804,19 +871,19 @@ export const MultiProductOrderDetails = () => {
                                 <div>
                                     <div className={orderStyle.generalInfoStyle} style={{ marginTop: 20, }}>
                                         <PayIcon />
-                                        <p className={orderStyle.textStyle} style={{ paddingLeft: 10 }}>Pan no</p>
+                                        <p className={orderStyle.textStyle} style={{ paddingLeft: 10 }}>{getOrderDocumentDetails(ordersDetailsData?.data).numberLabel}</p>
 
                                     </div>
                                     <div className={orderStyle.proNameText} style={{ marginLeft: 30, marginTop: 10 }}>
-                                        {ordersDetailsData?.data?.panNumber}
+                                        {getOrderDocumentDetails(ordersDetailsData?.data).number || 'Not provided'}
                                     </div>
                                 </div>
                                 <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 20 }}
-                                    onClick={() => openModal((ordersDetailsData?.data?.panImage || ordersDetailsData?.data?.dlImage))}
+                                    onClick={() => openModal(getOrderDocumentDetails(ordersDetailsData?.data).image)}
                                 >
                                     <DownloadIcon />
                                     <div>
-                                        <img src={(ordersDetailsData?.data?.panImage || ordersDetailsData?.data?.dlImage)} alt='pancard' style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
+                                        <img src={getOrderDocumentDetails(ordersDetailsData?.data).image} alt={getOrderDocumentDetails(ordersDetailsData?.data).imageAlt} style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 5 }} />
                                     </div>
                                 </div>
 

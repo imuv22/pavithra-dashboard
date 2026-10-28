@@ -925,88 +925,150 @@ const handleBankTransferStatusChange = async (event) => {
     );
 
 
-    /* ============================================================
-       PAN CARD
-       ============================================================ */
+/* ============================================================
+   PAN / DRIVING LICENCE CARD
+   ============================================================ */
 
-    const renderPanCard = () => (
-        <div
-            className={
-                orderStyle.viewCardStyle
-            }
-            style={{
-                marginTop: 20,
-                padding: 20,
-            }}
-        >
-            {renderCardHeader(
-                <PaymentIcon />,
-                'Pancard details'
-            )}
+const renderPanCard = () => {
+    const getCountry = (value) => {
+        if (!value) return '';
 
-            <div
-                className={
-                    orderStyle.iconStyle
-                }
-            >
-                <div>
-                    {renderLabel(
-                        <PayIcon />,
-                        'Pan no'
-                    )}
+        // Supports country values stored as strings or objects.
+        if (typeof value === 'object') {
+            return String(
+                value.name ||
+                value.country ||
+                value.label ||
+                value.code ||
+                value.isoCode ||
+                ''
+            ).trim().toLowerCase();
+        }
 
-                    <div
-                        className={
-                            orderStyle.proNameText
-                        }
-                        style={{
-                            marginLeft: 30,
-                            marginTop: 10,
-                        }}
-                    >
-                        {order?.panNumber}
-                    </div>
+        return String(value).trim().toLowerCase();
+    };
+
+    const countryCandidates = [
+        order?.shippingAddress?.country,
+        order?.deliveryAddress?.country,
+        order?.address?.country,
+        order?.billingAddress?.country,
+        order?.country,
+        order?.user?.country,
+        order?.userDetails?.country,
+        order?.userId?.country,
+    ];
+
+    const country = getCountry(
+        countryCandidates.find((value) => {
+            const normalized = getCountry(value);
+            return normalized !== '';
+        })
+    );
+
+    const isIndia =
+        country === 'in' ||
+        country === 'ind' ||
+        country === 'india' ||
+        country.includes('india');
+
+    const dlImage =
+        order?.dlImage ||
+        order?.drivingLicenseImage ||
+        order?.drivingLicenceImage ||
+        '';
+
+    const dlNumber =
+        order?.dlNumber ||
+        order?.drivingLicenseNumber ||
+        order?.drivingLicenceNumber ||
+        '';
+
+    /*
+     * When country information exists, use it as the source
+     * of truth. If it is missing, use the saved DL fields.
+     */
+    const isInternational = country
+        ? !isIndia
+        : Boolean(dlImage || dlNumber);
+
+    const documentTitle = isInternational
+        ? 'Driving Licence Details'
+        : 'PAN Card Details';
+
+    const documentNumber = isInternational
+        ? dlNumber
+        : order?.panNumber;
+
+    const documentImage = isInternational
+        ? dlImage
+        : order?.panImage;
+
+    const resolvedImage = documentImage
+        ? resolvePanImage(documentImage)
+        : '';
+
+    return (
+        <div className="card">
+            <div className="card-header">
+                <h5>{documentTitle}</h5>
+            </div>
+
+            <div className="card-body">
+                <div className="mb-3">
+                    <strong>
+                        {isInternational
+                            ? 'Driving Licence Number:'
+                            : 'PAN Number:'}
+                    </strong>
+
+                    <span className="ms-2">
+                        {documentNumber || 'Not provided'}
+                    </span>
                 </div>
 
-                <div
-                    style={{
-                        marginTop: 20,
-                        display: 'flex',
-                        justifyContent:
-                            'flex-start',
-                        alignItems:
-                            'flex-start',
-                        gap: 20,
-                        cursor: 'pointer',
-                    }}
-                    onClick={() =>
-                        openModal(
-                          resolvePanImage(order?.panImage || order?.dlImage)
-                        )
-                    }
-                >
-                    <DownloadIcon />
+                <div>
+                    <strong>
+                        {isInternational
+                            ? 'Driving Licence Image:'
+                            : 'PAN Image:'}
+                    </strong>
 
-                    <div>
-                        <img
-                            src={
-                                resolvePanImage(
-                                    order?.panImage
-                                )
-                            }
-                            alt="pancard"
-                            style={{
-                                width: 50,
-                                height: 50,
-                                objectFit: 'cover',
-                                borderRadius: 5,
-                            }}
-                        />
-                    </div>
+                    {resolvedImage ? (
+                        <div className="mt-2">
+                            <img
+                                src={resolvedImage}
+                                alt={
+                                    isInternational
+                                        ? 'Driving Licence'
+                                        : 'PAN Card'
+                                }
+                                onClick={() =>
+                                    openModal(resolvedImage)
+                                }
+                                onError={(event) => {
+                                    event.currentTarget.style.display =
+                                        'none';
+                                }}
+                                style={{
+                                    maxWidth: '180px',
+                                    maxHeight: '140px',
+                                    objectFit: 'contain',
+                                    cursor: 'pointer',
+                                }}
+                            />
+                        </div>
+                    ) : (
+                        <p className="mt-2 mb-0">
+                            No document uploaded
+                        </p>
+                    )}
                 </div>
             </div>
         </div>
     );
+};
+
 
 
 /* ============================================================
