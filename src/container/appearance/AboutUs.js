@@ -21,6 +21,8 @@ import { toast } from 'react-toastify';
 import Toastify from '../../helper/Toastify';
 import axios from 'axios';
 
+
+
 const CustomAccordion = styled(Accordion)(({ theme }) => ({
 
     backgroundColor: '#fff',
@@ -35,6 +37,8 @@ const CustomAccordion = styled(Accordion)(({ theme }) => ({
         width: '100%',
     }
 }));
+
+
 export default function AboutUs() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
