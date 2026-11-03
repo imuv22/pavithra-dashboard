@@ -19,15 +19,60 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
 import { LocalizationProvider, DatePicker } from '@mui/x-date-pickers';
 
+// ---------------------------------------------------------------
+// Payment helpers
+// ---------------------------------------------------------------
+const getPaymentLabel = (item) => {
+    const method = item?.payment?.method;
+
+    if (method === 'BANK_TRANSFER' || item?.bankTransfer?.verificationStatus) {
+        return 'Bank Transfer';
+    }
+    if (method === 'HDFC') return 'HDFC';
+    return 'Razorpay';
+};
+
+const getBankTransferStatus = (item) => {
+    switch (item?.bankTransfer?.verificationStatus) {
+        case 'PENDING_VERIFICATION':
+            return { text: 'Pending verification', color: '#F86624' };
+        case 'VERIFIED':
+            return { text: 'Verified', color: '#12B76A' };
+        case 'REJECTED':
+            return { text: 'Rejected', color: '#F92929' };
+        default:
+            return null;
+    }
+};
+
+const PaymentCell = ({ item }) => {
+    const bankStatus = getBankTransferStatus(item);
+
+    return (
+        <div className={orderStyle.paymentStyle} style={{ color: '#667085' }}>
+            <div>
+                {getPaymentLabel(item)}
+                {bankStatus && (
+                    <>
+                        <br />
+                        <span
+                            className={orderStyle.adPayment}
+                            style={{ color: bankStatus.color, fontSize: 11 }}
+                        >
+                            {bankStatus.text}
+                        </span>
+                    </>
+                )}
+            </div>
+        </div>
+    );
+};
+
 export const Orders = () => {
     const navigate = useNavigate()
     const dispatch = useDispatch();
     const location = useLocation();
     const { ordersData, filterOptions, isLoading, isRefresh, orderStatisticsData } = useSelector((state) => state.orders);
-    // console.log('location=======', location);
-
-    //Main data
-    console.log('ordersData==================', ordersData);
 
     const [value, setValue] = useState([
         { val: "All Dates", id: 0 },
@@ -58,24 +103,14 @@ export const Orders = () => {
     }, [location.search]);
 
     useEffect(() => {
-        // let data = '?orderType=Ready to ship orders'
         dispatch(orderStatistics())
     }, [dispatch,])
 
-    // const handleTabChange = (tabId) => {
-    //     setSelected(tabId);
-    //     navigate(`/orders/Orders?tab=${tabId}`);
-    // };
     const changeID = (id) => {
-        // console.log('id', id);
-
         setSelected(id.id);
         dispatch(setFilterValues({ filter: id.val, page: 1 }))
-
     };
     const changeOrdersID = (id) => {
-        // console.log('id', id);
-
         setSelectedOrders(id.id);
         navigate(`/orders/Orders?tab=${id.id}`);
     };
@@ -116,7 +151,6 @@ export const Orders = () => {
                 sx={{
                     "& .MuiPaginationItem-root": {
                         margin: "0 4px",
-                        //   color: "#512DA8",
                         border: "1px solid #E0E2E7",
                         borderRadius: "6px",
                         fontSize: "14px",
@@ -170,7 +204,6 @@ export const Orders = () => {
         if (selectedOrders === 0) {
             const getAllCategories = async () => {
                 try {
-
                     await dispatch(getOrders({ ...filterOptions, isMutlipleOrder: false, }));
                 } catch (error) {
                     console.log(error);
@@ -180,7 +213,6 @@ export const Orders = () => {
         } else if (selectedOrders === 1) {
             const getAllCategories = async () => {
                 try {
-
                     await dispatch(getOrders({ ...filterOptions, isMutlipleOrder: true, }));
                 } catch (error) {
                     console.log(error);
@@ -261,7 +293,6 @@ export const Orders = () => {
                     justifyContent: "flex-start",
                     backgroundColor: status === "NEW" ? "#F7F7F7" : "#FFFFFF",
                     cursor: "pointer",
-                    // borderRadius: "8px",
                     padding: "8px 0px",
                     borderBottom: '1px solid #E0E2E7',
                     borderBottomWidth: '100%',
@@ -296,7 +327,6 @@ export const Orders = () => {
                     justifyContent: "flex-start",
                     backgroundColor: status === "PROCESSING" ? "#F7F7F7" : "#FFFFFF",
                     cursor: "pointer",
-                    // borderRadius: "8px",
                     padding: "8px 0px",
                     borderBottom: '1px solid #E0E2E7',
                     borderBottomWidth: '100%',
@@ -329,7 +359,6 @@ export const Orders = () => {
                     justifyContent: "flex-start",
                     backgroundColor: status === "SHIPPED" ? "#F7F7F7" : "#FFFFFF",
                     cursor: "pointer",
-                    // borderRadius: "8px",
                     padding: "8px 0px",
                     borderBottom: '1px solid #E0E2E7',
                     borderBottomWidth: '100%',
@@ -362,7 +391,6 @@ export const Orders = () => {
                     justifyContent: "flex-start",
                     backgroundColor: status === "DELIVERED" ? "#F7F7F7" : "#FFFFFF",
                     cursor: "pointer",
-                    // borderRadius: "8px",
                     padding: "8px 0px",
                     borderBottom: '1px solid #E0E2E7',
                     borderBottomWidth: '100%',
@@ -441,7 +469,7 @@ export const Orders = () => {
             Customer: `${item?.customer?.firstName} ${item?.customer?.lastName}` || '-',
             Email: item?.customer?.email || '-',
             Grand_Total: item?.grandTotal?.toLocaleString("en-IN") || '-',
-            Payment_status: item?.payment?.method || '-',
+            Payment_status: getPaymentLabel(item),
             Date: moment(item?.createdAt).format('MMM DD,YYYY, HH:MMA'),
             Order_type: item?.productDetails?.map((i) => i?.gold?.orderType).join(', ') || '-',
         }));
@@ -519,7 +547,7 @@ export const Orders = () => {
             <div className={orderStyle.cardWrap} style={{ marginTop: 20 }}>
                 {transformedData?.map((item, index) => {
                     return (
-                        <div className={orderStyle.cardStyle}>
+                        <div className={orderStyle.cardStyle} key={index}>
                             <div className={orderStyle.iconStyle}>
                                 <div>
                                     <div className={orderStyle.nameStyle}>
@@ -605,9 +633,6 @@ export const Orders = () => {
                             placeholder="Search Orders. . ."
                         />
                     </div>
-                    {/* <div className={productStyle.dateStlye} >
-                    <PopoverComponent icon={<DatePickerIcon />} label="Select Dates" content={dateContent} />
-                </div> */}
                 </div>
             )}
             <div style={{ width: '100%', marginTop: '20px', marginBottom: '20px' }}>
@@ -621,7 +646,6 @@ export const Orders = () => {
                 <div className={productStyle.productStockContainer} style={{ marginTop: 10 }}>
                     <div className={productStyle.scrollContainer} >
                         <div className={productStyle.header}>
-                            {/* <CustomizedCheckbox /> */}
                             <div className={orderStyle.orderMainStyle}> Order Id </div>
 
                             <div className={orderStyle.productMainStyle} > Product </div>
@@ -647,20 +671,15 @@ export const Orders = () => {
                                     <>
                                         <div>
                                             {ordersData?.data?.map((item, index) => {
-                                                // const arr = item?.status;
-                                                // let lastValue = arr?.at(-1);
                                                 return (
                                                     <div className={productStyle.info} key={index}>
                                                         <div className={orderStyle.orderMainStyle} style={{ color: '#1D1F2C' }}> {item?._id} </div>
                                                         <div className={orderStyle.productNameStyle} style={{ width: '36%' }}>
-
-                                                            {/* <img src={item?.order_items[0]?.productId?.featuredImage} alt='productImage' width={40} height={40} style={{ borderRadius: 5 }} /> */}
                                                             <div>
                                                                 <span >{item?.productDetails[0]?.productName && item?.productDetails[0]?.productName?.length > 20 ? `${item?.productDetails[0]?.productName?.substring(0, 20)}...` : item?.productDetails[0]?.productName}</span>
 
                                                             </div>
                                                         </div>
-                                                        {/* <div className={productStyle.dropdownStyle}/> */}
                                                         <div className={orderStyle.dateStyle} style={{ color: '#667085' }}>
                                                             {formatDate(item?.createdAt)}
                                                         </div>
@@ -668,7 +687,6 @@ export const Orders = () => {
                                                         <div className={orderStyle.customerStyle} style={{ color: '#1D1F2C' }} >
                                                             {item?.customer?.firstName}{" "}{item?.customer?.lastName}
                                                             <br />
-                                                            {/* <span className={productStyle.description} style={{ color: '#667085' }}>{item?.customer?.email}</span> */}
                                                             <span className={productStyle.description} style={{ color: '#667085', textTransform: 'none' }}>{item?.customer?.email && item?.customer?.email?.length > 15 ? `${item?.customer?.email.substring(0, 15)}...` : item?.customer?.email}</span>
                                                         </div>
                                                         <div className={orderStyle.totalStyle} >
@@ -677,19 +695,10 @@ export const Orders = () => {
                                                             </div>
                                                         </div>
                                                         <div className={productStyle.dropdownStyle} />
-                                                        <div className={orderStyle.paymentStyle} style={{ color: '#667085' }}>
-                                                            {item?.payment?.method === 'HDFC' ? (
-                                                                <div>
-                                                                    {item?.payment?.method}
-                                                                    <br />
-                                                                    {/* <span className={orderStyle.adPayment} style={{ color: '#F92929' }}>{item?.payment?.status}</span> */}
-                                                                </div>
-                                                            ) : (
-                                                                <div>
-                                                                    Razorpay
-                                                                </div>
-                                                            )}
-                                                        </div>
+
+                                                        {/* PAYMENT: Razorpay / HDFC / Bank Transfer */}
+                                                        <PaymentCell item={item} />
+
                                                         <div className={productStyle.dropdownStyle} />
                                                         <div
                                                             style={{
@@ -704,7 +713,6 @@ export const Orders = () => {
                                                                 justifyContent: 'center',
                                                                 display: 'flex',
                                                                 alignItems: 'center',
-                                                                // marginLeft: 20,
                                                                 alignSelf: 'center',
                                                                 paddingLeft: 7,
                                                                 paddingRight: 7
@@ -718,7 +726,6 @@ export const Orders = () => {
                                                                     lineHeight: 18.23,
                                                                     letterSpacing: 0.1,
                                                                     textAlign: 'center',
-                                                                    // textTransform: 'capitalize',
                                                                     color: item?.status?.name === 'NEW'
                                                                         ? "#4A4C56" : item?.status?.name === 'PROCESSING'
                                                                             ? '#F86624' : item?.status?.name === 'DELIVERED'
@@ -735,7 +742,6 @@ export const Orders = () => {
                                                         <div className={orderStyle.action}>
                                                             <div
                                                                 onClick={() => navigate(`/orders/Orders/OrderDetails/${item._id}`)}
-                                                            // onClick={() => navigate(`/orders/Orders/OrdersDetails/${item._id}`)}
                                                             >
                                                                 <ViewIcon />
                                                             </div>
@@ -763,7 +769,6 @@ export const Orders = () => {
                 <div className={productStyle.productStockContainer} style={{ marginTop: 10 }}>
                     <div className={productStyle.scrollContainer} >
                         <div className={productStyle.header}>
-                            {/* <CustomizedCheckbox /> */}
                             <div className={orderStyle.orderMainStyle}> Order Id </div>
 
                             <div className={orderStyle.productMainStyle} > Product </div>
@@ -775,8 +780,6 @@ export const Orders = () => {
                             <div className={productStyle.dropdownStyle} onClick={(e) => handleOpenMenu({ target: { value: "price" } })}> <Drop color="#858D9D" /> </div>
                             <div className={orderStyle.paymentStyle}>Payment</div>
                             <div className={productStyle.dropdownStyle} onClick={(e) => handleOpenMenu({ target: { value: "payment" } })}> <Drop color="#858D9D" /> </div>
-                            {/* <div className={orderStyle.status}>Status</div>
-                            <div className={productStyle.dropdownStyle} onClick={(e) => handleOpenMenu({ target: { value: "payment" } })}> <Drop color="#858D9D" /> </div> */}
                             <div className={orderStyle.action}>Action</div>
                         </div>
                         {isLoading ? (
@@ -793,10 +796,7 @@ export const Orders = () => {
                                                     <div className={productStyle.info} key={index}>
                                                         <div className={orderStyle.orderMainStyle} style={{ color: '#1D1F2C' }}> {item?._id} </div>
                                                         <div className={orderStyle.productNameStyle} style={{ width: '36%' }}>
-
-                                                            {/* <img src={item?.order_items[0]?.productId?.featuredImage} alt='productImage' width={40} height={40} style={{ borderRadius: 5 }} /> */}
                                                             <div>
-                                                                {/* <span >{item?.productDetails[0]?.productName && item?.productDetails[0]?.productName?.length > 20 ? `${item?.productDetails[0]?.productName?.substring(0, 20)}...` : item?.productDetails[0]?.productName}</span> */}
                                                                 <span style={{ color: '#1D1F2C' }}>Multiple Items</span>
                                                                 <br />
                                                                 {item?.productDetails?.length > 0 ? (
@@ -811,7 +811,6 @@ export const Orders = () => {
                                                                 )}
                                                             </div>
                                                         </div>
-                                                        {/* <div className={productStyle.dropdownStyle}/> */}
                                                         <div className={orderStyle.dateStyle} style={{ color: '#667085' }}>
                                                             {formatDate(item?.createdAt)}
                                                         </div>
@@ -819,7 +818,6 @@ export const Orders = () => {
                                                         <div className={orderStyle.customerStyle} style={{ color: '#1D1F2C' }} >
                                                             {item?.customer?.firstName}{" "}{item?.customer?.lastName}
                                                             <br />
-                                                            {/* <span className={productStyle.description} style={{ color: '#667085' }}>{item?.customer?.email}</span> */}
                                                             <span className={productStyle.description} style={{ color: '#667085', textTransform: 'none' }}>{item?.customer?.email && item?.customer?.email?.length > 15 ? `${item?.customer?.email.substring(0, 15)}...` : item?.customer?.email}</span>
                                                         </div>
                                                         <div className={orderStyle.totalStyle} >
@@ -828,65 +826,14 @@ export const Orders = () => {
                                                             </div>
                                                         </div>
                                                         <div className={productStyle.dropdownStyle} />
-                                                        <div className={orderStyle.paymentStyle} style={{ color: '#667085' }}>
-                                                            {item?.payment?.method === 'HDFC' ? (
-                                                                <div>
-                                                                    {item?.payment?.method}
-                                                                    <br />
-                                                                    {/* <span className={orderStyle.adPayment} style={{ color: '#F92929' }}>{item?.payment?.status}</span> */}
-                                                                </div>
-                                                            ) : (
-                                                                <div>
-                                                                    Razorpay
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                        <div className={productStyle.dropdownStyle} />
-                                                        {/* <div
-                                                            style={{
-                                                                backgroundColor: lastValue?.name === 'NEW'
-                                                                    ? "#4A4C561A" : lastValue?.name === 'PROCESSING'
-                                                                        ? '#F439391A' : lastValue?.name === 'DELIVERED'
-                                                                            ? '#EAF8FF' : '#3250FF1A',
-                                                                width: '15%',
-                                                                borderRadius: 10,
-                                                                height: 30,
-                                                                alignContent: 'center',
-                                                                justifyContent: 'center',
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                // marginLeft: 20,
-                                                                alignSelf: 'center',
-                                                                paddingLeft: 7,
-                                                                paddingRight: 7
-                                                            }}
-                                                        >
-                                                            <span
-                                                                style={{
-                                                                    fontFamily: 'DM Sans',
-                                                                    fontSize: 12,
-                                                                    fontWeight: '600',
-                                                                    lineHeight: 18.23,
-                                                                    letterSpacing: 0.1,
-                                                                    textAlign: 'center',
-                                                                    // textTransform: 'capitalize',
-                                                                    color: lastValue?.name === 'NEW'
-                                                                        ? "#4A4C56" : lastValue?.name === 'PROCESSING'
-                                                                            ? '#F86624' : lastValue?.name === 'DELIVERED'
-                                                                                ? '#2BB2FE' : '#3250FF',
-                                                                }}
-                                                            >{lastValue?.name === 'NEW'
-                                                                ? "New" : lastValue?.name === 'PROCESSING'
-                                                                    ? 'Processing' : lastValue?.name === 'DELIVERED'
-                                                                        ? 'Delivered' : 'Out for delivery'}
-                                                            </span>
-                                                        </div> */}
 
-                                                        {/* <div className={productStyle.dropdownStyle} /> */}
+                                                        {/* PAYMENT: Razorpay / HDFC / Bank Transfer */}
+                                                        <PaymentCell item={item} />
+
+                                                        <div className={productStyle.dropdownStyle} />
                                                         <div className={orderStyle.action}>
                                                             <div
                                                                 onClick={() => navigate(`/orders/Orders/MultiProductOrderDetails/${item._id}`)}
-                                                            // onClick={() => navigate(`/orders/Orders/OrdersDetails/${item._id}`)}
                                                             >
                                                                 <ViewIcon />
                                                             </div>

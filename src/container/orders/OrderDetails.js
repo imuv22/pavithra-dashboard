@@ -33,7 +33,16 @@ import PreviewModal from '../../component/PreviewModal';
 import EditPriceModal from './EditPriceModal';
 
 import { formselect } from '../../MaterialsUI';
-import { MenuItem, Select } from '@mui/material';
+import {
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    MenuItem,
+    Select,
+    TextField,
+} from '@mui/material';
 import { useFormik } from 'formik';
 import { ArrowDropDownIcon } from '@mui/x-date-pickers';
 
@@ -316,122 +325,143 @@ export const OrderDetails = () => {
 
     const order = ordersDetailsData?.data;
 
+
+    /* ============================================================
+       BANK TRANSFER VERIFICATION
+       ============================================================ */
+
     const [bankTransferBusy, setBankTransferBusy] = useState(false);
-const [bankTransferError, setBankTransferError] = useState('');
+    const [bankTransferError, setBankTransferError] = useState('');
 
-const handleBankTransferStatusChange = async (event) => {
-    const nextStatus = event.target.value;
-    const bankTransfer = order?.bankTransfer;
-    const currentStatus =
-        bankTransfer?.verificationStatus || 'PENDING_VERIFICATION';
+    // Reject-reason modal
+    const REJECT_REASON_MAX = 500;
+    const [rejectModalOpen, setRejectModalOpen] = useState(false);
+    const [rejectReason, setRejectReason] = useState('');
+    const [rejectReasonError, setRejectReasonError] = useState('');
 
-    if (!order?._id || bankTransferBusy || nextStatus === currentStatus) {
-        return;
-    }
+    // Shared API call for verify / reject / pending. Returns true on success.
+    const callBankTransferApi = async (endpoint, body = {}) => {
+        setBankTransferBusy(true);
+        setBankTransferError('');
 
-    // A verified payment cannot be downgraded.
-    if (currentStatus === 'VERIFIED') {
-        window.alert('This payment is already verified. Its status cannot be changed.');
-        return;
-    }
+        try {
+            await api.init().patch(
+                `/admin/bank-transfer/orders/${order._id}/${endpoint}`,
+                body
+            );
 
-    let endpoint;
-    let body = {};
+            await dispatch(getOrdersDetails(id));
+            return true;
+        } catch (error) {
+            const message =
+                error?.response?.data?.message ||
+                error?.message ||
+                'Unable to update bank transfer status.';
 
-    if (nextStatus === 'VERIFIED') {
-        if (currentStatus !== 'PENDING_VERIFICATION') {
-            window.alert('Only a pending payment can be verified.');
+            setBankTransferError(message);
+            window.alert(message);
+            return false;
+        } finally {
+            setBankTransferBusy(false);
+        }
+    };
+
+    const closeRejectModal = () => {
+        if (bankTransferBusy) return;
+        setRejectModalOpen(false);
+        setRejectReason('');
+        setRejectReasonError('');
+    };
+
+    const submitBankTransferRejection = async () => {
+        const reason = rejectReason.trim();
+
+        if (!reason) {
+            setRejectReasonError('A rejection reason is required.');
             return;
         }
 
-        const amountInput = window.prompt(
-            'Enter the amount actually received in the bank (₹):',
-            String(bankTransfer?.amountExpected ?? '')
-        );
+        const ok = await callBankTransferApi('reject', { reason });
 
-        if (amountInput === null) return;
+        if (ok) {
+            setRejectModalOpen(false);
+            setRejectReason('');
+            setRejectReasonError('');
+        }
+    };
 
-        const amountReceived = Number(amountInput);
-        const amountExpected = Number(bankTransfer?.amountExpected ?? 0);
+    const handleBankTransferStatusChange = async (event) => {
+        const nextStatus = event.target.value;
+        const bankTransfer = order?.bankTransfer;
+        const currentStatus =
+            bankTransfer?.verificationStatus || 'PENDING_VERIFICATION';
 
-        if (!Number.isFinite(amountReceived) || amountReceived <= 0) {
-            window.alert('Enter a valid amount received.');
+        if (!order?._id || bankTransferBusy || nextStatus === currentStatus) {
             return;
         }
 
-        if (!Number.isFinite(amountExpected) || amountExpected <= 0) {
-            window.alert('The expected payment amount is invalid. Please check the order.');
+        // A verified payment cannot be downgraded.
+        if (currentStatus === 'VERIFIED') {
+            window.alert('This payment is already verified. Its status cannot be changed.');
             return;
         }
 
-        if (amountReceived < amountExpected) {
-            window.alert('The received amount is less than the expected amount.');
-            return;
+        if (nextStatus === 'VERIFIED') {
+            if (currentStatus !== 'PENDING_VERIFICATION') {
+                window.alert('Only a pending payment can be verified.');
+                return;
+            }
+
+            const amountInput = window.prompt(
+                'Enter the amount actually received in the bank (₹):',
+                String(bankTransfer?.amountExpected ?? '')
+            );
+
+            if (amountInput === null) return;
+
+            const amountReceived = Number(amountInput);
+            const amountExpected = Number(bankTransfer?.amountExpected ?? 0);
+
+            if (!Number.isFinite(amountReceived) || amountReceived <= 0) {
+                window.alert('Enter a valid amount received.');
+                return;
+            }
+
+            if (!Number.isFinite(amountExpected) || amountExpected <= 0) {
+                window.alert('The expected payment amount is invalid. Please check the order.');
+                return;
+            }
+
+            if (amountReceived < amountExpected) {
+                window.alert('The received amount is less than the expected amount.');
+                return;
+            }
+
+            if (!window.confirm('Confirm that this payment was received and verified?')) {
+                return;
+            }
+
+            await callBankTransferApi('verify', { amountReceived });
+        } else if (nextStatus === 'REJECTED') {
+            if (currentStatus !== 'PENDING_VERIFICATION') {
+                window.alert('Only a pending payment can be rejected.');
+                return;
+            }
+
+            // Open the modal instead of window.prompt
+            setRejectReason('');
+            setRejectReasonError('');
+            setRejectModalOpen(true);
+        } else if (nextStatus === 'PENDING_VERIFICATION') {
+            if (currentStatus !== 'REJECTED') return;
+
+            if (!window.confirm('Return this rejected transfer to pending verification?')) {
+                return;
+            }
+
+            await callBankTransferApi('pending');
         }
-
-        if (!window.confirm('Confirm that this payment was received and verified?')) {
-            return;
-        }
-
-        endpoint = 'verify';
-        body = { amountReceived };
-    } else if (nextStatus === 'REJECTED') {
-        if (currentStatus !== 'PENDING_VERIFICATION') {
-            window.alert('Only a pending payment can be rejected.');
-            return;
-        }
-
-        const reason = window.prompt(
-            'Enter the reason for rejecting this payment:'
-        );
-
-        if (reason === null) return;
-
-        if (!reason.trim()) {
-            window.alert('A rejection reason is required.');
-            return;
-        }
-
-        endpoint = 'reject';
-        body = { reason: reason.trim() };
-    } else if (nextStatus === 'PENDING_VERIFICATION') {
-        if (currentStatus !== 'REJECTED') {
-            return;
-        }
-
-        if (!window.confirm(
-            'Return this rejected transfer to pending verification?'
-        )) {
-            return;
-        }
-
-        endpoint = 'pending';
-    } else {
-        return;
-    }
-
-    setBankTransferBusy(true);
-    setBankTransferError('');
-
-    try {
-        await api.init().patch(
-            `/admin/bank-transfer/orders/${order._id}/${endpoint}`,
-            body
-        );
-
-        await dispatch(getOrdersDetails(id));
-    } catch (error) {
-        const message =
-            error?.response?.data?.message ||
-            error?.message ||
-            'Unable to update bank transfer status.';
-
-        setBankTransferError(message);
-        window.alert(message);
-    } finally {
-        setBankTransferBusy(false);
-    }
-};
+    };
 
     const orderProducts = order?.products || [];
 
@@ -925,382 +955,382 @@ const handleBankTransferStatusChange = async (event) => {
     );
 
 
-/* ============================================================
-   PAN / DRIVING LICENCE CARD
-   ============================================================ */
+    /* ============================================================
+       PAN / DRIVING LICENCE CARD
+       ============================================================ */
 
-const renderPanCard = () => {
-    const getCountry = (value) => {
-        if (!value) return '';
+    const renderPanCard = () => {
+        const getCountry = (value) => {
+            if (!value) return '';
 
-        // Supports country values stored as strings or objects.
-        if (typeof value === 'object') {
-            return String(
-                value.name ||
-                value.country ||
-                value.label ||
-                value.code ||
-                value.isoCode ||
-                ''
-            ).trim().toLowerCase();
-        }
+            // Supports country values stored as strings or objects.
+            if (typeof value === 'object') {
+                return String(
+                    value.name ||
+                    value.country ||
+                    value.label ||
+                    value.code ||
+                    value.isoCode ||
+                    ''
+                ).trim().toLowerCase();
+            }
 
-        return String(value).trim().toLowerCase();
-    };
+            return String(value).trim().toLowerCase();
+        };
 
-    const countryCandidates = [
-        order?.shippingAddress?.country,
-        order?.deliveryAddress?.country,
-        order?.address?.country,
-        order?.billingAddress?.country,
-        order?.country,
-        order?.user?.country,
-        order?.userDetails?.country,
-        order?.userId?.country,
-    ];
+        const countryCandidates = [
+            order?.shippingAddress?.country,
+            order?.deliveryAddress?.country,
+            order?.address?.country,
+            order?.billingAddress?.country,
+            order?.country,
+            order?.user?.country,
+            order?.userDetails?.country,
+            order?.userId?.country,
+        ];
 
-    const country = getCountry(
-        countryCandidates.find((value) => {
-            const normalized = getCountry(value);
-            return normalized !== '';
-        })
-    );
+        const country = getCountry(
+            countryCandidates.find((value) => {
+                const normalized = getCountry(value);
+                return normalized !== '';
+            })
+        );
 
-    const isIndia =
-        country === 'in' ||
-        country === 'ind' ||
-        country === 'india' ||
-        country.includes('india');
+        const isIndia =
+            country === 'in' ||
+            country === 'ind' ||
+            country === 'india' ||
+            country.includes('india');
 
-    const dlImage =
-        order?.dlImage ||
-        order?.drivingLicenseImage ||
-        order?.drivingLicenceImage ||
-        '';
+        const dlImage =
+            order?.dlImage ||
+            order?.drivingLicenseImage ||
+            order?.drivingLicenceImage ||
+            '';
 
-    const dlNumber =
-        order?.dlNumber ||
-        order?.drivingLicenseNumber ||
-        order?.drivingLicenceNumber ||
-        '';
+        const dlNumber =
+            order?.dlNumber ||
+            order?.drivingLicenseNumber ||
+            order?.drivingLicenceNumber ||
+            '';
 
-    /*
-     * When country information exists, use it as the source
-     * of truth. If it is missing, use the saved DL fields.
-     */
-    const isInternational = country
-        ? !isIndia
-        : Boolean(dlImage || dlNumber);
+        /*
+         * When country information exists, use it as the source
+         * of truth. If it is missing, use the saved DL fields.
+         */
+        const isInternational = country
+            ? !isIndia
+            : Boolean(dlImage || dlNumber);
 
-    const documentTitle = isInternational
-        ? 'Driving Licence Details'
-        : 'PAN Card Details';
+        const documentTitle = isInternational
+            ? 'Driving Licence Details'
+            : 'PAN Card Details';
 
-    const documentNumber = isInternational
-        ? dlNumber
-        : order?.panNumber;
+        const documentNumber = isInternational
+            ? dlNumber
+            : order?.panNumber;
 
-    const documentImage = isInternational
-        ? dlImage
-        : order?.panImage;
+        const documentImage = isInternational
+            ? dlImage
+            : order?.panImage;
 
-    const resolvedImage = documentImage
-        ? resolvePanImage(documentImage)
-        : '';
+        const resolvedImage = documentImage
+            ? resolvePanImage(documentImage)
+            : '';
 
-     return (
-        <div
-            className={orderStyle.viewCardStyle}
-            style={{
-                marginTop: 20,
-                padding: 20,
-            }}
-        >
-            {renderCardHeader(
-                <IDIcon />,
-                documentTitle
-            )}
-
-            {renderLabel(
-                <IDIcon />,
-                isInternational
-                    ? 'Driving Licence Number'
-                    : 'PAN Number'
-            )}
-
+        return (
             <div
-                className={orderStyle.proNameText}
+                className={orderStyle.viewCardStyle}
                 style={{
-                    marginLeft: 30,
-                    marginTop: 10,
-                    textTransform: 'none',
-                    wordBreak: 'break-word',
+                    marginTop: 20,
+                    padding: 20,
                 }}
             >
-                {documentNumber || 'Not provided'}
-            </div>
-
-            {renderLabel(
-                <InfoReviewIcon />,
-                isInternational
-                    ? 'Driving Licence Image'
-                    : 'PAN Image'
-            )}
-
-            <div
-                style={{
-                    marginLeft: 30,
-                    marginTop: 10,
-                }}
-            >
-                {resolvedImage ? (
-                    <img
-                        src={resolvedImage}
-                        alt={
-                            isInternational
-                                ? 'Driving Licence'
-                                : 'PAN Card'
-                        }
-                        onClick={() => openModal(resolvedImage)}
-                        onError={(event) => {
-                            event.currentTarget.style.display = 'none';
-                        }}
-                        style={{
-                            width: 220,
-                            maxWidth: '100%',
-                            maxHeight: 300,
-                            objectFit: 'contain',
-                            border: '1px solid #E5E7EB',
-                            borderRadius: 8,
-                            display: 'block',
-                            backgroundColor: '#fff',
-                            cursor: 'pointer',
-                        }}
-                    />
-                ) : (
-                    <p
-                        style={{
-                            color: '#858D9D',
-                            fontSize: 13,
-                        }}
-                    >
-                        No document uploaded
-                    </p>
+                {renderCardHeader(
+                    <IDIcon />,
+                    documentTitle
                 )}
-            </div>
-        </div>
-    );
-};
 
+                {renderLabel(
+                    <IDIcon />,
+                    isInternational
+                        ? 'Driving Licence Number'
+                        : 'PAN Number'
+                )}
 
-
-/* ============================================================
-   BANK TRANSFER RECEIPT CARD
-   ============================================================ */
-
-const renderBankTransferReceipt = () => {
-    const bankTransfer = order?.bankTransfer;
-
-    // Show this card only for orders that have bank-transfer data.
-    if (!bankTransfer) {
-        return null;
-    }
-
-    const rawReceiptUrl =
-        bankTransfer.receiptUrl ||
-        bankTransfer.paymentReceipt ||
-        bankTransfer.receipt ||
-        '';
-
-    const receiptUrl =
-        typeof rawReceiptUrl === 'string'
-            ? rawReceiptUrl.trim()
-            : typeof rawReceiptUrl === 'object'
-                ? rawReceiptUrl.url ||
-                  rawReceiptUrl.location ||
-                  ''
-                : '';
-
-    const resolvedReceiptUrl =
-        receiptUrl && /^(https?:|data:|blob:)/i.test(receiptUrl)
-            ? receiptUrl
-            : receiptUrl
-                ? `${(
-                    process.env.REACT_APP_BASE_URL || ''
-                ).replace(/\/+$/, '')}/${receiptUrl.replace(/^\/+/, '')}`
-                : '';
-
-    const isPdf =
-        /\.pdf(?:$|[?#])/i.test(resolvedReceiptUrl);
-
-    return (
-        <div
-            className={orderStyle.viewCardStyle}
-            style={{
-                marginTop: 20,
-                padding: 20,
-            }}
-        >
-            {renderCardHeader(
-                <PaymentIcon />,
-                'Bank Transfer Receipt'
-            )}
-
-            {renderLabel(
-                <PayIcon />,
-                'Reference number'
-            )}
-
-            <div
-                className={orderStyle.proNameText}
-                style={{
-                    marginLeft: 30,
-                    marginTop: 10,
-                }}
-            >
-                {bankTransfer.referenceNumber || 'Not provided'}
-            </div>
-
-            {renderLabel(
-                <InfoReviewIcon />,
-                'Payment Verification Status'
-            )}
-
-            <div
-                style={{
-                    marginLeft: 30,
-                    marginTop: 10,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                }}
-            >
-                <Select
-                    id="bank-transfer-verification-status"
-                    size="small"
-                    fullWidth
-                    value={
-                        bankTransfer.verificationStatus ||
-                        'PENDING_VERIFICATION'
-                    }
-                    disabled={
-                        bankTransferBusy ||
-                        bankTransfer.verificationStatus === 'VERIFIED'
-                    }
-                    onChange={handleBankTransferStatusChange}
+                <div
+                    className={orderStyle.proNameText}
+                    style={{
+                        marginLeft: 30,
+                        marginTop: 10,
+                        textTransform: 'none',
+                        wordBreak: 'break-word',
+                    }}
                 >
-                    <MenuItem value="PENDING_VERIFICATION">
-                        Payment Verification in Progress
-                    </MenuItem>
+                    {documentNumber || 'Not provided'}
+                </div>
 
-                    <MenuItem value="VERIFIED">
-                        Payment Verified
-                    </MenuItem>
-
-                    <MenuItem value="REJECTED">
-                        Payment Verification Failed
-                    </MenuItem>
-                </Select>
-
-                {bankTransferBusy && (
-                    <span>Updating payment status...</span>
+                {renderLabel(
+                    <InfoReviewIcon />,
+                    isInternational
+                        ? 'Driving Licence Image'
+                        : 'PAN Image'
                 )}
 
-                {bankTransferError && (
-                    <span style={{ color: 'red' }}>
-                        {bankTransferError}
-                    </span>
-                )}
-            </div>
-
-            {bankTransfer.remarks && (
-                <>
-                    {renderLabel(
-                        <InfoReviewIcon />,
-                        'Remarks'
-                    )}
-
-                    <div
-                        className={orderStyle.proNameText}
-                        style={{
-                            marginLeft: 30,
-                            marginTop: 10,
-                            textTransform: 'none',
-                            wordBreak: 'break-word',
-                        }}
-                    >
-                        {bankTransfer.remarks}
-                    </div>
-                </>
-            )}
-
-            {renderLabel(
-                <PaymentIcon />,
-                'Payment Receipt'
-            )}
-
-            <div
-                style={{
-                    marginLeft: 30,
-                    marginTop: 10,
-                }}
-            >
-                {!resolvedReceiptUrl ? (
-                    <p
-                        style={{
-                            color: '#858D9D',
-                            fontSize: 13,
-                        }}
-                    >
-                        No payment receipt has been uploaded or saved for this order.
-                    </p>
-                ) : (
-                    <>
-                        {!isPdf && (
-                            <img
-                                src={resolvedReceiptUrl}
-                                alt="Bank transfer payment receipt"
-                                style={{
-                                    width: 220,
-                                    maxWidth: '100%',
-                                    maxHeight: 300,
-                                    objectFit: 'contain',
-                                    border: '1px solid #E5E7EB',
-                                    borderRadius: 8,
-                                    display: 'block',
-                                    backgroundColor: '#fff',
-                                }}
-                                onError={(event) => {
-                                    event.currentTarget.style.display =
-                                        'none';
-                                }}
-                            />
-                        )}
-
-                        <a
-                            href={resolvedReceiptUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                <div
+                    style={{
+                        marginLeft: 30,
+                        marginTop: 10,
+                    }}
+                >
+                    {resolvedImage ? (
+                        <img
+                            src={resolvedImage}
+                            alt={
+                                isInternational
+                                    ? 'Driving Licence'
+                                    : 'PAN Card'
+                            }
+                            onClick={() => openModal(resolvedImage)}
+                            onError={(event) => {
+                                event.currentTarget.style.display = 'none';
+                            }}
                             style={{
-                                display: 'inline-block',
-                                marginTop: 12,
-                                padding: '10px 16px',
-                                borderRadius: 6,
-                                backgroundColor: '#E87819',
-                                color: '#fff',
-                                textDecoration: 'none',
+                                width: 220,
+                                maxWidth: '100%',
+                                maxHeight: 300,
+                                objectFit: 'contain',
+                                border: '1px solid #E5E7EB',
+                                borderRadius: 8,
+                                display: 'block',
+                                backgroundColor: '#fff',
+                                cursor: 'pointer',
+                            }}
+                        />
+                    ) : (
+                        <p
+                            style={{
+                                color: '#858D9D',
                                 fontSize: 13,
-                                fontWeight: 500,
                             }}
                         >
-                            View Receipt
-                        </a>
+                            No document uploaded
+                        </p>
+                    )}
+                </div>
+            </div>
+        );
+    };
+
+
+    /* ============================================================
+       BANK TRANSFER RECEIPT CARD
+       ============================================================ */
+
+    const renderBankTransferReceipt = () => {
+        const bankTransfer = order?.bankTransfer;
+
+        // Show this card only for orders that have bank-transfer data.
+        if (!bankTransfer) {
+            return null;
+        }
+
+        const rawReceiptUrl =
+            bankTransfer.receiptUrl ||
+            bankTransfer.paymentReceipt ||
+            bankTransfer.receipt ||
+            '';
+
+        const receiptUrl =
+            typeof rawReceiptUrl === 'string'
+                ? rawReceiptUrl.trim()
+                : typeof rawReceiptUrl === 'object'
+                    ? rawReceiptUrl.url ||
+                      rawReceiptUrl.location ||
+                      ''
+                    : '';
+
+        const resolvedReceiptUrl =
+            receiptUrl && /^(https?:|data:|blob:)/i.test(receiptUrl)
+                ? receiptUrl
+                : receiptUrl
+                    ? `${(
+                        process.env.REACT_APP_BASE_URL || ''
+                    ).replace(/\/+$/, '')}/${receiptUrl.replace(/^\/+/, '')}`
+                    : '';
+
+        const isPdf =
+            /\.pdf(?:$|[?#])/i.test(resolvedReceiptUrl);
+
+        return (
+            <div
+                className={orderStyle.viewCardStyle}
+                style={{
+                    marginTop: 20,
+                    padding: 20,
+                }}
+            >
+                {renderCardHeader(
+                    <PaymentIcon />,
+                    'Bank Transfer Receipt'
+                )}
+
+                {renderLabel(
+                    <PayIcon />,
+                    'Reference number'
+                )}
+
+                <div
+                    className={orderStyle.proNameText}
+                    style={{
+                        marginLeft: 30,
+                        marginTop: 10,
+                    }}
+                >
+                    {bankTransfer.referenceNumber || 'Not provided'}
+                </div>
+
+                {renderLabel(
+                    <InfoReviewIcon />,
+                    'Payment Verification Status'
+                )}
+
+                <div
+                    style={{
+                        marginLeft: 30,
+                        marginTop: 10,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 8,
+                    }}
+                >
+                    <Select
+                        id="bank-transfer-verification-status"
+                        size="small"
+                        fullWidth
+                        value={
+                            bankTransfer.verificationStatus ||
+                            'PENDING_VERIFICATION'
+                        }
+                        disabled={
+                            bankTransferBusy ||
+                            bankTransfer.verificationStatus === 'VERIFIED'
+                        }
+                        onChange={handleBankTransferStatusChange}
+                    >
+                        <MenuItem value="PENDING_VERIFICATION">
+                            Payment Verification in Progress
+                        </MenuItem>
+
+                        <MenuItem value="VERIFIED">
+                            Payment Verified
+                        </MenuItem>
+
+                        <MenuItem value="REJECTED">
+                            Payment Verification Failed
+                        </MenuItem>
+                    </Select>
+
+                    {bankTransferBusy && (
+                        <span>Updating payment status...</span>
+                    )}
+
+                    {bankTransferError && (
+                        <span style={{ color: 'red' }}>
+                            {bankTransferError}
+                        </span>
+                    )}
+                </div>
+
+                {bankTransfer.remarks && (
+                    <>
+                        {renderLabel(
+                            <InfoReviewIcon />,
+                            'Remarks'
+                        )}
+
+                        <div
+                            className={orderStyle.proNameText}
+                            style={{
+                                marginLeft: 30,
+                                marginTop: 10,
+                                textTransform: 'none',
+                                wordBreak: 'break-word',
+                            }}
+                        >
+                            {bankTransfer.remarks}
+                        </div>
                     </>
                 )}
+
+                {renderLabel(
+                    <PaymentIcon />,
+                    'Payment Receipt'
+                )}
+
+                <div
+                    style={{
+                        marginLeft: 30,
+                        marginTop: 10,
+                    }}
+                >
+                    {!resolvedReceiptUrl ? (
+                        <p
+                            style={{
+                                color: '#858D9D',
+                                fontSize: 13,
+                            }}
+                        >
+                            No payment receipt has been uploaded or saved for this order.
+                        </p>
+                    ) : (
+                        <>
+                            {!isPdf && (
+                                <img
+                                    src={resolvedReceiptUrl}
+                                    alt="Bank transfer payment receipt"
+                                    style={{
+                                        width: 220,
+                                        maxWidth: '100%',
+                                        maxHeight: 300,
+                                        objectFit: 'contain',
+                                        border: '1px solid #E5E7EB',
+                                        borderRadius: 8,
+                                        display: 'block',
+                                        backgroundColor: '#fff',
+                                    }}
+                                    onError={(event) => {
+                                        event.currentTarget.style.display =
+                                            'none';
+                                    }}
+                                />
+                            )}
+
+                            <a
+                                href={resolvedReceiptUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{
+                                    display: 'inline-block',
+                                    marginTop: 12,
+                                    padding: '10px 16px',
+                                    borderRadius: 6,
+                                    backgroundColor: '#E87819',
+                                    color: '#fff',
+                                    textDecoration: 'none',
+                                    fontSize: 13,
+                                    fontWeight: 500,
+                                }}
+                            >
+                                View Receipt
+                            </a>
+                        </>
+                    )}
+                </div>
             </div>
-        </div>
-    );
-};
+        );
+    };
+
 
     /* ============================================================
        PAYMENT CARD
@@ -1376,13 +1406,13 @@ const renderBankTransferReceipt = () => {
                     marginTop: 10,
                 }}
             >
-{order?.bankTransfer
-    ? 'Bank Transfer'
-    : order?.payment?.method === 'HDFC'
-        ? 'HDFC'
-        : order?.payment?.method === 'Razorpay'
-            ? 'Razorpay'
-            : order?.payment?.method || 'NA'}
+                {order?.bankTransfer
+                    ? 'Bank Transfer'
+                    : order?.payment?.method === 'HDFC'
+                        ? 'HDFC'
+                        : order?.payment?.method === 'Razorpay'
+                            ? 'Razorpay'
+                            : order?.payment?.method || 'NA'}
             </div>
         </div>
     );
@@ -2027,115 +2057,59 @@ const renderBankTransferReceipt = () => {
                                         orderStyle.header
                                     }
                                 >
-                                    <div
-                                        className={
-                                            orderStyle.productTextStyle
-                                        }
-                                    >
+                                    <div className={orderStyle.productTextStyle}>
                                         Product
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.goldTypeText
-                                        }
-                                    >
+                                    <div className={orderStyle.goldTypeText}>
                                         Gold Type
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.goldWeightText
-                                        }
-                                    >
+                                    <div className={orderStyle.goldWeightText}>
                                         Gold Weight
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.goldRateText
-                                        }
-                                    >
+                                    <div className={orderStyle.goldRateText}>
                                         Gold Rate
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.makingChargesText
-                                        }
-                                    >
+                                    <div className={orderStyle.makingChargesText}>
                                         Making Charges
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.stoneChargesText
-                                        }
-                                    >
+                                    <div className={orderStyle.stoneChargesText}>
                                         Stone Charges
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.diamondCaratText
-                                        }
-                                    >
+                                    <div className={orderStyle.diamondCaratText}>
                                         Diamond Carat
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.diamondPerCaratText
-                                        }
-                                    >
+                                    <div className={orderStyle.diamondPerCaratText}>
                                         Diamond Per Carat
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.diamondCostText
-                                        }
-                                    >
+                                    <div className={orderStyle.diamondCostText}>
                                         Diamond Cost
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.polkiCarateText
-                                        }
-                                    >
+                                    <div className={orderStyle.polkiCarateText}>
                                         Polki Carat
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.polkiPerCaratText
-                                        }
-                                    >
+                                    <div className={orderStyle.polkiPerCaratText}>
                                         Polki Per Carat
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.polkiCostText
-                                        }
-                                    >
+                                    <div className={orderStyle.polkiCostText}>
                                         Polki Cost
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.gstText
-                                        }
-                                    >
+                                    <div className={orderStyle.gstText}>
                                         Gst
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.finalPriceText
-                                        }
-                                    >
+                                    <div className={orderStyle.finalPriceText}>
                                         Final Sale Price
                                     </div>
                                 </div>
@@ -2143,43 +2117,18 @@ const renderBankTransferReceipt = () => {
 
                                 <div>
                                     {order?.products?.map(
-                                        (
-                                            item,
-                                            index
-                                        ) => (
-                                            <React.Fragment
-                                                key={
-                                                    index
-                                                }
-                                            >
-                                                <div
-                                                    className={
-                                                        orderStyle.info
-                                                    }
-                                                >
-                                                    <div
-                                                        className={
-                                                            orderStyle.productTextStyle
-                                                        }
-                                                    >
+                                        (item, index) => (
+                                            <React.Fragment key={index}>
+                                                <div className={orderStyle.info}>
+                                                    <div className={orderStyle.productTextStyle}>
                                                         <div>
                                                             <img
-                                                                src={
-                                                                    item
-                                                                        ?.productId
-                                                                        ?.featurerdImage
-                                                                }
-                                                                width={
-                                                                    40
-                                                                }
-                                                                height={
-                                                                    40
-                                                                }
+                                                                src={item?.productId?.featurerdImage}
+                                                                width={40}
+                                                                height={40}
                                                                 style={{
-                                                                    borderRadius:
-                                                                        5,
-                                                                    objectFit:
-                                                                        'cover',
+                                                                    borderRadius: 5,
+                                                                    objectFit: 'cover',
                                                                 }}
                                                                 alt=""
                                                             />
@@ -2187,269 +2136,130 @@ const renderBankTransferReceipt = () => {
 
                                                         <div
                                                             style={{
-                                                                marginLeft:
-                                                                    5,
+                                                                marginLeft: 5,
                                                             }}
                                                         >
-                                                            <div
-                                                                className={
-                                                                    orderStyle.orderTypeStyle
-                                                                }
-                                                            >
+                                                            <div className={orderStyle.orderTypeStyle}>
                                                                 {item?.orderType ===
                                                                 'Made to orders'
                                                                     ? 'Made to order'
                                                                     : 'Ready to ship'}
                                                             </div>
 
-                                                            <p
-                                                                className={
-                                                                    orderStyle.proNameText
-                                                                }
-                                                            >
-                                                                {item
-                                                                    ?.productId
-                                                                    ?.productName
-                                                                    ?.length >
-                                                                25
+                                                            <p className={orderStyle.proNameText}>
+                                                                {item?.productId?.productName?.length > 25
                                                                     ? `${item?.productId?.productName?.substring(
                                                                         0,
                                                                         25
                                                                     )}...`
-                                                                    : item
-                                                                        ?.productId
-                                                                        ?.productName}
+                                                                    : item?.productId?.productName}
                                                             </p>
                                                         </div>
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.goldTypeText
-                                                        }
-                                                    >
-                                                        {
-                                                            item
-                                                                ?.productId
-                                                                ?.gold
-                                                                ?.type ===
-                                                            'k18'
-                                                                ? '18k'
-                                                                : '22k'
-                                                        }
+                                                    <div className={orderStyle.goldTypeText}>
+                                                        {item?.productId?.gold?.type === 'k18'
+                                                            ? '18k'
+                                                            : '22k'}
                                                     </div>
 
 
                                                     <div
-                                                        className={
-                                                            orderStyle.goldWeightText
-                                                        }
+                                                        className={orderStyle.goldWeightText}
                                                         style={{
-                                                            letterSpacing:
-                                                                '-0.5px',
-                                                            textTransform:
-                                                                'lowercase',
+                                                            letterSpacing: '-0.5px',
+                                                            textTransform: 'lowercase',
                                                         }}
                                                     >
-                                                        {
-                                                            item
-                                                                ?.productId
-                                                                ?.pricing
-                                                                ?.goldWeight
-                                                                ?.value ||
-                                                            '-'
-                                                        }
+                                                        {item?.productId?.pricing?.goldWeight?.value ||
+                                                            '-'}
                                                         g
 
-                                                        {order?.extraWeight >
-                                                            0 && (
-                                                            <p
-                                                                className={
-                                                                    orderStyle.exWeighttyle
-                                                                }
-                                                            >
+                                                        {order?.extraWeight > 0 && (
+                                                            <p className={orderStyle.exWeighttyle}>
                                                                 Ex:
-                                                                {
-                                                                    order?.extraWeight
-                                                                }
+                                                                {order?.extraWeight}
                                                                 g
                                                             </p>
                                                         )}
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.goldRateText
-                                                        }
-                                                    >
+                                                    <div className={orderStyle.goldRateText}>
                                                         ₹
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.goldRate
-                                                            ?.value
-                                                            ?.toLocaleString(
-                                                                'en-IN'
-                                                            ) ||
-                                                            '-'}
+                                                        {item?.productId?.pricing?.goldRate?.value?.toLocaleString(
+                                                            'en-IN'
+                                                        ) || '-'}
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.makingChargesText
-                                                        }
-                                                    >
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.makingCharges
-                                                            ?.value ||
+                                                    <div className={orderStyle.makingChargesText}>
+                                                        {item?.productId?.pricing?.makingCharges?.value ||
                                                             '-'}
                                                         %
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.stoneChargesText
-                                                        }
-                                                    >
+                                                    <div className={orderStyle.stoneChargesText}>
                                                         ₹
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.stoneCharges
-                                                            ?.value
-                                                            ?.toLocaleString(
-                                                                'en-IN'
-                                                            ) ||
+                                                        {item?.productId?.pricing?.stoneCharges?.value?.toLocaleString(
+                                                            'en-IN'
+                                                        ) || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.diamondCaratText}>
+                                                        {item?.productId?.pricing?.diamondCarat?.value ||
                                                             '-'}
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.diamondCaratText
-                                                        }
-                                                    >
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.diamondCarat
-                                                            ?.value ||
-                                                            '-'}
-                                                    </div>
-
-
-                                                    <div
-                                                        className={
-                                                            orderStyle.diamondPerCaratText
-                                                        }
-                                                    >
+                                                    <div className={orderStyle.diamondPerCaratText}>
                                                         ₹
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.diamondPerCarat
-                                                            ?.value
-                                                            ?.toLocaleString(
-                                                                'en-IN'
-                                                            ) ||
-                                                            '-'}
+                                                        {item?.productId?.pricing?.diamondPerCarat?.value?.toLocaleString(
+                                                            'en-IN'
+                                                        ) || '-'}
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.diamondCostText
-                                                        }
-                                                    >
+                                                    <div className={orderStyle.diamondCostText}>
                                                         ₹
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.diamondCost
-                                                            ?.value
-                                                            ?.toLocaleString(
-                                                                'en-IN'
-                                                            ) ||
+                                                        {item?.productId?.pricing?.diamondCost?.value?.toLocaleString(
+                                                            'en-IN'
+                                                        ) || '-'}
+                                                    </div>
+
+
+                                                    <div className={orderStyle.polkiCarateText}>
+                                                        {item?.productId?.pricing?.polkiCarat?.value ||
                                                             '-'}
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.polkiCarateText
-                                                        }
-                                                    >
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.polkiCarat
-                                                            ?.value ||
-                                                            '-'}
-                                                    </div>
-
-
-                                                    <div
-                                                        className={
-                                                            orderStyle.polkiPerCaratText
-                                                        }
-                                                    >
+                                                    <div className={orderStyle.polkiPerCaratText}>
                                                         ₹
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.polkiPerCarat
-                                                            ?.value
-                                                            ?.toLocaleString(
-                                                                'en-IN'
-                                                            ) ||
-                                                            '-'}
+                                                        {item?.productId?.pricing?.polkiPerCarat?.value?.toLocaleString(
+                                                            'en-IN'
+                                                        ) || '-'}
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.polkiCostText
-                                                        }
-                                                    >
+                                                    <div className={orderStyle.polkiCostText}>
                                                         ₹
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.polkiCost
-                                                            ?.value
-                                                            ?.toLocaleString(
-                                                                'en-IN'
-                                                            ) ||
-                                                            '-'}
+                                                        {item?.productId?.pricing?.polkiCost?.value?.toLocaleString(
+                                                            'en-IN'
+                                                        ) || '-'}
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.gstText
-                                                        }
-                                                    >
-                                                        {item
-                                                            ?.productId
-                                                            ?.pricing
-                                                            ?.gst
-                                                            ?.value ||
-                                                            '-'}
+                                                    <div className={orderStyle.gstText}>
+                                                        {item?.productId?.pricing?.gst?.value || '-'}
                                                         %
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.finalPriceText
-                                                        }
-                                                    >
+                                                    <div className={orderStyle.finalPriceText}>
                                                         ₹
                                                         {item?.sellingPrice?.toLocaleString(
                                                             'en-IN',
@@ -2462,11 +2272,7 @@ const renderBankTransferReceipt = () => {
                                                 </div>
 
 
-                                                <div
-                                                    className={
-                                                        orderStyle.bottomLineStyle
-                                                    }
-                                                />
+                                                <div className={orderStyle.bottomLineStyle} />
                                             </React.Fragment>
                                         )
                                     )}
@@ -2504,11 +2310,7 @@ const renderBankTransferReceipt = () => {
                                         orderStyle.header
                                     }
                                 >
-                                    <div
-                                        className={
-                                            orderStyle.qytText
-                                        }
-                                    >
+                                    <div className={orderStyle.qytText}>
                                         Status
                                     </div>
 
@@ -2523,11 +2325,7 @@ const renderBankTransferReceipt = () => {
                                         Payment
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.priceStyle
-                                        }
-                                    >
+                                    <div className={orderStyle.priceStyle}>
                                         Total
                                     </div>
                                 </div>
@@ -2535,47 +2333,29 @@ const renderBankTransferReceipt = () => {
 
                                 <div>
                                     {order?.products?.map(
-                                        (
-                                            item,
-                                            index
-                                        ) => {
-                                            const arr =
-                                                item?.status;
+                                        (item, index) => {
+                                            const arr = item?.status;
 
-                                            const lastValue =
-                                                arr?.at(-1);
+                                            const lastValue = arr?.at(-1);
 
                                             const isMTOItem =
                                                 item?.orderType ===
                                                 'Made to orders';
 
-                                            const meta =
-                                                getStatusMeta(
-                                                    currentStatus(
-                                                        item
-                                                    )
-                                                );
+                                            const meta = getStatusMeta(
+                                                currentStatus(item)
+                                            );
 
                                             return (
-                                                <React.Fragment
-                                                    key={
-                                                        index
-                                                    }
-                                                >
-                                                    <div
-                                                        className={
-                                                            orderStyle.info
-                                                        }
-                                                    >
+                                                <React.Fragment key={index}>
+                                                    <div className={orderStyle.info}>
                                                         {/* ORDER STATUS */}
 
                                                         <div
                                                             style={{
                                                                 width: '35%',
-                                                                display:
-                                                                    'flex',
-                                                                alignItems:
-                                                                    'center',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
                                                             }}
                                                         >
                                                             <div
@@ -2583,75 +2363,55 @@ const renderBankTransferReceipt = () => {
                                                                     backgroundColor:
                                                                         isMTOItem
                                                                             ? meta.bg
-                                                                            : lastValue?.name ===
-                                                                                'NEW'
+                                                                            : lastValue?.name === 'NEW'
                                                                                 ? '#FFFFFF'
-                                                                                : lastValue?.name ===
-                                                                                    'PROCESSING'
+                                                                                : lastValue?.name === 'PROCESSING'
                                                                                     ? '#F439391A'
-                                                                                    : lastValue?.name ===
-                                                                                        'DELIVERED'
+                                                                                    : lastValue?.name === 'DELIVERED'
                                                                                         ? '#EAF8FF'
                                                                                         : '#3250FF1A',
 
                                                                     width: '80%',
                                                                     height: '30px',
-                                                                    minHeight:
-                                                                        '30px',
-                                                                    maxHeight:
-                                                                        '30px',
+                                                                    minHeight: '30px',
+                                                                    maxHeight: '30px',
                                                                     borderRadius: 10,
-                                                                    display:
-                                                                        'flex',
-                                                                    alignItems:
-                                                                        'center',
-                                                                    justifyContent:
-                                                                        'center',
+                                                                    display: 'flex',
+                                                                    alignItems: 'center',
+                                                                    justifyContent: 'center',
                                                                     paddingLeft: 7,
                                                                     paddingRight: 7,
-                                                                    boxSizing:
-                                                                        'border-box',
+                                                                    boxSizing: 'border-box',
                                                                     flexShrink: 0,
                                                                 }}
                                                             >
                                                                 <span
                                                                     style={{
-                                                                        fontFamily:
-                                                                            'DM Sans',
+                                                                        fontFamily: 'DM Sans',
                                                                         fontSize: 11,
-                                                                        fontWeight:
-                                                                            '400',
-                                                                        lineHeight:
-                                                                            18.23,
-                                                                        letterSpacing:
-                                                                            0.1,
-                                                                        textAlign:
-                                                                            'center',
+                                                                        fontWeight: '400',
+                                                                        lineHeight: 18.23,
+                                                                        letterSpacing: 0.1,
+                                                                        textAlign: 'center',
                                                                         color:
                                                                             isMTOItem
                                                                                 ? meta.color
-                                                                                : lastValue?.name ===
-                                                                                    'NEW'
+                                                                                : lastValue?.name === 'NEW'
                                                                                     ? '#4A4C56'
-                                                                                    : lastValue?.name ===
-                                                                                        'PROCESSING'
+                                                                                    : lastValue?.name === 'PROCESSING'
                                                                                         ? '#F86624'
-                                                                                        : lastValue?.name ===
-                                                                                            'DELIVERED'
+                                                                                        : lastValue?.name === 'DELIVERED'
                                                                                             ? '#2BB2FE'
                                                                                             : '#3250FF',
                                                                     }}
                                                                 >
                                                                     {isMTOItem
                                                                         ? meta.label
-                                                                        : lastValue?.name ===
-                                                                            'NEW'
+                                                                        : lastValue?.name === 'NEW'
                                                                             ? 'New'
-                                                                            : lastValue?.name ===
-                                                                                'PROCESSING'
+                                                                            : lastValue?.name === 'PROCESSING'
                                                                                 ? 'Processing'
-                                                                                : lastValue?.name ===
-                                                                                    'DELIVERED'
+                                                                                : lastValue?.name === 'DELIVERED'
                                                                                     ? 'Delivered'
                                                                                     : 'Out for delivery'}
                                                                 </span>
@@ -2664,10 +2424,8 @@ const renderBankTransferReceipt = () => {
                                                         <div
                                                             style={{
                                                                 width: '35%',
-                                                                display:
-                                                                    'flex',
-                                                                alignItems:
-                                                                    'center',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
                                                             }}
                                                         >
                                                             {renderPaymentStatusCell()}
@@ -2676,11 +2434,7 @@ const renderBankTransferReceipt = () => {
 
                                                         {/* TOTAL */}
 
-                                                        <div
-                                                            className={
-                                                                orderStyle.priceStyle
-                                                            }
-                                                        >
+                                                        <div className={orderStyle.priceStyle}>
                                                             ₹
                                                             {toNumber(
                                                                 order?.total
@@ -2695,11 +2449,7 @@ const renderBankTransferReceipt = () => {
                                                     </div>
 
 
-                                                    <div
-                                                        className={
-                                                            orderStyle.bottomLineStyle
-                                                        }
-                                                    />
+                                                    <div className={orderStyle.bottomLineStyle} />
                                                 </React.Fragment>
                                             );
                                         }
@@ -2716,28 +2466,14 @@ const renderBankTransferReceipt = () => {
 
                                 {/* SHIPPING RATE */}
 
-                                <div
-                                    className={
-                                        orderStyle.info
-                                    }
-                                >
-                                    <div
-                                        className={
-                                            orderStyle.pendingAmountStyle
-                                        }
-                                    >
+                                <div className={orderStyle.info}>
+                                    <div className={orderStyle.pendingAmountStyle}>
                                         Shipping Rate
                                     </div>
 
-                                    <div
-                                        className={
-                                            orderStyle.totalAmountStyle
-                                        }
-                                    >
+                                    <div className={orderStyle.totalAmountStyle}>
                                         ₹{' '}
-                                        {
-                                            order?.shippingRate
-                                        }
+                                        {order?.shippingRate}
                                     </div>
                                 </div>
 
@@ -2751,11 +2487,7 @@ const renderBankTransferReceipt = () => {
 
                                 {/* GRAND TOTAL */}
 
-                                <div
-                                    className={
-                                        orderStyle.info
-                                    }
-                                >
+                                <div className={orderStyle.info}>
                                     <div
                                         className={
                                             orderStyle.pendingAmountStyle
@@ -2802,16 +2534,16 @@ const renderBankTransferReceipt = () => {
                         orderStyle.cardWrap
                     }
                 >
-  <div>
-    {renderAddressCard(
-        'Shipping Address',
-        order?.shippingAddress
-    )}
+                    <div>
+                        {renderAddressCard(
+                            'Shipping Address',
+                            order?.shippingAddress
+                        )}
 
-    {renderPanCard()}
+                        {renderPanCard()}
 
-    {renderBankTransferReceipt()}
-</div>
+                        {renderBankTransferReceipt()}
+                    </div>
 
                     <div>
                         {renderAddressCard(
@@ -2835,18 +2567,18 @@ const renderBankTransferReceipt = () => {
                         orderStyle.tabViewCard
                     }
                 >
-     <div>
-    {renderGeneralInfoCard()}
+                    <div>
+                        {renderGeneralInfoCard()}
 
-    {renderAddressCard(
-        'Shipping Address',
-        order?.shippingAddress
-    )}
+                        {renderAddressCard(
+                            'Shipping Address',
+                            order?.shippingAddress
+                        )}
 
-    {renderPanCard()}
+                        {renderPanCard()}
 
-    {renderBankTransferReceipt()}
-</div>
+                        {renderBankTransferReceipt()}
+                    </div>
 
                     <div>
                         {renderAddressCard(
@@ -2877,6 +2609,126 @@ const renderBankTransferReceipt = () => {
                 open={isEditPriceModalOpen}
                 data={datas}
             />
+
+
+            {/* =========================================================
+                REJECT PAYMENT REASON DIALOG
+                ========================================================= */}
+
+            <Dialog
+                open={rejectModalOpen}
+                onClose={closeRejectModal}
+                fullWidth
+                maxWidth="xs"
+                PaperProps={{
+                    sx: {
+                        borderRadius: '16px',
+                        padding: '8px',
+                    },
+                }}
+            >
+                <DialogTitle
+                    sx={{
+                        fontFamily: 'Poppins, sans-serif',
+                        fontWeight: 600,
+                        fontSize: 18,
+                        color: '#081735',
+                        pb: 0.5,
+                    }}
+                >
+                    Reject payment verification
+                </DialogTitle>
+
+                <DialogContent>
+                    <p
+                        style={{
+                            margin: '0 0 16px',
+                            fontFamily: 'Poppins, sans-serif',
+                            fontSize: 13,
+                            color: '#858D9D',
+                            lineHeight: 1.5,
+                        }}
+                    >
+                        Tell us why this bank transfer could not be verified.
+                        This reason will be saved with the order.
+                    </p>
+
+                    <TextField
+                        autoFocus
+                        fullWidth
+                        multiline
+                        minRows={4}
+                        maxRows={8}
+                        placeholder="e.g. Amount not received, reference number does not match, receipt is unclear..."
+                        value={rejectReason}
+                        disabled={bankTransferBusy}
+                        onChange={(e) => {
+                            setRejectReason(
+                                e.target.value.slice(0, REJECT_REASON_MAX)
+                            );
+                            if (rejectReasonError) setRejectReasonError('');
+                        }}
+                        error={Boolean(rejectReasonError)}
+                        helperText={
+                            rejectReasonError ||
+                            `${rejectReason.length}/${REJECT_REASON_MAX}`
+                        }
+                        FormHelperTextProps={{
+                            sx: {
+                                textAlign: rejectReasonError ? 'left' : 'right',
+                                mx: 0,
+                            },
+                        }}
+                        sx={{
+                            '& .MuiOutlinedInput-root': {
+                                borderRadius: '10px',
+                                fontFamily: 'Poppins, sans-serif',
+                                fontSize: 14,
+                                '&.Mui-focused fieldset': {
+                                    borderColor: '#E87819',
+                                },
+                            },
+                        }}
+                    />
+                </DialogContent>
+
+                <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
+                    <Button
+                        onClick={closeRejectModal}
+                        disabled={bankTransferBusy}
+                        sx={{
+                            textTransform: 'none',
+                            fontFamily: 'Poppins, sans-serif',
+                            color: '#4A4C56',
+                            border: '1px solid #E5E7EB',
+                            borderRadius: '8px',
+                            px: 2.5,
+                        }}
+                    >
+                        Cancel
+                    </Button>
+
+                    <Button
+                        variant="contained"
+                        onClick={submitBankTransferRejection}
+                        disabled={bankTransferBusy || !rejectReason.trim()}
+                        sx={{
+                            textTransform: 'none',
+                            fontFamily: 'Poppins, sans-serif',
+                            backgroundColor: '#E4483D',
+                            borderRadius: '8px',
+                            boxShadow: 'none',
+                            px: 2.5,
+                            '&:hover': {
+                                backgroundColor: '#c93a30',
+                                boxShadow: 'none',
+                            },
+                        }}
+                    >
+                        {bankTransferBusy ? 'Rejecting...' : 'Reject Payment'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     );
 };
