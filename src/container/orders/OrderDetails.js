@@ -1683,128 +1683,125 @@ export const OrderDetails = () => {
        PAYMENT STATUS CELL
        ============================================================ */
 
-    const renderPaymentStatusCell = () => {
-        const {
-            state,
-            paidAmount,
-            pendingAmount,
-        } = paymentInfo;
+ const renderPaymentStatusCell = (item) => {
+    const {
+        state,
+        paidAmount: orderPaidAmount,
+        pendingAmount: orderPendingAmount,
+    } = paymentInfo;
 
+    const productTotal = Math.max(0, toNumber(item?.sellingPrice));
 
-        /* --------------------------------------------------------
-           CANCELLED
-           -------------------------------------------------------- */
+    const allProductTotals = orderProducts.reduce(
+        (sum, product) => sum + Math.max(0, toNumber(product?.sellingPrice)),
+        0
+    );
 
-        if (state === 'cancelled') {
-            return (
-                <div
-                    style={{
-                        color: '#E4483D',
-                        fontSize: 12,
-                        fontWeight: 500,
-                    }}
-                >
-                    Payment Cancelled
-                </div>
-            );
-        }
+    const productShare = allProductTotals > 0
+        ? productTotal / allProductTotals
+        : (orderProducts.length === 1 ? 1 : 0);
 
+    const hasProductPaidAmount =
+        (item?.adPaymentAmount !== undefined &&
+            item?.adPaymentAmount !== null &&
+            item?.adPaymentAmount !== '') ||
+        (item?.advancePaid !== undefined &&
+            item?.advancePaid !== null &&
+            item?.advancePaid !== '') ||
+        (item?.paidAmount !== undefined &&
+            item?.paidAmount !== null &&
+            item?.paidAmount !== '');
 
-        /* --------------------------------------------------------
-           FAILED
-           -------------------------------------------------------- */
+    const hasProductPendingAmount =
+        item?.pendingAmount !== undefined &&
+        item?.pendingAmount !== null &&
+        item?.pendingAmount !== '';
 
-        if (state === 'failed') {
-            return (
-                <div
-                    style={{
-                        color: '#E4483D',
-                        fontSize: 12,
-                        fontWeight: 500,
-                    }}
-                >
-                    Payment Failed
-                </div>
-            );
-        }
+    const productPaidAmount = hasProductPaidAmount
+        ? toNumber(
+            item?.adPaymentAmount ??
+            item?.advancePaid ??
+            item?.paidAmount
+        )
+        : orderPaidAmount * productShare;
 
+    const productPendingAmount = hasProductPendingAmount
+        ? Math.max(0, toNumber(item?.pendingAmount))
+        : (state === 'fully_paid'
+            ? 0
+            : orderPendingAmount * productShare);
 
-        /* --------------------------------------------------------
-           UNPAID
-           -------------------------------------------------------- */
-
-        if (state === 'unpaid') {
-            return (
-                <div
-                    style={{
-                        color: '#858D9D',
-                        fontSize: 12,
-                        fontWeight: 500,
-                    }}
-                >
-                    Unpaid
-                </div>
-            );
-        }
-
-
-        /* --------------------------------------------------------
-           FULLY PAID
-           -------------------------------------------------------- */
-
-        if (state === 'fully_paid') {
-            return (
-                <div
-                    className={
-                        orderStyle.fullyPaid
-                    }
-                >
-                    Fully Paid
-                </div>
-            );
-        }
-
-
-        /* --------------------------------------------------------
-           PARTIAL PAYMENT
-           -------------------------------------------------------- */
-
+    if (state === 'cancelled') {
         return (
-            <div
-                className={
-                    orderStyle.pendingAmountStyle
-                }
-                style={{
-                    fontSize: 10,
-                }}
-            >
-                Ad paid: ₹
-                {money(paidAmount)}
-
-                <br />
-
-                <div
-                    className={
-                        orderStyle.pendingAmount
-                    }
-                    onClick={() =>
-                        openEditPriceModal(
-                            ordersDetailsData
-                        )
-                    }
-                    style={{
-                        cursor: 'pointer',
-                    }}
-                >
-                    Pending: ₹
-                    {money(pendingAmount)}
-
-                    <EditBlackIcon />
-                </div>
+            <div style={{
+                color: '#E4483D',
+                fontSize: 12,
+                fontWeight: 500,
+            }}>
+                Payment Cancelled
             </div>
         );
-    };
+    }
 
+    if (state === 'failed') {
+        return (
+            <div style={{
+                color: '#E4483D',
+                fontSize: 12,
+                fontWeight: 500,
+            }}>
+                Payment Failed
+            </div>
+        );
+    }
+
+    if (state === 'unpaid' || productPaidAmount <= 0.01) {
+        return (
+            <div style={{
+                color: '#858D9D',
+                fontSize: 12,
+                fontWeight: 500,
+            }}>
+                Unpaid
+            </div>
+        );
+    }
+
+    if (
+        state === 'fully_paid' ||
+        (
+            productTotal > 0 &&
+            productPaidAmount >= productTotal - 0.01 &&
+            productPendingAmount <= 0.01
+        )
+    ) {
+        return (
+            <div className={orderStyle.fullyPaid}>
+                Fully Paid
+            </div>
+        );
+    }
+
+    return (
+        <div
+            className={orderStyle.pendingAmountStyle}
+            style={{ fontSize: 10 }}
+        >
+            Ad paid: ₹{money(productPaidAmount)}
+
+            <br />
+
+            <div
+                className={orderStyle.pendingAmount}
+                onClick={() => openEditPriceModal(ordersDetailsData)}
+                style={{ cursor: 'pointer' }}
+            >
+                Pending: ₹{money(productPendingAmount)}
+                <EditBlackIcon />
+            </div>
+        </div>
+    );
+};
 
     /* ============================================================
        RENDER
@@ -2428,7 +2425,7 @@ export const OrderDetails = () => {
                                                                 alignItems: 'center',
                                                             }}
                                                         >
-                                                            {renderPaymentStatusCell()}
+                                                           {renderPaymentStatusCell(item)}
                                                         </div>
 
 
