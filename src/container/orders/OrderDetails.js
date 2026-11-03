@@ -1008,62 +1008,85 @@ const renderPanCard = () => {
         ? resolvePanImage(documentImage)
         : '';
 
-    return (
-        <div className="card">
-            <div className="card-header">
-                <h5>{documentTitle}</h5>
+     return (
+        <div
+            className={orderStyle.viewCardStyle}
+            style={{
+                marginTop: 20,
+                padding: 20,
+            }}
+        >
+            {renderCardHeader(
+                <IDIcon />,
+                documentTitle
+            )}
+
+            {renderLabel(
+                <IDIcon />,
+                isInternational
+                    ? 'Driving Licence Number'
+                    : 'PAN Number'
+            )}
+
+            <div
+                className={orderStyle.proNameText}
+                style={{
+                    marginLeft: 30,
+                    marginTop: 10,
+                    textTransform: 'none',
+                    wordBreak: 'break-word',
+                }}
+            >
+                {documentNumber || 'Not provided'}
             </div>
 
-            <div className="card-body">
-                <div className="mb-3">
-                    <strong>
-                        {isInternational
-                            ? 'Driving Licence Number:'
-                            : 'PAN Number:'}
-                    </strong>
+            {renderLabel(
+                <InfoReviewIcon />,
+                isInternational
+                    ? 'Driving Licence Image'
+                    : 'PAN Image'
+            )}
 
-                    <span className="ms-2">
-                        {documentNumber || 'Not provided'}
-                    </span>
-                </div>
-
-                <div>
-                    <strong>
-                        {isInternational
-                            ? 'Driving Licence Image:'
-                            : 'PAN Image:'}
-                    </strong>
-
-                    {resolvedImage ? (
-                        <div className="mt-2">
-                            <img
-                                src={resolvedImage}
-                                alt={
-                                    isInternational
-                                        ? 'Driving Licence'
-                                        : 'PAN Card'
-                                }
-                                onClick={() =>
-                                    openModal(resolvedImage)
-                                }
-                                onError={(event) => {
-                                    event.currentTarget.style.display =
-                                        'none';
-                                }}
-                                style={{
-                                    maxWidth: '180px',
-                                    maxHeight: '140px',
-                                    objectFit: 'contain',
-                                    cursor: 'pointer',
-                                }}
-                            />
-                        </div>
-                    ) : (
-                        <p className="mt-2 mb-0">
-                            No document uploaded
-                        </p>
-                    )}
-                </div>
+            <div
+                style={{
+                    marginLeft: 30,
+                    marginTop: 10,
+                }}
+            >
+                {resolvedImage ? (
+                    <img
+                        src={resolvedImage}
+                        alt={
+                            isInternational
+                                ? 'Driving Licence'
+                                : 'PAN Card'
+                        }
+                        onClick={() => openModal(resolvedImage)}
+                        onError={(event) => {
+                            event.currentTarget.style.display = 'none';
+                        }}
+                        style={{
+                            width: 220,
+                            maxWidth: '100%',
+                            maxHeight: 300,
+                            objectFit: 'contain',
+                            border: '1px solid #E5E7EB',
+                            borderRadius: 8,
+                            display: 'block',
+                            backgroundColor: '#fff',
+                            cursor: 'pointer',
+                        }}
+                    />
+                ) : (
+                    <p
+                        style={{
+                            color: '#858D9D',
+                            fontSize: 13,
+                        }}
+                    >
+                        No document uploaded
+                    </p>
+                )}
             </div>
         </div>
     );
