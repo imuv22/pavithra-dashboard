@@ -284,11 +284,22 @@ export const OrderDetails = () => {
        FETCH ORDER
        ============================================================ */
 
-    useEffect(() => {
-        if (id) {
-            dispatch(getOrdersDetails(id));
-        }
-    }, [dispatch, id, isRefresh]);
+useEffect(() => {
+    if (!id) return;
+
+    // Fetch immediately when the page opens.
+    dispatch(getOrdersDetails(id));
+
+    // Automatically refresh order details every 10 seconds.
+    const refreshInterval = setInterval(() => {
+        dispatch(getOrdersDetails(id));
+    }, 10000);
+
+    // Clean up when leaving the page or changing orders.
+    return () => {
+        clearInterval(refreshInterval);
+    };
+}, [dispatch, id, isRefresh]);
 
 
     /* ============================================================
