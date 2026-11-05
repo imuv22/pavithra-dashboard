@@ -284,22 +284,13 @@ export const OrderDetails = () => {
        FETCH ORDER
        ============================================================ */
 
-useEffect(() => {
-    if (!id) return;
+   useEffect(() => {
+        if (!id) {
+            return;
+        }
 
-    // Fetch immediately when the page opens.
-    dispatch(getOrdersDetails(id));
-
-    // Automatically refresh order details every 10 seconds.
-    const refreshInterval = setInterval(() => {
         dispatch(getOrdersDetails(id));
-    }, 10000);
-
-    // Clean up when leaving the page or changing orders.
-    return () => {
-        clearInterval(refreshInterval);
-    };
-}, [dispatch, id, isRefresh]);
+    }, [dispatch, id, isRefresh]);
 
 
     /* ============================================================
@@ -1034,7 +1025,7 @@ useEffect(() => {
             : Boolean(dlImage || dlNumber);
 
         const documentTitle = isInternational
-            ? 'Driving Licence Details'
+            ? 'Government ID Details'
             : 'PAN Card Details';
 
         const documentNumber = isInternational
@@ -1065,7 +1056,7 @@ useEffect(() => {
                 {renderLabel(
                     <IDIcon />,
                     isInternational
-                        ? 'Driving Licence Number'
+                        ? 'Government ID Number'
                         : 'PAN Number'
                 )}
 
@@ -1084,7 +1075,7 @@ useEffect(() => {
                 {renderLabel(
                     <InfoReviewIcon />,
                     isInternational
-                        ? 'Driving Licence Image'
+                        ? 'Government ID Image'
                         : 'PAN Image'
                 )}
 
