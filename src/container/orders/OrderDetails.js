@@ -266,6 +266,54 @@ const money = (value) =>
 
 
 /* ============================================================
+   PAYMENT METHOD LABEL
+   ============================================================ */
+
+export const getPaymentMethodLabel = (order) => {
+    const rawMethod = String(
+        order?.payment?.method ??
+        order?.paymentMethod ??
+        ''
+    ).trim();
+
+    const method = rawMethod.toLowerCase().replace(/[\s_-]+/g, '');
+
+    if (method.includes('razorpay')) return 'Razorpay';
+
+    if (method.includes('hdfc')) return 'HDFC';
+
+    if (
+        method.includes('bank') ||
+        method.includes('wire') ||
+        method.includes('neft') ||
+        method.includes('rtgs') ||
+        method.includes('imps')
+    ) {
+        return 'Bank Transfer';
+    }
+
+    // Unknown method string: show it as saved.
+    if (rawMethod) return rawMethod;
+
+    // No method saved: fall back to bank-transfer data if it really exists.
+    const bankTransfer = order?.bankTransfer;
+
+    if (
+        bankTransfer &&
+        (bankTransfer.referenceNumber ||
+            bankTransfer.receiptUrl ||
+            bankTransfer.paymentReceipt ||
+            bankTransfer.receipt ||
+            bankTransfer.verificationStatus)
+    ) {
+        return 'Bank Transfer';
+    }
+
+    return 'NA';
+};
+
+
+/* ============================================================
    ORDER DETAILS
    ============================================================ */
 
@@ -467,6 +515,111 @@ export const OrderDetails = () => {
 
     const orderProducts = order?.products || [];
 
+    /* ============================================================
+   REMAINING PAYMENTS (bank transfer / wire for the pending amount)
+   ============================================================ */
+
+const [remainingBusyId, setRemainingBusyId] = useState('');
+
+const remainingPayments = Array.isArray(order?.remainingPayments)
+    ? order.remainingPayments
+    : [];
+
+const resolveFileUrl = (raw) => {
+    const value =
+        typeof raw === 'string'
+            ? raw.trim()
+            : raw?.url || raw?.location || '';
+
+    if (!value) return '';
+
+    if (/^(https?:|data:|blob:)/i.test(value)) return value;
+
+    return `${(process.env.REACT_APP_BASE_URL || '').replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
+};
+
+// Calls PATCH /admin/orders/:id/remaining-payments/:paymentId
+// CONFIRM the body keys against reviewRemainingPayment in
+// controller/commonController/remainingPayment.js (see note below).
+const reviewRemaining = async (entry, body) => {
+    if (!order?._id || !entry?._id) return;
+
+    setRemainingBusyId(String(entry._id));
+
+    try {
+        await api.init().patch(
+            `/admin/orders/${order._id}/remaining-payments/${entry._id}`,
+            body
+        );
+
+        await dispatch(getOrdersDetails(id));
+    } catch (error) {
+        window.alert(
+            error?.response?.data?.message ||
+            error?.message ||
+            'Unable to update remaining payment.'
+        );
+    } finally {
+        setRemainingBusyId('');
+    }
+};
+
+const handleRemainingStatusChange = async (entry, nextStatus) => {
+    const current = entry?.status || entry?.verificationStatus || 'PENDING_VERIFICATION';
+
+    if (nextStatus === current) return;
+
+    if (current === 'VERIFIED') {
+        window.alert('This payment is already verified. Its status cannot be changed.');
+        return;
+    }
+
+    if (nextStatus === 'VERIFIED') {
+        const expected = toNumber(entry?.amount ?? entry?.amountExpected);
+
+        const input = window.prompt(
+            'Enter the amount actually received in the bank (₹):',
+            String(expected || '')
+        );
+
+        if (input === null) return;
+
+        const amountReceived = Number(input);
+
+        if (!Number.isFinite(amountReceived) || amountReceived <= 0) {
+            window.alert('Enter a valid amount received.');
+            return;
+        }
+
+        if (expected > 0 && amountReceived < expected) {
+            window.alert('The received amount is less than the expected amount.');
+            return;
+        }
+
+        if (!window.confirm('Confirm that this payment was received and verified?')) {
+            return;
+        }
+
+        await reviewRemaining(entry, {
+            action: 'APPROVE',
+            note: `Amount received: ₹${amountReceived}`,
+        });
+    } else if (nextStatus === 'REJECTED') {
+        const reason = window.prompt('Reason for rejecting this payment:');
+
+        if (reason === null) return;
+
+        if (!reason.trim()) {
+            window.alert('A rejection reason is required.');
+            return;
+        }
+
+        await reviewRemaining(entry, {
+            action: 'REJECT',
+            note: reason.trim(),
+        });
+    }
+};
 
     /* ============================================================
        ORDER TYPE
@@ -776,9 +929,13 @@ export const OrderDetails = () => {
        PAYMENT DISPLAY ID
        ============================================================ */
 
-    const paymentDisplayId =
-        order?.payment?.method === 'HDFC'
-            ? order?.hdfc_order_id
+const paymentMethodLabel = getPaymentMethodLabel(order);
+
+const paymentDisplayId =
+    paymentMethodLabel === 'HDFC'
+        ? order?.hdfc_order_id
+        : paymentMethodLabel === 'Bank Transfer'
+            ? order?.payment?.id || order?.bankTransfer?.referenceNumber
             : order?.payment?.id;
 
 
@@ -1333,6 +1490,237 @@ export const OrderDetails = () => {
         );
     };
 
+    /* ============================================================
+   REMAINING PAYMENT CARD
+   ============================================================ */
+
+const renderRemainingPayments = () => {
+    if (!remainingPayments.length) {
+        return null;
+    }
+
+    return (
+        <div
+            className={orderStyle.viewCardStyle}
+            style={{
+                marginTop: 20,
+                padding: 20,
+            }}
+        >
+            {renderCardHeader(
+                <PaymentIcon />,
+                'Remaining Payment'
+            )}
+
+            {remainingPayments.map((entry, index) => {
+                const status =
+                    entry?.status ||
+                    entry?.verificationStatus ||
+                    'PENDING_VERIFICATION';
+
+                const rawEntryMethod = String(
+                    entry?.method ||
+                    entry?.paymentMethod ||
+                    'BANK_TRANSFER'
+                );
+
+                const method =
+                    rawEntryMethod === 'BANK_TRANSFER'
+                        ? 'Bank Transfer'
+                        : rawEntryMethod === 'INTERNATIONAL_WIRE'
+                            ? 'International Wire'
+                            : rawEntryMethod;
+
+                const amount = toNumber(
+                    entry?.amount ??
+                    entry?.amountExpected ??
+                    entry?.amountReceived
+                );
+
+                const receiptUrl = resolveFileUrl(
+                    entry?.receiptUrl ||
+                    entry?.paymentReceipt ||
+                    entry?.receipt
+                );
+
+                // Razorpay / HDFC payment or order id, when the backend saved one
+                const transactionId =
+                    entry?.paymentId ||
+                    entry?.transactionId ||
+                    entry?.razorpayPaymentId ||
+                    entry?.hdfcOrderId ||
+                    entry?.hdfc_order_id ||
+                    '';
+
+                const isPdf = /\.pdf(?:$|[?#])/i.test(receiptUrl);
+                const isBusy = remainingBusyId === String(entry?._id);
+                const isGateway = status === 'VERIFIED' && !receiptUrl;
+
+                return (
+                    <div
+                        key={entry?._id || index}
+                        style={{
+                            marginTop: index === 0 ? 0 : 24,
+                            paddingTop: index === 0 ? 0 : 16,
+                            borderTop: index === 0 ? 'none' : '1px solid #E5E7EB',
+                        }}
+                    >
+                        {renderLabel(<PayIcon />, `Payment ${index + 1} · ${method}`)}
+
+                        <div
+                            className={orderStyle.proNameText}
+                            style={{ marginLeft: 30, marginTop: 10 }}
+                        >
+                            ₹{money(amount)}
+                            {entry?.createdAt && (
+                                <span
+                                    style={{
+                                        marginLeft: 8,
+                                        color: '#858D9D',
+                                        fontSize: 12,
+                                    }}
+                                >
+                                    {formatDate(entry.createdAt)}
+                                </span>
+                            )}
+                        </div>
+
+                        {(entry?.referenceNumber || entry?.reference) && (
+                            <>
+                                {renderLabel(<PayIcon />, 'Reference number')}
+
+                                <div
+                                    className={orderStyle.proNameText}
+                                    style={{
+                                        marginLeft: 30,
+                                        marginTop: 10,
+                                        textTransform: 'none',
+                                        wordBreak: 'break-word',
+                                    }}
+                                >
+                                    {entry.referenceNumber || entry.reference}
+                                </div>
+                            </>
+                        )}
+
+                        {transactionId && (
+                            <>
+                                {renderLabel(<IDIcon />, 'Transaction ID')}
+
+                                <div
+                                    className={orderStyle.proNameText}
+                                    style={{
+                                        marginLeft: 30,
+                                        marginTop: 10,
+                                        textTransform: 'none',
+                                        wordBreak: 'break-word',
+                                    }}
+                                >
+                                    {transactionId}
+                                </div>
+                            </>
+                        )}
+
+                        {renderLabel(<InfoReviewIcon />, 'Payment Verification Status')}
+
+                        <div style={{ marginLeft: 30, marginTop: 10 }}>
+                            <Select
+                                size="small"
+                                fullWidth
+                                value={status}
+                                disabled={isBusy || status === 'VERIFIED' || isGateway}
+                                onChange={(e) =>
+                                    handleRemainingStatusChange(entry, e.target.value)
+                                }
+                            >
+                                <MenuItem value="PENDING_VERIFICATION">
+                                    Payment Verification in Progress
+                                </MenuItem>
+
+                                <MenuItem value="VERIFIED">
+                                    Payment Verified
+                                </MenuItem>
+
+                                <MenuItem value="REJECTED">
+                                    Payment Verification Failed
+                                </MenuItem>
+                            </Select>
+
+                            {isBusy && <span>Updating payment status...</span>}
+                        </div>
+
+                        {(entry?.remarks || entry?.rejectionReason) && (
+                            <>
+                                {renderLabel(<InfoReviewIcon />, 'Remarks')}
+
+                                <div
+                                    className={orderStyle.proNameText}
+                                    style={{
+                                        marginLeft: 30,
+                                        marginTop: 10,
+                                        textTransform: 'none',
+                                        wordBreak: 'break-word',
+                                    }}
+                                >
+                                    {entry.remarks || entry.rejectionReason}
+                                </div>
+                            </>
+                        )}
+
+                        {receiptUrl && (
+                            <>
+                                {renderLabel(<PaymentIcon />, 'Payment Receipt')}
+
+                                <div style={{ marginLeft: 30, marginTop: 10 }}>
+                                    {!isPdf && (
+                                        <img
+                                            src={receiptUrl}
+                                            alt="Remaining payment receipt"
+                                            onClick={() => openModal(receiptUrl)}
+                                            onError={(event) => {
+                                                event.currentTarget.style.display = 'none';
+                                            }}
+                                            style={{
+                                                width: 220,
+                                                maxWidth: '100%',
+                                                maxHeight: 300,
+                                                objectFit: 'contain',
+                                                border: '1px solid #E5E7EB',
+                                                borderRadius: 8,
+                                                display: 'block',
+                                                backgroundColor: '#fff',
+                                                cursor: 'pointer',
+                                            }}
+                                        />
+                                    )}
+
+                                    <a
+                                        href={receiptUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{
+                                            display: 'inline-block',
+                                            marginTop: 12,
+                                            padding: '10px 16px',
+                                            borderRadius: 6,
+                                            backgroundColor: '#E87819',
+                                            color: '#fff',
+                                            textDecoration: 'none',
+                                            fontSize: 13,
+                                            fontWeight: 500,
+                                        }}
+                                    >
+                                        View Receipt
+                                    </a>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                );
+            })}
+        </div>
+    );
+};
 
     /* ============================================================
        PAYMENT CARD
@@ -1408,13 +1796,7 @@ export const OrderDetails = () => {
                     marginTop: 10,
                 }}
             >
-                {order?.bankTransfer
-                    ? 'Bank Transfer'
-                    : order?.payment?.method === 'HDFC'
-                        ? 'HDFC'
-                        : order?.payment?.method === 'Razorpay'
-                            ? 'Razorpay'
-                            : order?.payment?.method || 'NA'}
+             {paymentMethodLabel}
             </div>
         </div>
     );
@@ -2551,6 +2933,8 @@ export const OrderDetails = () => {
                         )}
 
                         {renderPaymentCard()}
+
+                        {renderRemainingPayments()}
                     </div>
 
                     {renderGeneralInfoCard()}
@@ -2586,6 +2970,8 @@ export const OrderDetails = () => {
                         )}
 
                         {renderPaymentCard()}
+
+                        {renderRemainingPayments()}
 
                         {renderShippingCard()}
                     </div>

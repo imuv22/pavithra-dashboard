@@ -1,5 +1,6 @@
 export const MTO_STATUSES = [
   { value: "NEW ORDER PLACED",      label: "New Order Placed" },
+  { value: "PROCESSING",            label: "Processing" },
   { value: "50% ADVANCE PAID",      label: "50% Advance Paid" },
   { value: "PRODUCT READY",         label: "Product Ready" },
   { value: "FULL PAYMENT RECEIVED", label: "Full Payment Received" },
@@ -9,9 +10,9 @@ export const MTO_STATUSES = [
 ];
 
 // old values already saved in your DB, mapped to the closest new status
+// (PROCESSING is now a real made-to-order status, so it is no longer mapped)
 const LEGACY = {
   NEW: "NEW ORDER PLACED",
-  PROCESSING: "NEW ORDER PLACED",
   CONFIRMED: "50% ADVANCE PAID",
   "READY TO SHIP": "PRODUCT READY",
   SHIPPED: "OUT FOR DELIVERY",
