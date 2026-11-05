@@ -38,7 +38,6 @@ const CustomAccordion = styled(Accordion)(({ theme }) => ({
     }
 }));
 
-
 export default function AboutUs() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
