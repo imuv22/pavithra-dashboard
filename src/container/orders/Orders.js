@@ -18,6 +18,7 @@ import CustomSeparator from '../../component/CustomizedBreadcrumb';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
 import { LocalizationProvider, DatePicker } from '@mui/x-date-pickers';
+import { getStatusMeta } from '../../helper/madeToOrderStatus';
 
 // ---------------------------------------------------------------
 // Payment helpers
@@ -66,6 +67,101 @@ const PaymentCell = ({ item }) => {
             </div>
         </div>
     );
+};
+
+// ---------------------------------------------------------------
+// Status badge helpers
+// ---------------------------------------------------------------
+const READY_TO_SHIP_STATUSES = {
+    NEW: { label: 'New', bg: '#4A4C561A', color: '#4A4C56' },
+    PROCESSING: { label: 'Processing', bg: '#F439391A', color: '#F86624' },
+    SHIPPED: { label: 'Out for delivery', bg: '#3250FF1A', color: '#3250FF' },
+    DELIVERED: { label: 'Delivered', bg: '#EAF8FF', color: '#2BB2FE' },
+};
+
+// Box colours by label keyword. Used whenever the helper file does not
+// give a background / text colour, so every status always gets a coloured box.
+const STATUS_PALETTE = [
+    { match: 'cancel', bg: '#FEE4E2', color: '#E4483D' },
+    { match: 'advance', bg: '#FFF4E5', color: '#E87819' },
+    { match: 'product ready', bg: '#E9FAF7', color: '#1A9882' },
+    { match: 'full payment', bg: '#E7F6EC', color: '#12B76A' },
+    { match: 'out for delivery', bg: '#3250FF1A', color: '#3250FF' },
+    { match: 'shipped', bg: '#3250FF1A', color: '#3250FF' },
+    { match: 'delivered', bg: '#EAF8FF', color: '#2BB2FE' },
+    { match: 'processing', bg: '#F439391A', color: '#F86624' },
+    { match: 'new', bg: '#4A4C561A', color: '#4A4C56' },
+];
+
+const DEFAULT_BADGE = { bg: '#F2F4F7', color: '#667085' };
+
+// "FULL_PAYMENT_RECEIVED" -> "Full Payment Received"
+const prettifyStatus = (text) => {
+    const value = String(text || '').trim();
+
+    if (!value) return '-';
+
+    // Only touch raw backend values (all caps / snake case)
+    if (value !== value.toUpperCase() && !value.includes('_')) {
+        return value;
+    }
+
+    return value
+        .toLowerCase()
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
+const isMadeToOrder = (item) =>
+    [
+        item?.orderType,
+        item?.status?.orderType,
+        ...(item?.productDetails || []).map(
+            (p) => p?.gold?.orderType ?? p?.orderType
+        ),
+    ].some((type) => type === 'Made to orders');
+
+const getListStatusBadge = (item) => {
+    const name = item?.status?.name;
+
+    if (!name) {
+        return { label: '-', ...DEFAULT_BADGE };
+    }
+
+    const readyToShip = READY_TO_SHIP_STATUSES[name];
+
+    // Ready-to-ship orders keep their existing labels
+    if (readyToShip && !isMadeToOrder(item)) {
+        return readyToShip;
+    }
+
+    // Made-to-order statuses (50% Advance Paid, Product Ready, ...)
+    let meta = null;
+
+    try {
+        meta = getStatusMeta(name);
+    } catch (error) {
+        meta = null;
+    }
+
+    const label =
+        readyToShip && !meta?.label
+            ? readyToShip.label
+            : prettifyStatus(meta?.label || name);
+
+    // Prefer colours from the helper file, otherwise use the palette
+    if (meta?.bg && meta?.color) {
+        return { label, bg: meta.bg, color: meta.color };
+    }
+
+    const key = label.toLowerCase();
+    const palette = STATUS_PALETTE.find((entry) => key.includes(entry.match));
+
+    return {
+        label,
+        bg: palette?.bg || DEFAULT_BADGE.bg,
+        color: palette?.color || DEFAULT_BADGE.color,
+    };
 };
 
 export const Orders = () => {
@@ -671,6 +767,8 @@ export const Orders = () => {
                                     <>
                                         <div>
                                             {ordersData?.data?.map((item, index) => {
+                                                const badge = getListStatusBadge(item);
+
                                                 return (
                                                     <div className={productStyle.info} key={index}>
                                                         <div className={orderStyle.orderMainStyle} style={{ color: '#1D1F2C' }}> {item?._id} </div>
@@ -700,22 +798,23 @@ export const Orders = () => {
                                                         <PaymentCell item={item} />
 
                                                         <div className={productStyle.dropdownStyle} />
+
+                                                        {/* STATUS: ready-to-ship and made-to-order statuses */}
                                                         <div
                                                             style={{
-                                                                backgroundColor: item?.status?.name === 'NEW'
-                                                                    ? "#4A4C561A" : item?.status?.name === 'PROCESSING'
-                                                                        ? '#F439391A' : item?.status?.name === 'DELIVERED'
-                                                                            ? '#EAF8FF' : '#3250FF1A',
-                                                                width: '15%',
+                                                                backgroundColor: badge.bg,
+                                                                width: '16%',
+                                                                flexShrink: 0,
                                                                 borderRadius: 10,
-                                                                height: 30,
+                                                                minHeight: 30,
                                                                 alignContent: 'center',
                                                                 justifyContent: 'center',
                                                                 display: 'flex',
                                                                 alignItems: 'center',
                                                                 alignSelf: 'center',
                                                                 paddingLeft: 7,
-                                                                paddingRight: 7
+                                                                paddingRight: 7,
+                                                                boxSizing: 'border-box',
                                                             }}
                                                         >
                                                             <span
@@ -723,18 +822,13 @@ export const Orders = () => {
                                                                     fontFamily: 'DM Sans',
                                                                     fontSize: 11,
                                                                     fontWeight: '400',
-                                                                    lineHeight: 18.23,
+                                                                    lineHeight: '15px',
                                                                     letterSpacing: 0.1,
                                                                     textAlign: 'center',
-                                                                    color: item?.status?.name === 'NEW'
-                                                                        ? "#4A4C56" : item?.status?.name === 'PROCESSING'
-                                                                            ? '#F86624' : item?.status?.name === 'DELIVERED'
-                                                                                ? '#2BB2FE' : '#3250FF',
+                                                                    color: badge.color,
                                                                 }}
-                                                            >{item?.status?.name === 'NEW'
-                                                                ? "New" : item?.status?.name === 'PROCESSING'
-                                                                    ? 'Processing' : item?.status?.name === 'DELIVERED'
-                                                                        ? 'Delivered' : 'Out for delivery'}
+                                                            >
+                                                                {badge.label}
                                                             </span>
                                                         </div>
 

@@ -74,8 +74,14 @@ import {
    4. Some amount received but full amount is not confirmed
       -> Ad paid / Pending
 
-   5. Full grandTotal received AND successful payment status
+   5. Full grandTotal received AND (successful payment status
+      OR admin-verified bank transfer)
       -> Fully Paid
+
+   Money counted as received:
+   - Backend paidAmount / advancePaid
+   - Admin-VERIFIED bank transfer (initial + remaining payments)
+   - Razorpay / HDFC payment with a successful status
 
    IMPORTANT:
    payment.id is NOT considered proof of payment.
@@ -121,6 +127,98 @@ const toNumber = (value) => {
 
 
 /* ============================================================
+   VERIFIED BANK-TRANSFER AMOUNT
+   Sums: initial bank transfer (if VERIFIED)
+       + every remaining payment that is VERIFIED
+   ============================================================ */
+
+const isVerifiedStatus = (status) =>
+    ['VERIFIED', 'APPROVED'].includes(
+        String(status || '').trim().toUpperCase()
+    );
+
+export const getVerifiedBankPaid = (order) => {
+    let total = 0;
+
+    const bankTransfer = order?.bankTransfer;
+
+    if (bankTransfer && isVerifiedStatus(bankTransfer.verificationStatus)) {
+        total += toNumber(
+            bankTransfer.amountReceived ?? bankTransfer.amountExpected
+        );
+    }
+
+    const remaining = Array.isArray(order?.remainingPayments)
+        ? order.remainingPayments
+        : [];
+
+    remaining.forEach((entry) => {
+        const status = entry?.status || entry?.verificationStatus;
+
+        if (isVerifiedStatus(status)) {
+            total += toNumber(
+                entry?.amountReceived ??
+                entry?.amount ??
+                entry?.amountExpected
+            );
+        }
+    });
+
+    return total;
+};
+
+
+/* ============================================================
+   GATEWAY (RAZORPAY / HDFC) PAID AMOUNT
+   ============================================================ */
+
+const isGatewayMethod = (order) => {
+    const method = String(
+        order?.payment?.method ?? order?.paymentMethod ?? ''
+    ).toLowerCase();
+
+    return method.includes('razorpay') || method.includes('hdfc');
+};
+
+const statusIsPaid = (status) => {
+    const s = String(status || '').trim().toLowerCase();
+
+    // "unpaid" contains "paid", so exclude it explicitly
+    if (!s || s.includes('unpaid') || s.includes('not paid')) return false;
+
+    return PAID_WORDS.some((word) => s.includes(word));
+};
+
+// Returns the amount the gateway has collected.
+//  - partial: uses the amount fields the backend saved (50% case)
+//  - full:    if status is paid but no amount was saved, assume grandTotal
+export const getGatewayPaid = (order) => {
+    if (!isGatewayMethod(order)) return { amount: 0, inferred: false };
+
+    const status = order?.payment?.status ?? order?.paymentStatus;
+
+    if (!statusIsPaid(status)) return { amount: 0, inferred: false };
+
+    const itemPaid = (order?.products || []).reduce(
+        (sum, p) =>
+            sum +
+            toNumber(p?.adPaymentAmount ?? p?.advancePaid ?? p?.paidAmount),
+        0
+    );
+
+    const saved = Math.max(
+        toNumber(order?.paidAmount),
+        toNumber(order?.advancePaid),
+        itemPaid
+    );
+
+    if (saved > 0.01) return { amount: saved, inferred: false };
+
+    return { amount: toNumber(order?.grandTotal), inferred: true };
+};
+
+
+/* ============================================================
    PAYMENT STATE
    ============================================================ */
 
@@ -133,62 +231,63 @@ export const getPaymentState = (order) => {
         .trim()
         .toLowerCase();
 
-    const paidAmount = toNumber(
+    const grandTotal = toNumber(order?.grandTotal ?? 0);
+
+    const backendPaid = toNumber(
         order?.paidAmount ??
         order?.advancePaid ??
         0
     );
 
-    const grandTotal = toNumber(
-        order?.grandTotal ??
-        0
-    );
+    // Money the admin has actually verified through bank transfer
+    const verifiedPaid = getVerifiedBankPaid(order);
+    const viaBank = verifiedPaid > 0.01;
 
-    /*
-     * If backend has pendingAmount, use it.
-     * Otherwise calculate it from grandTotal - paidAmount.
-     */
+    // Money collected by Razorpay / HDFC
+    const gateway = getGatewayPaid(order);
+
+    // max() so we never double count if the backend already updated paidAmount
+    const paidAmount = Math.max(backendPaid, verifiedPaid, gateway.amount);
+
     const hasPendingAmount =
         order?.pendingAmount !== undefined &&
         order?.pendingAmount !== null &&
         order?.pendingAmount !== '';
 
-    const pendingAmount = hasPendingAmount
-        ? Math.max(0, toNumber(order.pendingAmount))
-        : Math.max(0, grandTotal - paidAmount);
+    // Recalculate whenever we derived the paid amount ourselves
+    const pendingAmount =
+        !viaBank && !gateway.inferred && hasPendingAmount
+            ? Math.max(0, toNumber(order.pendingAmount))
+            : Math.max(0, grandTotal - paidAmount);
+
+    const base = {
+        paidAmount,
+        pendingAmount,
+        viaBank: viaBank || gateway.inferred,
+    };
 
 
     /* ----------------------------------------------------------
-       1. CANCELLED
+       1. CANCELLED (ignored once verified money exists)
        ---------------------------------------------------------- */
 
-    const isCancelled = CANCELLED_WORDS.some((word) =>
-        paymentStatus.includes(word)
-    );
-
-    if (isCancelled) {
-        return {
-            state: 'cancelled',
-            paidAmount,
-            pendingAmount,
-        };
+    if (
+        !viaBank &&
+        CANCELLED_WORDS.some((word) => paymentStatus.includes(word))
+    ) {
+        return { state: 'cancelled', ...base };
     }
 
 
     /* ----------------------------------------------------------
-       2. FAILED
+       2. FAILED (ignored once verified money exists)
        ---------------------------------------------------------- */
 
-    const isFailed = FAILED_WORDS.some((word) =>
-        paymentStatus.includes(word)
-    );
-
-    if (isFailed) {
-        return {
-            state: 'failed',
-            paidAmount,
-            pendingAmount,
-        };
+    if (
+        !viaBank &&
+        FAILED_WORDS.some((word) => paymentStatus.includes(word))
+    ) {
+        return { state: 'failed', ...base };
     }
 
 
@@ -196,61 +295,33 @@ export const getPaymentState = (order) => {
        3. NO MONEY RECEIVED
        ---------------------------------------------------------- */
 
-    const hasMoneyReceived = paidAmount > 0.01;
-
-    if (!hasMoneyReceived) {
-        return {
-            state: 'unpaid',
-            paidAmount,
-            pendingAmount,
-        };
+    if (paidAmount <= 0.01) {
+        return { state: 'unpaid', ...base };
     }
 
 
     /* ----------------------------------------------------------
-       4. SUCCESSFUL PAYMENT STATUS
+       4. FULL AMOUNT RECEIVED
        ---------------------------------------------------------- */
 
-    const statusSaysPaid = PAID_WORDS.some((word) =>
-        paymentStatus.includes(word)
-    );
-
-
-    /* ----------------------------------------------------------
-       5. FULL AMOUNT RECEIVED
-       ---------------------------------------------------------- */
+    const statusSaysPaid = statusIsPaid(paymentStatus);
 
     const amountsSayFullyPaid =
         grandTotal > 0 &&
         paidAmount >= grandTotal - 0.01 &&
         pendingAmount <= 0.01;
 
-
-    /* ----------------------------------------------------------
-       6. FULLY PAID
-       ---------------------------------------------------------- */
-
-    if (
-        amountsSayFullyPaid &&
-        statusSaysPaid
-    ) {
-        return {
-            state: 'fully_paid',
-            paidAmount,
-            pendingAmount,
-        };
+    // Admin verification is proof of payment, so it replaces the status-word check
+    if (amountsSayFullyPaid && (statusSaysPaid || viaBank)) {
+        return { state: 'fully_paid', ...base };
     }
 
 
     /* ----------------------------------------------------------
-       7. PARTIAL PAYMENT
+       5. PARTIAL PAYMENT
        ---------------------------------------------------------- */
 
-    return {
-        state: 'partial',
-        paidAmount,
-        pendingAmount,
-    };
+    return { state: 'partial', ...base };
 };
 
 
@@ -2072,6 +2143,7 @@ const renderRemainingPayments = () => {
         state,
         paidAmount: orderPaidAmount,
         pendingAmount: orderPendingAmount,
+        viaBank,
     } = paymentInfo;
 
     const productTotal = Math.max(0, toNumber(item?.sellingPrice));
@@ -2085,18 +2157,25 @@ const renderRemainingPayments = () => {
         ? productTotal / allProductTotals
         : (orderProducts.length === 1 ? 1 : 0);
 
+    // When bank money is verified (or a gateway amount was inferred),
+    // split the order totals by product share. Per-item fields from the
+    // backend may not be updated yet.
     const hasProductPaidAmount =
-        (item?.adPaymentAmount !== undefined &&
-            item?.adPaymentAmount !== null &&
-            item?.adPaymentAmount !== '') ||
-        (item?.advancePaid !== undefined &&
-            item?.advancePaid !== null &&
-            item?.advancePaid !== '') ||
-        (item?.paidAmount !== undefined &&
-            item?.paidAmount !== null &&
-            item?.paidAmount !== '');
+        !viaBank &&
+        (
+            (item?.adPaymentAmount !== undefined &&
+                item?.adPaymentAmount !== null &&
+                item?.adPaymentAmount !== '') ||
+            (item?.advancePaid !== undefined &&
+                item?.advancePaid !== null &&
+                item?.advancePaid !== '') ||
+            (item?.paidAmount !== undefined &&
+                item?.paidAmount !== null &&
+                item?.paidAmount !== '')
+        );
 
     const hasProductPendingAmount =
+        !viaBank &&
         item?.pendingAmount !== undefined &&
         item?.pendingAmount !== null &&
         item?.pendingAmount !== '';
@@ -2139,6 +2218,16 @@ const renderRemainingPayments = () => {
         );
     }
 
+    // Fully paid is checked before Unpaid so a stale per-item
+    // paidAmount of 0 cannot hide a fully paid order.
+    if (state === 'fully_paid') {
+        return (
+            <div className={orderStyle.fullyPaid}>
+                Fully Paid
+            </div>
+        );
+    }
+
     if (state === 'unpaid' || productPaidAmount <= 0.01) {
         return (
             <div style={{
@@ -2152,12 +2241,9 @@ const renderRemainingPayments = () => {
     }
 
     if (
-        state === 'fully_paid' ||
-        (
-            productTotal > 0 &&
-            productPaidAmount >= productTotal - 0.01 &&
-            productPendingAmount <= 0.01
-        )
+        productTotal > 0 &&
+        productPaidAmount >= productTotal - 0.01 &&
+        productPendingAmount <= 0.01
     ) {
         return (
             <div className={orderStyle.fullyPaid}>
