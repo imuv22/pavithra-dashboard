@@ -330,7 +330,8 @@
 }
 
 .bottomLine {
-    width: 1150px;
+  width: 100%;
+max-width: 1150px;  
     /* height: 1px; */
     border: 1.37px solid #D0D5DD;
     margin-top: 20px;
@@ -1364,4 +1365,873 @@
         border-radius: 2px;
     }
     
+}
+@media (max-width: 767px) {
+    .cardStyle,
+    .lineStyle,
+    .statusStyling,
+    .shipingCardStyle,
+    .reviewCard,
+    .viewCardStyle,
+    .productStockContainer,
+    .reviewLine,
+    .reviewInfo,
+    .editReview {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+/* [ADMIN] src/container/orders/orders.module.css  (append at the very end, don't delete anything) */
+
+/* ---------- Page + header ---------- */
+.page { padding: 20px; margin-top: 60px; }
+
+div.pageHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.attributeStyle { flex-wrap: wrap; }
+
+/* ---------- Table scroller (applies to both Single / Multiple tables) ---------- */
+div.tableWrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+div.tableWrap::-webkit-scrollbar { height: 5px; }
+div.tableWrap::-webkit-scrollbar-thumb {
+    background-color: #1D1F2C;
+    border-radius: 2px;
+}
+
+/* ---------- Tabs scroller ---------- */
+.switchScroll {
+    width: 100%;
+    margin: 20px 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ---------- Tablet and below (<= 1024px) ---------- */
+@media (max-width: 1024px) {
+    .cardWrap { flex-wrap: wrap; }
+
+    .cardStyle {
+        flex: 1 1 200px;
+        width: auto;
+        min-width: 0;
+    }
+
+    /* keep the table at a readable width and let it scroll sideways */
+    div.tableWrap > div { min-width: 1000px; }
+}
+
+/* ---------- Sidebar becomes a drawer (<= 991px): keep pagination visible while the table scrolls ---------- */
+@media (max-width: 991px) {
+    .paginationWrap {
+        position: sticky;
+        left: 0;
+        box-sizing: border-box;
+        width: min(100%, calc(100vw - 48px));
+    }
+}
+
+/* ---------- Mobile and small tablet (<= 819px): use the compact toolbar ---------- */
+@media (max-width: 819px) {
+    /* hide the desktop toolbar, show the compact one */
+    .container { display: none; }
+
+    .tabViewSwitchTab {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .tabViewSwitchTab > div:first-child {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .filterBoxStyle {
+        display: flex;
+        width: 100%;
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .filterBoxStyle > div { width: 100%; }
+}
+
+/* ---------- Mobile (<= 767px) ---------- */
+@media (max-width: 767px) {
+    .page { padding: 12px; }
+
+    .attributeStyle { gap: 10px; }
+
+    /* stat cards: 2 per row */
+    .cardWrap {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .cardStyle { padding: 14px; }
+
+    .nameStyle { font-size: 14px; }
+    .numStyle  { font-size: 24px; line-height: 30px; }
+}
+
+@media (max-width: 380px) {
+    .page { padding: 8px; }
+    .cardWrap { grid-template-columns: 1fr; }
+}
+@media (max-width: 819px) {
+    /* tabs: one line, scroll instead of wrapping/clipping */
+    .switchScroll *,
+    .tabViewSwitchTab > div:first-child * {
+        white-space: nowrap;
+    }
+    .switchScroll > div,
+    .tabViewSwitchTab > div:first-child > div {
+        min-width: max-content;
+    }
+
+    /* filter / date buttons: size to their content */
+    .tabViewSwitchTab > div:not(:first-child) {
+        width: auto;
+        min-width: fit-content;
+        flex-shrink: 0;
+    }
+}
+/* =========================================
+   TRASH ORDERS - RESPONSIVE
+========================================= */
+
+.trashOrdersPage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 20px;
+    margin-top: 60px;
+    overflow-x: hidden;
+}
+
+.trashOrdersPage * {
+    box-sizing: border-box;
+}
+
+.trashOrdersHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+}
+
+.trashOrdersToolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    margin-top: 20px;
+    min-width: 0;
+}
+
+.trashOrdersToolbar > * {
+    max-width: 100%;
+}
+
+.trashOrdersTableWrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 20px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 8px;
+}
+
+.trashOrdersTableWrap > div {
+    min-width: 1000px;
+}
+
+.trashOrdersTableWrap::-webkit-scrollbar {
+    height: 5px;
+}
+
+.trashOrdersTableWrap::-webkit-scrollbar-thumb {
+    background-color: #1D1F2C;
+    border-radius: 4px;
+}
+
+.trashOrdersPagination {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+/* Tablet */
+@media screen and (max-width: 1024px) {
+    .trashOrdersPage {
+        padding: 16px;
+    }
+
+    .trashOrdersHeader {
+        align-items: flex-start;
+    }
+
+    .trashOrdersToolbar {
+        align-items: flex-start;
+    }
+}
+
+/* Mobile */
+@media screen and (max-width: 767px) {
+    .trashOrdersPage {
+        padding: 12px;
+        margin-top: 50px;
+    }
+
+    .trashOrdersHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .trashOrdersHeader :global(.categoryText) {
+        font-size: 20px;
+        line-height: 28px;
+    }
+
+    .trashOrdersToolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin-top: 15px;
+    }
+
+    .trashOrdersToolbar > * {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .trashOrdersTableWrap {
+        margin-top: 15px;
+    }
+
+    .trashOrdersTableWrap > div {
+        min-width: 1000px;
+    }
+
+    .trashOrdersPagination {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 12px 5px;
+    }
+}
+
+/* Small mobile */
+@media screen and (max-width: 380px) {
+    .trashOrdersPage {
+        padding: 8px;
+    }
+}
+/* Trash Orders responsive table */
+.trashOrdersPage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.trashOrdersTableHeader,
+.trashOrdersTableRow {
+    width: 1100px !important;
+    min-width: 1100px !important;
+    flex-wrap: nowrap !important;
+    box-sizing: border-box;
+}
+
+.trashOrdersTableHeader > *,
+.trashOrdersTableRow > * {
+    flex-shrink: 0 !important;
+}
+
+/* Mobile */
+@media screen and (max-width: 768px) {
+    .trashOrdersPage {
+        width: 100%;
+        max-width: 100%;
+        padding: 12px !important;
+        overflow-x: hidden;
+    }
+
+    .trashOrdersPage :global(*) {
+        box-sizing: border-box;
+    }
+
+    .trashOrdersTableHeader,
+    .trashOrdersTableRow {
+        width: 1100px !important;
+        min-width: 1100px !important;
+    }
+}
+.trashOrdersPage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.trashOrdersTableHeader,
+.trashOrdersTableRow {
+    width: 1100px !important;
+    min-width: 1100px !important;
+    flex-wrap: nowrap !important;
+    box-sizing: border-box;
+}
+
+.trashOrdersTableHeader > *,
+.trashOrdersTableRow > * {
+    flex-shrink: 0 !important;
+}
+
+.trashOrdersFilters {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+    .trashOrdersPage {
+        padding: 12px !important;
+        overflow-x: hidden;
+    }
+
+    .trashOrdersFilters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .trashOrdersFilters > * {
+        width: 100% !important;
+    }
+
+    .trashOrdersTableHeader,
+    .trashOrdersTableRow {
+        width: 1100px !important;
+        min-width: 1100px !important;
+    }
+}
+/* Mobile compact trash orders table */
+@media screen and (max-width: 768px) {
+
+    .trashOrdersPage {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 10px !important;
+        overflow-x: hidden;
+    }
+
+    .trashOrdersPage :global(*) {
+        box-sizing: border-box;
+    }
+
+    /* Do not allow horizontal scrolling */
+    .trashOrdersPage :global(.productStockContainer) {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden !important;
+    }
+
+    .trashOrdersTableHeader,
+    .trashOrdersTableRow {
+        width: 100% !important;
+        min-width: 0 !important;
+        display: flex;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        padding: 10px 4px !important;
+        gap: 0 !important;
+    }
+
+    /* All columns */
+    .trashOrdersTableHeader > *,
+    .trashOrdersTableRow > * {
+        min-width: 0 !important;
+        flex-shrink: 1 !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+    }
+
+    /* Order ID */
+    .trashOrdersTableHeader > :nth-child(1),
+    .trashOrdersTableRow > :nth-child(1) {
+        flex: 0 0 9%;
+        font-size: 9px !important;
+    }
+
+    /* Product */
+    .trashOrdersTableHeader > :nth-child(2),
+    .trashOrdersTableRow > :nth-child(2) {
+        flex: 0 0 15%;
+        font-size: 9px !important;
+    }
+
+    /* Product sort icon */
+    .trashOrdersTableHeader > :nth-child(3),
+    .trashOrdersTableRow > :nth-child(3) {
+        flex: 0 0 2%;
+    }
+
+    /* Date */
+    .trashOrdersTableHeader > :nth-child(4),
+    .trashOrdersTableRow > :nth-child(4) {
+        flex: 0 0 11%;
+        font-size: 9px !important;
+    }
+
+    /* Date sort icon */
+    .trashOrdersTableHeader > :nth-child(5),
+    .trashOrdersTableRow > :nth-child(5) {
+        flex: 0 0 2%;
+    }
+
+    /* Customer */
+    .trashOrdersTableHeader > :nth-child(6),
+    .trashOrdersTableRow > :nth-child(6) {
+        flex: 0 0 16%;
+        font-size: 9px !important;
+    }
+
+    /* Total */
+    .trashOrdersTableHeader > :nth-child(7),
+    .trashOrdersTableRow > :nth-child(7) {
+        flex: 0 0 10%;
+        font-size: 9px !important;
+    }
+
+    /* Total sort icon */
+    .trashOrdersTableHeader > :nth-child(8),
+    .trashOrdersTableRow > :nth-child(8) {
+        flex: 0 0 2%;
+    }
+
+    /* Payment */
+    .trashOrdersTableHeader > :nth-child(9),
+    .trashOrdersTableRow > :nth-child(9) {
+        flex: 0 0 10%;
+        font-size: 9px !important;
+    }
+
+    /* Payment sort icon */
+    .trashOrdersTableHeader > :nth-child(10),
+    .trashOrdersTableRow > :nth-child(10) {
+        flex: 0 0 2%;
+    }
+
+    /* Status */
+    .trashOrdersTableHeader > :nth-child(11),
+    .trashOrdersTableRow > :nth-child(11) {
+        flex: 0 0 12%;
+        font-size: 9px !important;
+    }
+
+    /* Status sort icon */
+    .trashOrdersTableHeader > :nth-child(12),
+    .trashOrdersTableRow > :nth-child(12) {
+        flex: 0 0 2%;
+    }
+
+    /* Action */
+    .trashOrdersTableHeader > :nth-child(13),
+    .trashOrdersTableRow > :nth-child(13) {
+        flex: 0 0 7%;
+        font-size: 9px !important;
+    }
+
+    .trashOrdersTableRow {
+        min-height: 75px;
+    }
+
+    .trashOrdersTableRow .description {
+        font-size: 8px !important;
+        line-height: 11px;
+    }
+}
+
+/* =========================================
+   ORDERS PAGE - RESPONSIVE OVERRIDES
+   Add at the VERY END of orders.module.css
+========================================= */
+
+/* Prevent page-level horizontal overflow */
+.page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.page * {
+    box-sizing: border-box;
+}
+
+/* Page header */
+div.pageHeader {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.attributeStyle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Statistics cards */
+.cardWrap {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 13px;
+}
+
+.cardStyle {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+}
+
+/* Desktop toolbar */
+div.container {
+    width: 100%;
+    min-width: 0;
+    gap: 15px;
+}
+
+div.container > div {
+    min-width: 0;
+}
+
+/* Table wrapper */
+div.tableWrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+}
+
+div.tableWrap > div {
+    width: 100%;
+    min-width: 1100px;
+}
+
+div.tableWrap::-webkit-scrollbar {
+    height: 6px;
+}
+
+div.tableWrap::-webkit-scrollbar-thumb {
+    background: #858D9D;
+    border-radius: 5px;
+}
+
+/* Keep table columns readable */
+div.tableWrap :global(.header),
+div.tableWrap :global(.info) {
+    min-width: 1100px;
+    flex-wrap: nowrap;
+}
+
+/* Pagination */
+.paginationWrap {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px 20px !important;
+    box-sizing: border-box;
+}
+
+/* Tabs */
+.switchScroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.switchScroll > div {
+    width: max-content;
+    min-width: max-content;
+}
+
+/* Tablet */
+@media screen and (max-width: 1024px) {
+    .cardWrap {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    div.container {
+        display: none;
+    }
+
+    .tabViewSwitchTab {
+        display: flex;
+        width: 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .tabViewSwitchTab > div:first-child {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+    }
+
+    .filterBoxStyle {
+        display: flex;
+        width: 100%;
+        margin-top: 15px;
+    }
+
+    .filterBoxStyle > div {
+        width: 100%;
+        min-width: 0;
+    }
+
+    div.tableWrap {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* Mobile */
+@media screen and (max-width: 767px) {
+    .page {
+        padding: 12px;
+        margin-top: 50px;
+    }
+
+    div.pageHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .attributeStyle {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .exportStyle,
+    .trashButton {
+        height: 38px;
+        font-size: 12px;
+    }
+
+    /* Two statistic cards per row */
+    .cardWrap {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 15px !important;
+    }
+
+    .cardStyle {
+        padding: 12px;
+    }
+
+    .iconStyle {
+        gap: 5px;
+        align-items: center;
+    }
+
+    .nameStyle {
+        font-size: 13px;
+        line-height: 19px;
+    }
+
+    .numStyle {
+        font-size: 23px;
+        line-height: 28px;
+        margin-top: 6px !important;
+    }
+
+    .cardStyle :global(svg) {
+        max-width: 32px;
+        height: auto;
+    }
+
+    /* Compact tabs and filters */
+    .tabViewSwitchTab {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .tabViewSwitchTab > div:first-child {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .tabViewSwitchTab > div:not(:first-child) {
+        width: auto;
+        min-width: 0;
+    }
+
+    .tabViewSwitchTab :global(button) {
+        white-space: nowrap;
+    }
+
+    /* Search */
+    .filterBoxStyle {
+        width: 100%;
+        margin-top: 12px;
+    }
+
+    .filterBoxStyle > div {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .filterBoxStyle input {
+        width: 100%;
+        min-width: 0;
+        font-size: 13px;
+    }
+
+    /* Single and multiple order tabs */
+    .switchScroll {
+        margin: 15px 0;
+    }
+
+    /* Table stays readable and scrolls inside its own container */
+    div.tableWrap {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin-top: 10px !important;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    div.tableWrap > div {
+        width: 1100px;
+        min-width: 1100px;
+    }
+
+    div.tableWrap :global(.header),
+    div.tableWrap :global(.info) {
+        width: 1100px;
+        min-width: 1100px;
+        flex-wrap: nowrap;
+    }
+
+    /* Pagination */
+    .paginationWrap {
+        width: 100%;
+        min-width: 1100px;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px !important;
+    }
+
+    .paginationWrap :global(.MuiPagination-root) {
+        max-width: 100%;
+    }
+
+    .paginationWrap :global(.MuiPagination-ul) {
+        flex-wrap: nowrap;
+    }
+
+    .paginationWrap :global(.MuiPaginationItem-root) {
+        margin: 0 2px;
+        min-width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+}
+
+/* Very small mobile */
+@media screen and (max-width: 380px) {
+    .page {
+        padding: 8px;
+    }
+
+    .cardWrap {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .cardStyle {
+        padding: 10px;
+    }
+
+    .nameStyle {
+        font-size: 12px;
+    }
+
+    .numStyle {
+        font-size: 21px;
+    }
+
+    .attributeStyle {
+        gap: 8px;
+    }
+
+    .tabViewSwitchTab {
+        gap: 8px;
+    }
+
+    .paginationWrap {
+        padding: 10px !important;
+    }
 }

@@ -265,3 +265,229 @@
     text-decoration-skip-ink: none;
     color: #131523;
 }
+
+/* Mobile responsive styles */
+
+.couponInfoBox {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.couponTypeStyle {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.activeBox,
+.inActiveBox {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.inputbox {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.inputbox > div:last-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.inputbox input {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.settingLimitStyle {
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.limitText {
+    margin: 0;
+}
+
+@media screen and (max-width: 600px) {
+    .couponInfoBox {
+        padding: 16px;
+        margin-top: 16px;
+    }
+
+    .headingText {
+        font-size: 15px;
+        line-height: 22px;
+    }
+
+    .description {
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .couponTypeStyle {
+        gap: 10px;
+    }
+
+    .activeBox,
+    .inActiveBox {
+        height: 100px;
+        margin: 0;
+        padding: 8px 5px;
+        gap: 6px;
+    }
+
+    .activeBox p,
+    .inActiveBox p {
+        font-size: 12px;
+        line-height: 17px;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .inputbox {
+        width: 100%;
+    }
+
+    .inrBox {
+        flex-shrink: 0;
+        padding: 8px;
+    }
+
+    .limitText {
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .lineStyle {
+        margin: 16px 0;
+    }
+}
+
+@media screen and (max-width: 380px) {
+    .couponInfoBox {
+        padding: 12px;
+    }
+
+    .activeBox,
+    .inActiveBox {
+        height: 90px;
+    }
+
+    .activeBox p,
+    .inActiveBox p {
+        font-size: 11px;
+    }
+}
+
+/* Mobile responsive styles */
+
+.couponInfoBox {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.couponTypeStyle {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.activeBox,
+.inActiveBox {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.inputbox {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.inputbox > div:last-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.inputbox input {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.settingLimitStyle {
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.limitText {
+    margin: 0;
+}
+
+@media screen and (max-width: 600px) {
+    .couponInfoBox {
+        padding: 16px;
+        margin-top: 16px;
+    }
+
+    .headingText {
+        font-size: 15px;
+        line-height: 22px;
+    }
+
+    .description {
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .couponTypeStyle {
+        gap: 10px;
+    }
+
+    .activeBox,
+    .inActiveBox {
+        height: 100px;
+        margin: 0;
+        padding: 8px 5px;
+        gap: 6px;
+    }
+
+    .activeBox p,
+    .inActiveBox p {
+        font-size: 12px;
+        line-height: 17px;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .inputbox {
+        width: 100%;
+    }
+
+    .inrBox {
+        flex-shrink: 0;
+        padding: 8px;
+    }
+
+    .limitText {
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .lineStyle {
+        margin: 16px 0;
+    }
+}
+
+@media screen and (max-width: 380px) {
+    .couponInfoBox {
+        padding: 12px;
+    }
+
+    .activeBox,
+    .inActiveBox {
+        height: 90px;
+    }
+
+    .activeBox p,
+    .inActiveBox p {
+        font-size: 11px;
+    }
+}

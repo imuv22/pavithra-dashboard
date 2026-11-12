@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import Styles from './layout.module.css';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -17,7 +16,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { getNotification } from '../../redux/notificationSlice';
 
-const Sidebar = ({ children }) => {
+const Sidebar = ({ open, onClose }) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const location = useLocation();
@@ -51,8 +50,11 @@ const Sidebar = ({ children }) => {
     };
 
     return (
-        <div className={Styles.sideMenuBar}>
-            <section className={Styles.left}>
+        <div className={`${Styles.sideMenuBar} ${open ? Styles.sideMenuOpen : ''}`}>
+            <section
+                className={Styles.left}
+                onClick={() => onClose && onClose()}
+            >
 
                 {/* Logo */}
                 <div

@@ -1,22 +1,30 @@
-/* loader */
+
+/* Loader */
+
 .loaderCont {
-    height: 100vh;
+    min-height: 100vh;
     width: 100%;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    box-sizing: border-box;
+    padding: 20px 12px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
 }
 
 .loader {
     width: 3.5rem;
     height: 3.5rem;
+    flex-shrink: 0;
     border: 0.3rem solid #dee2e6;
     border-top: 0.3rem solid #007bff;
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-bottom: 1.2rem;
+    box-sizing: border-box;
 }
 
 .loaderText {
@@ -25,10 +33,49 @@
     color: #495057;
     letter-spacing: 0.5px;
     transition: opacity 0.3s ease;
+    text-align: center;
+    margin: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 @keyframes spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+/* Tablet */
+@media screen and (max-width: 768px) {
+    .loader {
+        width: 3rem;
+        height: 3rem;
+        border-width: 0.25rem;
+        border-top-width: 0.25rem;
+    }
+
+    .loaderText {
+        font-size: 0.95rem;
+    }
+}
+
+/* Mobile */
+@media screen and (max-width: 480px) {
+    .loaderCont {
+        min-height: 100vh;
+        padding: 16px;
+    }
+
+    .loader {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-width: 0.22rem;
+        border-top-width: 0.22rem;
+        margin-bottom: 1rem;
+    }
+
+    .loaderText {
+        font-size: 0.875rem;
+        letter-spacing: 0.3px;
     }
 }

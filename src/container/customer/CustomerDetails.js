@@ -327,7 +327,7 @@ export const CustomersDetails = () => {
         </div>
     );
     return (
-        <div style={{ padding: 20, marginTop: 60 }}>
+       <div className={customerStyle.pageContainer}>
             <div className={productStyle.container}>
                 <div>
                     <h2 className={productStyle.categoryText}>Customers details</h2>
@@ -359,7 +359,12 @@ export const CustomersDetails = () => {
                     </div>
                     <div
                         className={orderStyle.lineStyle}
-                        style={{ marginTop: 20, width: 514 }}
+                      style={{
+    marginTop: 20,
+    width: "calc(100% - 40px)",
+    maxWidth: 514,
+    boxSizing: "border-box"
+}}  
                     />
                     <>
                         {/* <div
@@ -413,7 +418,12 @@ export const CustomersDetails = () => {
                     </div>
                     <div
                         className={orderStyle.lineStyle}
-                        style={{ marginTop: 20, width: 514 }}
+                        style={{
+    marginTop: 20,
+    width: "calc(100% - 40px)",
+    maxWidth: 514,
+    boxSizing: "border-box"
+}}
                     />
                     <div
                         className={orderStyle.iconStyle}
@@ -635,7 +645,7 @@ export const CustomersDetails = () => {
                         </div>
                     </div>
                 </div>
-                <div className={productStyle.scrollContainer} >
+               <div className={`${productStyle.scrollContainer} ${customerStyle.ordersTableScroll}`}>
                     <div className={productStyle.header} style={{ paddingLeft: 20 }}>
                         <div className={orderStyle.orderMainStyle}> Order Id </div>
 
@@ -820,9 +830,11 @@ export const CustomersDetails = () => {
                                 />
                             </div>
                         </>
-                    ) : (
-                        <ErrorPage />
-                    )}
+                   ) : (
+    <div className={customerStyle.emptyStateWrap}>
+        <ErrorPage />
+    </div>
+)}
                 </div>
             </div>
             <DeleteModal

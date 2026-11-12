@@ -1095,7 +1095,7 @@ const EditProduct = () => {
         setFieldValue('media.video', ''); // or null, depending on how you handle it
     };
     return (
-        <div style={{ marginTop: 50, padding: 20 }}>
+       <div className={productStyle.editProductPage}>
             <div className={productStyle.container}>
                 <div>
                     <div>
@@ -1109,8 +1109,8 @@ const EditProduct = () => {
                     </div>
                 </div>
             </div>
-            <div className={productStyle.entryView} style={{ marginTop: 30 }}>
-                <div style={{ width: '70%' }}>
+         <div className={`${productStyle.entryView} ${productStyle.editProductLayout}`}>
+    <div className={productStyle.editProductMain}>
                     {/* General Information */}
                     <div className={productStyle.variationStyle}>
                         <h6 className={productStyle.variationText}>
@@ -2393,7 +2393,7 @@ const EditProduct = () => {
                         </div>
                     </div>
                 </div>
-                <div style={{ width: '30%' }}>
+              <div className={productStyle.editProductSidebar}>
                     {/* categories */}
                     <div className={productStyle.thumbanilStyle}>
                         <h6 className={productStyle.variationText}>Category</h6>
@@ -2652,7 +2652,7 @@ const EditProduct = () => {
                     </div>
                 </div>
             </div>
-            <div className={productStyle.saveProductStyle} style={{ marginTop: 20 }}>
+         <div className={`${productStyle.saveProductStyle} ${productStyle.editProductSave}`}>
                 <div className={productStyle.cancelStyle} onClick={handleCancel}>
                     Cancel
                 </div>

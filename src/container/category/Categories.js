@@ -234,7 +234,7 @@ const Categories = () => {
         </div>
     );
     return (
-        <div style={{ padding: 20, marginTop: 60 }}>
+       <div className={catStyle.page}>
             <div className={catStyle.container}>
                 <div>
                     <div>
@@ -242,7 +242,7 @@ const Categories = () => {
                     </div>
                     <CustomSeparator dashboard="Dashboard" type="Categories " />
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20 }}>
+              <div className={catStyle.headerActions}>
                     <div
                         className={catStyle.exportFileStyle}
                         onClick={exportToExcel}
@@ -258,7 +258,7 @@ const Categories = () => {
                 </div>
             </div>
             <div className={catStyle.searchStyle} style={{ marginTop: 20 }}>
-                <div style={{ width: '50%' }}>
+               <div className={catStyle.searchWrap}> 
                     <div className={catStyle.search} >
 
                         <div style={{ cursor: "pointer", marginTop: 5 }}>
@@ -279,10 +279,10 @@ const Categories = () => {
                 </div>
             </div>
             <div
-                className={catStyle.productStockContainer}
+className={`${catStyle.productStockContainer} ${catStyle.tableWrap}`}
                 style={{ marginTop: 20 }}
             >
-                <div className={catStyle.header} style={{ paddingLeft: 20 }}>
+                <div className={`${catStyle.header} ${catStyle.desktopOnly}`} style={{ paddingLeft: 20 }}>
                     <div className={catStyle.categoryHeadStyle}> Categories </div>
                     <div className={catStyle.dropdownStyle} onClick={(e) => handleOpenMenu({ target: { value: "name" } })}>
                         {" "}
@@ -315,6 +315,8 @@ const Categories = () => {
                         <>
                             {categoriesData?.data?.length > 0 ? (
                                 <div>
+                                    {/* ===== Desktop / tablet rows ===== */}
+                                    <div className={catStyle.desktopOnly}>
                                     {categoriesData?.data?.map((item, index) => {
                                         return (
                                             <div
@@ -386,6 +388,50 @@ const Categories = () => {
                                             </div>
                                         );
                                     })}
+                                    </div>
+
+                                    {/* ===== Mobile cards ===== */}
+                                    <div className={catStyle.mobileOnly}>
+                                        {categoriesData?.data?.map((item, index) => (
+                                            <div className={catStyle.card} key={item?._id || index}>
+                                                <img
+                                                    className={catStyle.cardImg}
+                                                    src={item?.thumbnailPhoto ? item?.thumbnailPhoto : '/jweleryImage.png'}
+                                                    alt="thumbnail"
+                                                />
+                                                <div className={catStyle.cardBody}>
+                                                    <div className={catStyle.cardTitle}>{item?.name}</div>
+                                                    <div className={catStyle.cardMeta}>
+                                                        Sales: <strong>₹{(item?.totalSale ?? 0).toLocaleString("en-IN")}</strong>
+                                                    </div>
+                                                    <div className={catStyle.cardMetaLight}>
+                                                        Added: {formatDate(item?.createdAt)}
+                                                    </div>
+                                                </div>
+                                                <div className={catStyle.cardRight}>
+                                                    <span
+                                                        className={`${catStyle.statusPill} ${item?.status === 'ACTIVE' ? catStyle.statusActive : catStyle.statusInactive}`}
+                                                    >
+                                                        {item?.status === 'ACTIVE' ? "Active" : "Inactive"}
+                                                    </span>
+                                                    <div className={catStyle.cardActions}>
+                                                        <div
+                                                            className={catStyle.iconBtn}
+                                                            onClick={() => navigate(`/categories/Categories/EditCategory/${item?._id}`, { state: { item } })}
+                                                        >
+                                                            <EditIcon />
+                                                        </div>
+                                                        <div
+                                                            className={`${catStyle.iconBtn} ${catStyle.iconBtnDanger}`}
+                                                            onClick={() => openDeleteModal(item?._id)}
+                                                        >
+                                                            <DeleteIcon />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
 
                                     <div
                                         className={catStyle.entryView}

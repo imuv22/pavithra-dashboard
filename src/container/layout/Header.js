@@ -10,12 +10,12 @@ import { getNotification } from '../../redux/notificationSlice';
 import LogoutModal from '../../component/LogoutModal';
 
 
-const Header = ({ children }) => {
+const Header = ({ children, onMenuClick }) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const { user } = useSelector((state) => state.user);
     const { unReadedNotifications } = useSelector((state) => state.notification);
-  
+
 
     useEffect(() => {
         dispatch(getNotification())
@@ -70,6 +70,26 @@ const Header = ({ children }) => {
             <div className={layoutStyles.headermenu}>
 
                 <div className={layoutStyles.menuStyle}>
+                    {/* Mobile only: hamburger + logo (hidden on desktop via CSS) */}
+                    <button
+                        className={layoutStyles.menuBtn}
+                        onClick={onMenuClick}
+                        aria-label="Open menu"
+                    >
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="#07080B" strokeWidth="2" strokeLinecap="round">
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <img
+                        src="/pavithrajewelslogo.png"
+                        alt="Pavithra Jewels"
+                        className={layoutStyles.mobileLogo}
+                        onClick={() => navigate('/dashboard')}
+                    />
+
                     <div onClick={() => navigate('/notification/Notifications')} style={{ position: 'relative' }}>
                         {unReadedNotifications && unReadedNotifications > 0 &&
                             <div style={{

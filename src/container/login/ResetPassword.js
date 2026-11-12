@@ -1,10 +1,22 @@
+
 import React, { useCallback, useEffect, useState } from 'react';
 import styles from './login.module.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
-import { Box, Button, CircularProgress, IconButton, InputAdornment, TextField } from '@mui/material';
-import { HidePasswordIcon, LockIcon, PasswordVisible } from '../../svg';
+import {
+    Box,
+    Button,
+    CircularProgress,
+    IconButton,
+    InputAdornment,
+    TextField,
+} from '@mui/material';
+import {
+    HidePasswordIcon,
+    LockIcon,
+    PasswordVisible,
+} from '../../svg';
 import { inputText, save } from '../../MaterialsUI';
 import { resetPassword } from '../../redux/loginSlice';
 import { jwtDecode } from 'jwt-decode';
@@ -15,22 +27,42 @@ const ResetPassword = () => {
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const location = useLocation();
-    console.log('location', location);
 
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+    const handleLogin = useCallback(async (values) => {
+        setLoading(true);
+
+        try {
+            const result = await dispatch(resetPassword(values));
+            unwrapResult(result);
+            navigate('/');
+        } catch (error) {
+            console.error('Login failed:', error);
+        } finally {
+            setLoading(false);
+        }
+    }, [dispatch, navigate]);
+
     const schema = yup.object().shape({
         password: yup.string()
-            .required("Password is required"),
+            .required('Password is required'),
         confirmPassword: yup.string()
-            .required("Confirmed password is required"),
-        token: yup.string().required('Token is required')
+            .required('Confirmed password is required'),
+        token: yup.string()
+            .required('Token is required'),
     });
 
     const {
-        errors, values, handleChange, touched, handleBlur, handleSubmit, setFieldValue
+        errors,
+        values,
+        handleChange,
+        touched,
+        handleBlur,
+        handleSubmit,
+        setFieldValue,
     } = useFormik({
         initialValues: {
             password: '',
@@ -39,206 +71,255 @@ const ResetPassword = () => {
         },
         validationSchema: schema,
         onSubmit: async (values) => {
-            handleLogin(values)
-        }
+            await handleLogin(values);
+        },
     });
-
-    console.log('valuesssssssss', values);
-
-    const handleLogin = useCallback(async (values) => {
-        setLoading(true);
-        try {
-            const result = await dispatch(resetPassword(values));
-            unwrapResult(result)
-            // console.log("hii logged in successfully")
-            navigate('/');// Navigate to home or dashboard after login
-        } catch (error) {
-            console.error('Login failed:', error);
-        } finally {
-            setLoading(false);
-        }
-    }, [dispatch, navigate]);
 
     useEffect(() => {
         const pathParts = location.pathname.split('/');
         const tokenFromUrl = pathParts[pathParts.length - 1];
-    
-        console.log('Extracted token from URL:', tokenFromUrl);
-    
+
         if (tokenFromUrl) {
             try {
                 const decoded = jwtDecode(tokenFromUrl);
-                console.log('Decoded token:', decoded);
-                setFieldValue('token', decoded.token || tokenFromUrl); // Fallback if decoded token is not structured
+
+                setFieldValue(
+                    'token',
+                    decoded.token || tokenFromUrl
+                );
             } catch (error) {
-                console.warn('Not a JWT or failed to decode. Using raw token.', error);
-                setFieldValue('token', tokenFromUrl); // Use raw token directly
+                console.warn(
+                    'Not a JWT or failed to decode. Using raw token.',
+                    error
+                );
+
+                setFieldValue('token', tokenFromUrl);
             }
         }
     }, [location.pathname, setFieldValue]);
-    
 
     return (
-        <div className={styles.main}>
-            <div className={styles.mainContainer}>
-                <img src="/pavithrajewelslogo.png" alt="Container" className={styles.imgView} />
-            </div>
-            <div className={styles.login}>
-                <div className={styles.content}>
-                    <h3 style={{ paddingBottom: 20 }}>Reset Password!</h3>
+        <Box className={styles.main}>
+            {/* Logo section */}
+            <Box className={styles.mainContainer}>
+                <img
+                    src="/pavithrajewelslogo.png"
+                    alt="Pavithra Jewels"
+                    className={styles.imgView}
+                />
+            </Box>
 
-                    <Box component="form" noValidate autoComplete="off" >
-                        <div className={styles.labelText} style={{ marginTop: 20 }}>New password</div>
-                        <div>
+            {/* Reset password section */}
+            <Box className={styles.login}>
+                <Box
+                    className={styles.content}
+                    sx={{
+                        width: '100%',
+                        maxWidth: '600px',
+                        margin: '0 auto',
+                    }}
+                >
+                    <h3
+                        style={{
+                            paddingBottom: 20,
+                            margin: 0,
+                        }}
+                    >
+                        Reset Password!
+                    </h3>
+
+                    <Box
+                        component="form"
+                        noValidate
+                        autoComplete="off"
+                        onSubmit={handleSubmit}
+                        sx={{
+                            width: '100%',
+                        }}
+                    >
+                        {/* New password */}
+                        <Box sx={{ mt: 2 }}>
+                            <Box
+                                className={styles.labelText}
+                                sx={{ mb: 1 }}
+                            >
+                                New password
+                            </Box>
+
                             <TextField
-                                placeholder='Enter'
+                                placeholder="Enter"
                                 id="password"
-                                // label="Password"
-                                // variant="outlined"
                                 type={showPassword ? 'text' : 'password'}
                                 name="password"
                                 value={values.password}
                                 onChange={handleChange}
                                 onBlur={handleBlur}
-                                // error={touched.password && Boolean(errors.password)}
-                                // helperText={touched.password && errors.password}
                                 fullWidth
-                                sx={inputText}
+                                sx={{
+                                    ...inputText,
+                                    width: '100%',
+                                    '& .MuiInputBase-root': {
+                                        width: '100%',
+                                    },
+                                }}
                                 InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="flex-end" sx={{
-                                            backgroundColor: 'transparent',
-                                            '&:hover': {
-                                                backgroundColor: 'transparent'
-                                            }
-                                        }}>
+                                    startAdornment: (
+                                        <InputAdornment position="start">
                                             <IconButton
-                                                onClick={() => setShowPassword(!showPassword)}
-                                                // edge="end"
-                                                style={{
+                                                disableRipple
+                                                tabIndex={-1}
+                                                sx={{
                                                     backgroundColor: 'transparent',
-                                                    // padding: '8px',
-                                                    border: "none",
-                                                    display: 'flex',
-                                                    justifyContent: "flex-end",
-                                                    // marginBottom: '20px'
+                                                    '&:hover': {
+                                                        backgroundColor: 'transparent',
+                                                    },
                                                 }}
-                                                disableRipple // disables ripple effect for a cleaner loo
                                             >
-                                                {showPassword ? <PasswordVisible /> : < HidePasswordIcon />}
+                                                <LockIcon />
                                             </IconButton>
                                         </InputAdornment>
                                     ),
-                                    startAdornment: (
-                                        <InputAdornment position="flex-start" sx={{
-                                            backgroundColor: 'transparent',
-                                            '&:hover': {
-                                                backgroundColor: 'transparent'
-                                            }
-                                        }}>
+                                    endAdornment: (
+                                        <InputAdornment position="end">
                                             <IconButton
-                                                // onClick={() => setShowPassword(!showPassword)}
-                                                // edge="end"
-                                                style={{
-                                                    backgroundColor: 'transparent',
-                                                    // padding: '8px',
-                                                    border: "none",
-                                                    display: 'flex',
-                                                    justifyContent: "flex-start",
-                                                    // marginBottom: '20px'
-                                                }}
-                                                disableRipple // disables ripple effect for a cleaner loo
+                                                onClick={() =>
+                                                    setShowPassword(!showPassword)
+                                                }
+                                                edge="end"
+                                                disableRipple
+                                                aria-label="Toggle password visibility"
                                             >
-                                                {<LockIcon />}
+                                                {showPassword
+                                                    ? <PasswordVisible />
+                                                    : <HidePasswordIcon />}
                                             </IconButton>
                                         </InputAdornment>
-                                    )
+                                    ),
                                 }}
                             />
-                            {
-                                errors.password && touched.password && <div className={styles.errorMessage}>{errors.password}</div>
-                            }
-                        </div>
-                        <div className={styles.labelText} style={{ marginTop: 20 }}>Confirm New Password</div>
-                        <div style={{ marginBottom: 40 }}>
+
+                            {errors.password && touched.password && (
+                                <div className={styles.errorMessage}>
+                                    {errors.password}
+                                </div>
+                            )}
+                        </Box>
+
+                        {/* Confirm password */}
+                        <Box sx={{ mt: 3, mb: 4 }}>
+                            <Box
+                                className={styles.labelText}
+                                sx={{ mb: 1 }}
+                            >
+                                Confirm New Password
+                            </Box>
+
                             <TextField
-                                placeholder='Enter'
-                                id="password"
-                                // label="Password"
-                                // variant="outlined"
-                                type={showConfirmPassword ? 'text' : 'password'}
+                                placeholder="Enter"
+                                id="confirmPassword"
+                                type={
+                                    showConfirmPassword
+                                        ? 'text'
+                                        : 'password'
+                                }
                                 name="confirmPassword"
                                 value={values.confirmPassword}
                                 onChange={handleChange}
                                 onBlur={handleBlur}
-                                // error={touched.password && Boolean(errors.password)}
-                                // helperText={touched.password && errors.password}
                                 fullWidth
-                                sx={inputText}
+                                sx={{
+                                    ...inputText,
+                                    width: '100%',
+                                    '& .MuiInputBase-root': {
+                                        width: '100%',
+                                    },
+                                }}
                                 InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="flex-end" sx={{
-                                            backgroundColor: 'transparent',
-                                            '&:hover': {
-                                                backgroundColor: 'transparent'
-                                            }
-                                        }}>
+                                    startAdornment: (
+                                        <InputAdornment position="start">
                                             <IconButton
-                                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                                // edge="end"
-                                                style={{
+                                                disableRipple
+                                                tabIndex={-1}
+                                                sx={{
                                                     backgroundColor: 'transparent',
-                                                    // padding: '8px',
-                                                    border: "none",
-                                                    display: 'flex',
-                                                    justifyContent: "flex-end",
-                                                    // marginBottom: '20px'
+                                                    '&:hover': {
+                                                        backgroundColor: 'transparent',
+                                                    },
                                                 }}
-                                                disableRipple // disables ripple effect for a cleaner loo
                                             >
-                                                {showConfirmPassword ? <PasswordVisible /> : < HidePasswordIcon />}
+                                                <LockIcon />
                                             </IconButton>
                                         </InputAdornment>
                                     ),
-                                    startAdornment: (
-                                        <InputAdornment position="flex-start" sx={{
-                                            backgroundColor: 'transparent',
-                                            '&:hover': {
-                                                backgroundColor: 'transparent'
-                                            }
-                                        }}>
+                                    endAdornment: (
+                                        <InputAdornment position="end">
                                             <IconButton
-                                                // onClick={() => setShowPassword(!showPassword)}
-                                                // edge="end"
-                                                style={{
-                                                    backgroundColor: 'transparent',
-                                                    // padding: '8px',
-                                                    border: "none",
-                                                    display: 'flex',
-                                                    justifyContent: "flex-start",
-                                                    // marginBottom: '20px'
-                                                }}
-                                                disableRipple // disables ripple effect for a cleaner loo
+                                                onClick={() =>
+                                                    setShowConfirmPassword(
+                                                        !showConfirmPassword
+                                                    )
+                                                }
+                                                edge="end"
+                                                disableRipple
+                                                aria-label="Toggle confirm password visibility"
                                             >
-                                                {<LockIcon />}
+                                                {showConfirmPassword
+                                                    ? <PasswordVisible />
+                                                    : <HidePasswordIcon />}
                                             </IconButton>
                                         </InputAdornment>
-                                    )
+                                    ),
                                 }}
                             />
-                            {
-                                errors.confirmPassword && touched.confirmPassword && <div className={styles.errorMessage}>{errors.confirmPassword}</div>
-                            }
-                        </div>
-                        <Button sx={save} onClick={handleSubmit} color='#E87819'>
+
+                            {errors.confirmPassword &&
+                                touched.confirmPassword && (
+                                    <div className={styles.errorMessage}>
+                                        {errors.confirmPassword}
+                                    </div>
+                                )}
+                        </Box>
+
+                        {/* Save button */}
+                        <Button
+                            type="submit"
+                            fullWidth
+                            disabled={loading}
+                            sx={{
+                                ...save,
+                                width: '100%',
+                                maxWidth: '100%',
+                                minHeight: '48px',
+                                color: '#FFFFFF',
+                                backgroundColor: '#E87819',
+                                '&:hover': {
+                                    backgroundColor: '#d66b12',
+                                },
+                                '&:disabled': {
+                                    backgroundColor: '#E87819',
+                                    color: '#FFFFFF',
+                                    opacity: 0.7,
+                                },
+                                fontSize: {
+                                    xs: '14px',
+                                    sm: '16px',
+                                },
+                            }}
+                        >
                             {loading ? (
-                                <CircularProgress size={25} thickness={4.5} sx={{ color: "#fff" }} />
-                            ) : "Save"}
+                                <CircularProgress
+                                    size={25}
+                                    thickness={4.5}
+                                    sx={{ color: '#fff' }}
+                                />
+                            ) : (
+                                'Save'
+                            )}
                         </Button>
                     </Box>
-                </div>
-            </div>
-        </div>
+                </Box>
+            </Box>
+        </Box>
     );
 };
 

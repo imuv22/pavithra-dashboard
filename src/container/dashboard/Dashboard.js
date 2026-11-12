@@ -112,13 +112,15 @@ export const Dashboard = () => {
 
 
     return (
-        <div style={{ padding: 20 }}>
-            <div className={dashboardStyle.mainStyle} style={{ marginTop: 20 }}>
-                <div style={{ marginTop: 40 }}>
+        <div className={dashboardStyle.page} style={{ padding: 20 }}>
+            <div className={`${dashboardStyle.mainStyle} ${dashboardStyle.headRow}`} style={{ marginTop: 20 }}>
+                <div className={dashboardStyle.titleBox} style={{ marginTop: 40 }}>
                     <h3 className={dashboardStyle.welcomeText}>Welcome Back!</h3>
                     {/* <p className={dashboardStyle.description}>Lorem ipsum dolor si amet welcome back johny</p> */}
+                    {/* visible on mobile only (hidden on desktop by CSS) */}
+                    <p className={dashboardStyle.mobileSubtitle}>Here is your jewelry store overview today</p>
                 </div>
-                <div style={{ marginTop: 65,width:'45%' }}>
+                <div className={dashboardStyle.filterBox} style={{ marginTop: 65,width:'45%' }}>
                     <SwitchTab
                         value={value}
                         selected={selected}
@@ -131,12 +133,12 @@ export const Dashboard = () => {
                     <IncomeIcon />
                     <span>Today’s Gold Rate</span>
                 </div>
-                <div className={dashboardStyle.goldRateStyle} style={{ gap: 50, paddingTop: 20 }}>
-                    <div>
+                <div className={`${dashboardStyle.goldRateStyle} ${dashboardStyle.goldGrid}`} style={{ gap: 50, paddingTop: 20 }}>
+                    <div className={dashboardStyle.goldField}>
                         <label className={dashboardStyle.labelStyle}>
                             22k gold
                         </label>
-                        <div className={dashboardStyle.goldRateStyle}>
+                        <div className={`${dashboardStyle.goldRateStyle} ${dashboardStyle.goldInputRow}`}>
                             <TextField
                                 type='text'
                                 onBlur={handleBlur}
@@ -211,11 +213,11 @@ export const Dashboard = () => {
                             errors.k22 && touched.k22 && <p style={{ color: "red", fontSize: "12px" }}>{errors.k22}</p>
                         }
                     </div>
-                    <div>
+                    <div className={dashboardStyle.goldField}>
                         <label className={dashboardStyle.labelStyle}>
                             18k gold
                         </label>
-                        <div className={dashboardStyle.goldRateStyle}>
+                        <div className={`${dashboardStyle.goldRateStyle} ${dashboardStyle.goldInputRow}`}>
                             <TextField
                                 type='text'
                                 onBlur={handleBlur}
@@ -290,11 +292,11 @@ export const Dashboard = () => {
                             errors.k18 && touched.k18 && <p style={{ color: "red", fontSize: "12px" }}>{errors.k18}</p>
                         }
                     </div>
-                    <div>
+                    <div className={dashboardStyle.goldField}>
                         <label className={dashboardStyle.labelStyle}>
                             GST in %
                         </label>
-                        <div className={dashboardStyle.goldRateStyle}>
+                        <div className={`${dashboardStyle.goldRateStyle} ${dashboardStyle.goldInputRow}`}>
                             <TextField
                                 type='text'
                                 onBlur={handleBlur}
@@ -376,7 +378,7 @@ export const Dashboard = () => {
                     return (
                         <div className={dashboardStyle.cardStyle} key={index?.id}>
                             <div className={dashboardStyle.iconStyle}>
-                                <div>{item.icon}</div>
+                                <div className={dashboardStyle.iconBox}>{item.icon}</div>
                                 <div
                                     className={dashboardStyle.nameStyle}
                                     style={{ marginLeft: 10 }}

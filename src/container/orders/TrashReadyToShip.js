@@ -146,7 +146,7 @@ export const TrashReadyToShip = () => {
     );
 
     return (
-        <div style={{ padding: 20, marginTop: 60 }} >
+     <div className={orderStyle.trashOrdersPage}>
             <div className={productStyle.container}>
                 <div>
                     <div>
@@ -170,7 +170,7 @@ export const TrashReadyToShip = () => {
 
 
 
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20 }}>
+           <div className={orderStyle.trashOrdersFilters}>
                 <div className={productStyle.search} style={{ width: '40%' }}>
                     <div style={{ cursor: 'pointer', marginTop: 5 }}>
                         <SearchIcon />
@@ -187,7 +187,7 @@ export const TrashReadyToShip = () => {
                 </div>
             </div>
             <div className={productStyle.productStockContainer} style={{ marginTop: 10 }}>
-                <div className={productStyle.header}>
+                <div className={`${productStyle.header} ${orderStyle.trashOrdersTableHeader}`}>
                     {/* <CustomizedCheckbox /> */}
                     <div className={orderStyle.orderMainStyle}> Order Id </div>
 
@@ -215,7 +215,10 @@ export const TrashReadyToShip = () => {
                                 <div>
                                     {trashOrdersData?.data?.map((item, index) => {
                                         return (
-                                            <div className={productStyle.info} key={index}>
+                                           <div
+    className={`${productStyle.info} ${orderStyle.trashOrdersTableRow}`}
+    key={index}
+>
                                                 <div className={orderStyle.orderMainStyle} style={{ color: '#1D1F2C' }}> {item?._id} </div>
                                                 <div className={orderStyle.productNameStyle} style={{width:'35%'}}>
 

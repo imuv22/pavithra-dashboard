@@ -88,7 +88,7 @@
 }
 
 .productCardStyle {
-    width: 1, 128px;
+    width: 1128px;
     height: fit-content;
     background: #FFFFFF;
     border: 1px solid #DCDEE3;
@@ -176,5 +176,357 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
+    }
+}
+
+/* Customer details cards */
+.infoCardStyle {
+    width: 100%;
+    max-width: 552px;
+    min-width: 0;
+    height: fit-content;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+}
+
+/* Orders main card */
+.productCardStyle {
+    width: 100%;
+    max-width: 1128px;
+    min-width: 0;
+    height: fit-content;
+    background: #FFFFFF;
+    border: 1px solid #DCDEE3;
+    box-shadow: 0px 4px 30px 0px #4D54640D;
+    border-radius: 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+/* Product information */
+.productMainStyle {
+    min-width: 0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+/* Card layout */
+.cardWrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 13px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Customer text */
+.proNameText {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 100%;
+}
+
+/* Header */
+.headerStyle {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+/* Mobile and tablet */
+@media screen and (max-width: 1024px) {
+    .cardWrap {
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .infoCardStyle {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .productCardStyle {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* Mobile */
+@media screen and (max-width: 600px) {
+    .customerStyle,
+    .numberStyle,
+    .emailStyle,
+    .statusStyle,
+    .dateStyle,
+    .actionStyle {
+        font-size: 12px;
+        min-width: 0;
+    }
+
+    .productMainStyle {
+        min-width: 160px;
+        width: 160px;
+    }
+
+    .infoCardStyle {
+        padding-bottom: 16px;
+        border-radius: 12px;
+    }
+
+    .productCardStyle {
+        border-radius: 12px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .headerStyle {
+        padding: 14px !important;
+    }
+
+    .cardWrap {
+        gap: 12px;
+    }
+
+    .proNameText {
+        font-size: 13px;
+        line-height: 20px;
+    }
+
+    .calendarStyle {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+/* Small mobile */
+@media screen and (max-width: 375px) {
+    .productMainStyle {
+        min-width: 140px;
+        width: 140px;
+    }
+
+    .infoCardStyle {
+        border-radius: 10px;
+    }
+
+    .proNameText {
+        font-size: 12px;
+    }
+}
+.pageContainer {
+    width: 100%;
+    min-width: 0;
+    padding: 20px;
+    margin-top: 60px;
+    box-sizing: border-box;
+}
+
+@media screen and (max-width: 600px) {
+    .pageContainer {
+        padding: 12px !important;
+        margin-top: 60px !important;
+    }
+}
+/* =================================
+   CUSTOMERS DETAILS - RESPONSIVE
+================================= */
+
+.pageContainer {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 20px;
+    margin-top: 60px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.cardWrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.infoCardStyle {
+    width: calc(50% - 7px);
+    max-width: 552px;
+    min-width: 0;
+    height: fit-content;
+    box-sizing: border-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.productCardStyle {
+    width: 100%;
+    max-width: 1128px;
+    min-width: 0;
+    height: fit-content;
+    box-sizing: border-box;
+    background: #FFFFFF;
+    border: 1px solid #DCDEE3;
+    box-shadow: 0px 4px 30px 0px #4D54640D;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.headerStyle {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    align-items: center;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+}
+
+.proNameText {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Orders table horizontal scroll */
+.ordersTableScroll {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Table heading row */
+.ordersTableScroll > div:first-child {
+    min-width: 1050px;
+    width: 1050px;
+    box-sizing: border-box;
+}
+
+/* Order data rows */
+.ordersTableScroll > div:nth-child(2) {
+    min-width: 1050px;
+    width: 1050px;
+    box-sizing: border-box;
+}
+
+.ordersTableScroll > div:nth-child(2) > div {
+    min-width: 1050px;
+    box-sizing: border-box;
+}
+
+/* Empty state */
+.emptyStateWrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 350px;
+    padding: 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.emptyStateWrap :global(img) {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    max-height: 260px;
+    object-fit: contain;
+    margin: 0 auto;
+}
+
+/* Tablet */
+@media screen and (max-width: 1024px) {
+    .pageContainer {
+        padding: 16px;
+    }
+
+    .cardWrap {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .infoCardStyle {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .productCardStyle {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* Mobile */
+@media screen and (max-width: 600px) {
+    .pageContainer {
+        padding: 12px !important;
+        margin-top: 60px !important;
+    }
+
+    .infoCardStyle {
+        padding-bottom: 16px;
+        border-radius: 12px;
+    }
+
+    .productCardStyle {
+        border-radius: 12px;
+    }
+
+    .headerStyle {
+        padding: 14px !important;
+    }
+
+    .proNameText {
+        font-size: 13px;
+        line-height: 20px;
+    }
+
+    .emptyStateWrap {
+        min-height: 300px;
+        padding: 16px 8px;
+    }
+
+    .emptyStateWrap :global(img) {
+        max-width: 200px;
+        max-height: 220px;
+    }
+}
+
+/* Small mobile */
+@media screen and (max-width: 375px) {
+    .pageContainer {
+        padding: 10px !important;
+    }
+
+    .infoCardStyle {
+        border-radius: 10px;
+    }
+
+    .emptyStateWrap {
+        min-height: 260px;
+    }
+
+    .emptyStateWrap :global(img) {
+        max-width: 170px;
+        max-height: 190px;
     }
 }

@@ -172,3 +172,170 @@
     text-decoration-skip-ink: none;
     color: #667085;
 }
+
+/* =====================================================
+   RESPONSIVE (added at the bottom - nothing above changed)
+   !important is used only where the JS has inline styles.
+   Desktop (> 991px) is unaffected.
+   ===================================================== */
+
+/* hidden on desktop */
+.mobileSubtitle {
+    display: none;
+}
+
+/* tablet and below: sidebar is a drawer, header is a fixed 50px bar */
+@media (max-width: 991px) {
+    .page {
+        padding: 12px !important;
+    }
+
+    .headRow {
+        flex-direction: column;
+        margin-top: 50px !important;      /* clears the fixed header */
+    }
+
+    .titleBox {
+        margin-top: 8px !important;
+    }
+
+    .filterBox {
+        margin-top: 12px !important;
+        width: 100% !important;
+    }
+
+    .cardStyle {
+        width: calc(50% - 10px);
+    }
+}
+
+/* phones */
+@media (max-width: 767px) {
+    .welcomeText {
+        font-size: 24px;
+        line-height: 32px;
+        margin: 0;
+    }
+
+    .mobileSubtitle {
+        display: block;
+        margin: 4px 0 0;
+        font-family: Public Sans;
+        font-size: 14px;
+        color: #667085;
+    }
+
+    /* gold rate: 22k / 18k / GST stacked */
+    .goldGrid {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px !important;
+        padding-top: 16px !important;
+    }
+
+    .goldField {
+        width: 100%;
+    }
+
+    .goldInputRow {
+        width: 100%;
+    }
+
+    .goldInputRow :global(.MuiTextField-root) {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    /* stat cards: one per row, icon left, label over value */
+    .cardWrap {
+        gap: 12px;
+    }
+
+    .cardStyle {
+        width: 100%;
+        height: auto;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 16px;
+        align-items: center;
+    }
+
+    .iconStyle {
+        display: contents;                /* icon + name become grid items */
+    }
+
+    .iconBox {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #FDE9D9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cardStyle .nameStyle {
+        grid-column: 2;
+        grid-row: 1;
+        margin-left: 0 !important;
+        font-size: 14px;
+        line-height: 20px;
+        text-transform: uppercase;
+    }
+
+    /* the number (or its loading skeleton) is the last child of the card */
+    .cardStyle > :last-child {
+        grid-column: 2;
+        grid-row: 2;
+        min-width: 0;
+    }
+
+    .numStyle {
+        font-size: 22px;
+        line-height: 30px;
+        margin-top: 0;
+        word-break: break-word;
+    }
+}
+@media (max-width: 767px) {
+    /* inline style sets width:45% and marginTop:65, so !important is needed */
+    div.filterBox {
+        width: 100% !important;
+        margin-top: 16px !important;
+    }
+
+    /* the tab pill: taller, grows to fit its tabs */
+    .filterBox > div {
+        display: flex;
+        align-items: stretch;
+        width: 100%;
+        height: auto;
+        min-height: 68px;
+        padding: 6px;
+        gap: 4px;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    /* each tab: equal width, two lines allowed, taller row */
+    .filterBox > div > * {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: auto;
+        min-height: 56px;
+        padding: 8px 4px;
+        font-size: 14px;
+        line-height: 20px;
+        text-align: center;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: normal;
+    }
+}

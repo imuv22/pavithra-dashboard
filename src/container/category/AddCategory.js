@@ -85,7 +85,7 @@ const AddCategory = () => {
     };
 
     return (
-        <div style={{ marginTop: 50, padding: 20 }}>
+        <div className={categoryStyle.formPage}>
             <div className={categoryStyle.container}>
                 <div>
                     <div>
@@ -97,7 +97,7 @@ const AddCategory = () => {
                     <span>Back to list</span>
                 </div>
             </div>
-            <div className={categoryStyle.entryView} style={{ marginTop: 30 }}>
+            <div className={`${categoryStyle.entryView} ${categoryStyle.formLayout}`} style={{ marginTop: 30 }}>
                 <div className={categoryStyle.variationStyle}>
                     <h6 className={categoryStyle.variationText}>
                         General Information

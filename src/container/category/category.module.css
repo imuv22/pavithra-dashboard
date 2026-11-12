@@ -1,3 +1,4 @@
+
 .container {
     display: flex;
     justify-content: space-between;
@@ -32,7 +33,6 @@
     padding: 10px 14px 10px 14px;
     gap: 4px;
     border-radius: 8px;
-
 }
 
 .addStyle span {
@@ -140,7 +140,6 @@
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
     background: #F9F9FC;
-
 }
 
 .dateStyle {
@@ -207,9 +206,6 @@
     /* align-items: center; */
     border-bottom: 1px solid #F0F1F3;
     width: 100%;
-
-
-
 }
 
 .entryView {
@@ -230,7 +226,6 @@
     color: #667085;
 }
 
-
 .activePage {
     background: #1D1F2C;
     width: 32px;
@@ -244,7 +239,6 @@
     letter-spacing: 0.005em;
     text-align: center;
     color: #FFFFFF;
-
 }
 
 .notifText {
@@ -309,7 +303,6 @@
     text-underline-position: from-font;
     text-decoration-skip-ink: none;
     color: #E87819;
-
 }
 
 .backToListStyle {
@@ -339,7 +332,7 @@
     padding: 20px;
     border-radius: 8px;
     background: #FFFFFF;
-    border: 1px solid #E0E2E7
+    border: 1px solid #E0E2E7;
 }
 
 .variationText {
@@ -368,7 +361,7 @@
     padding: 20px;
     border-radius: 8px;
     background: #FFFFFF;
-    border: 1px solid #E0E2E7
+    border: 1px solid #E0E2E7;
 }
 
 .imageUpload1 {
@@ -382,19 +375,6 @@
     padding: 20px;
     position: relative;
 }
-
-/* .imageUpload1:after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border: 2px solid transparent;
-    border-image: linear-gradient(to right, #667085 1%, transparent 1%);
-    border-image-slice: 1;
-    border-width: 2px;
-} */
 
 .imageView {
     align-items: center;
@@ -453,4 +433,544 @@
     justify-content: end;
     text-align: center;
     gap: 20px;
+}
+
+/* ================= Responsive ================= */
+
+.page {
+    padding: 20px;
+    margin-top: 60px;
+}
+
+.formPage {
+    padding: 20px;
+    margin-top: 50px;
+}
+
+.headerActions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.searchWrap {
+    width: 50%;
+}
+
+/* ---------- Table scroller ---------- */
+
+.tableWrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.tableWrap::-webkit-scrollbar {
+    height: 5px;
+}
+
+.tableWrap::-webkit-scrollbar-thumb {
+    background-color: #1D1F2C;
+    border-radius: 2px;
+}
+
+/* Subcategories list container */
+
+.listContainer {
+    overflow: hidden;
+}
+
+/* ---------- Mobile cards: hidden by default (desktop / tablet) ---------- */
+
+.mobileOnly {
+    display: none;
+}
+
+/* ---------- Mobile card pieces ---------- */
+
+.card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #FFFFFF;
+    border: 1px solid #E0E2E7;
+    border-radius: 14px;
+    padding: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+
+.cardImg {
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
+    border: 1px solid #E0E2E7;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.cardBody {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.cardTitle {
+    font-family: Public Sans;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 22px;
+    color: #1D1F2C;
+    overflow-wrap: anywhere;
+}
+
+.cardMeta {
+    font-family: Public Sans;
+    font-size: 13px;
+    line-height: 18px;
+    color: #667085;
+    overflow-wrap: anywhere;
+}
+
+.cardMeta strong {
+    color: #1D1F2C;
+    font-weight: 600;
+}
+
+.cardMetaLight {
+    font-family: Public Sans;
+    font-size: 12px;
+    line-height: 16px;
+    color: #667085;
+}
+
+.cardRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    align-self: stretch;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.statusPill {
+    font-family: Public Sans;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.statusActive {
+    background: #D9F5E3;
+    color: #0B6B3A;
+}
+
+.statusInactive {
+    background: #FEE4E2;
+    color: #B42318;
+}
+
+.cardActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.iconBtn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #F0F1F3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.iconBtnDanger {
+    background: #FEE2E2;
+}
+
+/* ---------- Tablet and below (<= 1024px) ---------- */
+
+@media (max-width: 1024px) {
+    .tableWrap > div {
+        min-width: 900px;
+    }
+}
+
+/* ---------- Sidebar is a drawer (<= 991px) ---------- */
+
+@media (max-width: 991px) {
+    .tableWrap .entryView {
+        position: sticky;
+        left: 0;
+        box-sizing: border-box;
+        width: min(100%, calc(100vw - 40px));
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+/* ---------- Mobile (<= 767px) ---------- */
+
+@media (max-width: 767px) {
+    .page,
+    .formPage {
+        padding: 12px;
+    }
+
+    .container {
+        gap: 12px;
+    }
+
+    .categoryText {
+        font-size: 20px;
+        line-height: 32px;
+    }
+
+    .headerActions {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .searchStyle {
+        gap: 10px;
+    }
+
+    .searchWrap {
+        width: auto;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .filter {
+        flex-shrink: 0;
+    }
+
+    /* Table rows become cards */
+
+    .desktopOnly {
+        display: none !important;
+    }
+
+    .mobileOnly {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .productStockContainer.tableWrap,
+    .productStockContainer.listContainer {
+        background: transparent;
+        border: none;
+        padding: 0;
+        overflow: visible;
+    }
+
+    .tableWrap > div {
+        min-width: 0;
+    }
+
+    .tableWrap .entryView {
+        position: static;
+        width: 100%;
+        padding: 16px 2px !important;
+        align-items: center;
+    }
+
+    /* Add / edit forms */
+
+    .formLayout {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .formLayout .variationStyle,
+    .formLayout .thumbanilStyle {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .catStatusStyle {
+        height: auto;
+        padding: 16px;
+        box-sizing: border-box;
+    }
+
+    .buttons {
+        flex-wrap: wrap;
+    }
+}
+
+/* =========================================
+   EDIT CATEGORY / EDIT SUBCATEGORY
+   RESPONSIVE STYLES
+========================================= */
+
+.editPage {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-top: 50px;
+    padding: 20px;
+    overflow-x: hidden;
+}
+
+.editFormLayout {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 30px;
+    align-items: flex-start;
+    gap: 2%;
+}
+
+.editFormLayout .variationStyle {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.editFormLayout .thumbanilStyle {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.editField {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin-top: 20px;
+}
+
+.editField > .label {
+    display: inline-block;
+    margin-bottom: 8px;
+}
+
+/* Material UI fields - CSS Modules global selectors */
+
+.editField :global(.MuiFormControl-root),
+.editField :global(.MuiTextField-root),
+.editField :global(.MuiInputBase-root) {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.editField :global(.MuiFormControl-root),
+.editField :global(.MuiTextField-root) {
+    width: 100%;
+}
+
+.editError {
+    color: red;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.editImagePreview {
+    display: block;
+    max-width: 100%;
+    width: auto;
+    max-height: 220px;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto;
+}
+
+.editFormLayout .buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.editFormLayout .catStatusStyle {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* ---------- Tablet ---------- */
+
+@media screen and (min-width: 768px) and (max-width: 991px) {
+    .editPage {
+        padding: 18px;
+    }
+
+    .editFormLayout {
+        gap: 20px;
+    }
+
+    .editFormLayout .variationStyle {
+        width: 62%;
+    }
+
+    .editFormLayout .thumbanilStyle {
+        width: 36%;
+    }
+
+    .editImagePreview {
+        max-height: 190px;
+    }
+}
+
+/* ---------- Mobile ---------- */
+
+@media screen and (max-width: 767px) {
+    .editPage {
+        margin-top: 20px;
+        padding: 12px;
+    }
+
+    .editPage .container {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        width: 100%;
+    }
+
+    .editPage .categoryText {
+        font-size: 21px;
+        line-height: 1.4;
+    }
+
+    .editPage .backToListStyle {
+        width: fit-content;
+        margin: 0;
+    }
+
+    .editFormLayout {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 18px;
+        margin-top: 20px;
+    }
+
+    .editFormLayout .variationStyle,
+    .editFormLayout .thumbanilStyle {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 16px;
+        box-sizing: border-box;
+    }
+
+    .editFormLayout .variationText {
+        font-size: 15px;
+    }
+
+    .editField {
+        width: 100%;
+        margin-top: 16px;
+    }
+
+    .editField :global(.MuiFormControl-root),
+    .editField :global(.MuiTextField-root),
+    .editField :global(.MuiInputBase-root) {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .editField :global(.MuiSelect-select) {
+        box-sizing: border-box;
+    }
+
+    .editFormLayout .buttons {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .editFormLayout .buttons button {
+        min-width: 110px;
+        max-width: 100%;
+        font-size: 13px;
+    }
+
+    .editFormLayout .catStatusStyle {
+        width: 100%;
+        height: auto;
+        margin-top: 20px;
+        padding: 14px;
+        box-sizing: border-box;
+    }
+
+    .editFormLayout .imageUpload1 {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .editFormLayout .imageView {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .editImagePreview {
+        max-width: 100%;
+        max-height: 180px;
+        object-fit: contain;
+    }
+
+    .editFormLayout .uploadBox {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .editFormLayout .uploadText {
+        font-size: 12px;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* ---------- Small Mobile ---------- */
+
+@media screen and (max-width: 380px) {
+    .editPage {
+        padding: 10px;
+    }
+
+    .editFormLayout .variationStyle,
+    .editFormLayout .thumbanilStyle {
+        padding: 12px;
+    }
+
+    .editFormLayout .buttons {
+        gap: 8px;
+    }
+
+    .editFormLayout .buttons button {
+        min-width: 95px;
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .editPage .categoryText {
+        font-size: 19px;
+    }
+
+    .editImagePreview {
+        max-height: 150px;
+    }
 }

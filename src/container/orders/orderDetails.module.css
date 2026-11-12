@@ -1,11 +1,73 @@
+
+/* ---------- Page ---------- */
+.page {
+    padding: 20px;
+    margin-top: 60px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+div.pageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+}
+
+div.actionRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 100%;
+}
+
 .productStockContainer {
     width: 100%;
+    max-width: 100%;
     height: fit-content;
     border-radius: 8px;
     border: 1px solid #E0E2E7;
     background-color: #FFFFFF;
-    /* overflow-x: auto; */
-    /* white-space: nowrap; */
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.productStyle {
+    flex-direction: row;
+    justify-content: space-between;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.productStyle .iconStyle {
+    flex-wrap: wrap;
+}
+
+/* ---------- Products table split ---------- */
+.tableSplit {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+}
+
+.tableLeft {
+    width: 60%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.tableRight {
+    width: 40%;
+    min-width: 0;
+    border-left: 6px solid #EEEEEE;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .scrollContainer {
@@ -14,15 +76,12 @@
     white-space: nowrap;
 }
 
-/* Custom Scrollbar */
 .scrollContainer::-webkit-scrollbar {
     height: 5px;
-    /* Thin scrollbar */
 }
 
 .scrollContainer::-webkit-scrollbar-thumb {
     background-color: #1D1F2C;
-    /* Dark scrollbar color */
     border-radius: 2px;
 }
 
@@ -31,199 +90,175 @@
     justify-content: flex-start;
     gap: 13px;
     width: 100%;
+    min-width: 0;
 }
+
+.tabViewCard {
+    display: none;
+}
+
 .dateStyle {
     display: flex;
     justify-content: flex-start;
     gap: 8px;
+    flex-wrap: wrap;
 }
 
-.skuText {
-    width: 20%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.goldTypeText {
-    width: 16%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.goldWeightText {
-    width: 19%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.goldRateText {
-    width: 17%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.makingChargesText {
-    width: 20%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.stoneChargesText {
-    width: 20%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.diamondCaratText {
-    width: 20%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.diamondPerCaratText {
-    width: 25%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.diamondCostText {
-    width: 20%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.polkiCarateText {
-    width: 20%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.polkiPerCaratText {
-    width: 20%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.polkiCostText {
-    width: 20%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.gstText {
-    width: 10%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-.finalPriceText {
-    width: 18%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.qytText {
-    width: 34%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
-.priceStyle {
-    width: 27%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: left;
-}
-
+/* ---------- Shared table text style ---------- */
+.skuText,
+.goldTypeText,
+.goldWeightText,
+.goldRateText,
+.makingChargesText,
+.stoneChargesText,
+.diamondCaratText,
+.diamondPerCaratText,
+.diamondCostText,
+.polkiCarateText,
+.polkiPerCaratText,
+.polkiCostText,
+.gstText,
+.finalPriceText,
+.qytText,
+.priceStyle,
 .pendingAmountStyle {
+    font-family: Public Sans;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0.005em;
+    color: #4A4C56;
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.skuText { width: 20%; }
+.goldTypeText { width: 16%; }
+.goldWeightText { width: 19%; }
+.goldRateText { width: 17%; }
+.makingChargesText { width: 20%; }
+.stoneChargesText { width: 20%; }
+.diamondCaratText { width: 20%; }
+.diamondPerCaratText { width: 25%; }
+.diamondCostText { width: 20%; }
+.polkiCarateText { width: 20%; }
+.polkiPerCaratText { width: 20%; }
+.polkiCostText { width: 20%; }
+.gstText { width: 10%; }
+.finalPriceText { width: 18%; }
+.qytText { width: 34%; }
+.priceStyle { width: 27%; }
+.pendingAmountStyle { width: 45%; }
+
+.productTextStyle {
+    width: 700px;
+    font-family: Public Sans;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0.005em;
+    color: #4A4C56;
+    text-align: left;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.header {
+    width: 100%;
+    min-width: max-content;
+    min-height: 42px;
+    padding: 12px 20px;
+    flex-direction: row;
+    display: flex;
+    align-items: center;
+    background: #F5F6F9;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-sizing: border-box;
+}
+
+.info {
+    padding: 0 20px;
+    color: var(--Gray-900, #191B1C);
+    font-family: "Public Sans";
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    display: flex;
+    text-transform: capitalize;
+    align-items: center;
+    position: sticky;
+    min-height: 100px;
+    box-sizing: border-box;
+}
+
+.bottomLineStyle {
+    width: 100%;
+    border-bottom: 1px solid #E5E7E8;
+}
+
+.totalAmountStyle {
+    width: 64%;
+    font-family: Public Sans;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0.005em;
+    color: #4A4C56;
+    text-align: right;
+}
+
+.fullyPaid {
     width: 45%;
     font-family: Public Sans;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 500;
     line-height: 20px;
     letter-spacing: 0.005em;
-    color: #4A4C56;
+    color: #07da5f;
     text-align: left;
 }
 
+.pendingAmount {
+    display: flex;
+    align-items: center;
+    font-family: Public Sans;
+    font-weight: 500;
+    font-size: 10px;
+    line-height: 20px;
+    letter-spacing: 0.5%;
+    color: #F92929;
+}
+
+.exWeighttyle {
+    font-family: Public Sans;
+    font-weight: 400;
+    font-size: 10px;
+    line-height: 20px;
+    letter-spacing: 0.005em;
+    color: #F92929;
+    text-transform: capitalize;
+}
+
+.orderTypeStyle {
+    width: fit-content;
+    max-width: 100%;
+    border-radius: 1px;
+    background: #E878190D;
+    padding: 5px 10px;
+    font-family: Poppins;
+    font-weight: 400;
+    font-size: 8px;
+    line-height: 150%;
+    text-align: center;
+    vertical-align: middle;
+    color: #E87819;
+}
+
+/* ---------- Cards ---------- */
 .backgroundStyle {
     width: 36px;
     height: 36px;
@@ -234,6 +269,8 @@
     align-items: center;
     display: flex;
     justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
 }
 
 .generalInfoStyle {
@@ -241,6 +278,8 @@
     justify-content: flex-start;
     align-items: center;
     flex-direction: row;
+    min-width: 0;
+    gap: 10px;
 }
 
 .generalInfoTextStyle {
@@ -251,12 +290,14 @@
     letter-spacing: 0.005em;
     text-align: left;
     color: #1D1F2C;
+    overflow-wrap: anywhere;
 }
 
 .lineStyle {
-    width: 312px;
-    height: 0px;
-    border-bottom: 1px solid #E0E2E7
+    width: 100%;
+    max-width: 312px;
+    height: 0;
+    border-bottom: 1px solid #E0E2E7;
 }
 
 .textStyle {
@@ -267,12 +308,15 @@
     letter-spacing: 0.005em;
     text-align: left;
     color: #667085;
+    overflow-wrap: anywhere;
 }
 
 .statusStyling {
-    width: 282px;
-    height: 40px;
-    padding: 10px 12px 10px 12px;
+    width: 100%;
+    max-width: 282px;
+    min-height: 40px;
+    height: auto;
+    padding: 10px 12px;
     border-radius: 8px;
     border: 1px solid #E0E2E7;
     display: flex;
@@ -286,18 +330,125 @@
     letter-spacing: 0.005em;
     text-align: left;
     color: #1D1F2C;
+    box-sizing: border-box;
+    gap: 8px;
 }
 
 .shipingCardStyle {
     width: 331px;
+    max-width: 100%;
     height: fit-content;
-    /* padding: 24px; */
     gap: 16px;
     border-radius: 8px;
     border: 1px solid #E0E2E7;
     background-color: #FFFFFF;
+    box-sizing: border-box;
+    min-width: 0;
 }
 
+.viewCardStyle {
+    width: 337px;
+    max-width: 100%;
+    height: fit-content;
+    gap: 16px;
+    border-radius: 8px;
+    border: 1px solid #E0E2E7;
+    background-color: #FFFFFF;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.iconStyle {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.proNameText {
+    font-family: Public Sans;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0.005em;
+    text-align: left;
+    color: #1D1F2C;
+    text-transform: capitalize;
+    overflow-wrap: anywhere;
+}
+
+.filterTextStyle {
+    font-family: Public Sans;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0.005em;
+    text-align: left;
+    color: #667085;
+}
+
+.goldRateStyle {
+    font-family: Public Sans;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0.005em;
+    text-align: left;
+    color: #4A4C56;
+}
+
+.goldRateStyle span {
+    color: #1D1F2C;
+}
+
+.exportStyle {
+    width: fit-content;
+    max-width: 100%;
+    min-height: 40px;
+    height: auto;
+    padding: 10px 14px;
+    gap: 4px;
+    border-radius: 8px;
+    background: #F0F1F3;
+    font-family: Public Sans;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: 0.005em;
+    text-align: left;
+    color: #1D1F2C;
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.downloadingButtonStyle {
+    width: 118px;
+    max-width: 100%;
+    min-height: 40px;
+    height: auto;
+    padding: 10px 14px;
+    gap: 4px;
+    border-radius: 8px;
+    background: #F0F1F3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Public Sans;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: 0.005em;
+    text-align: center;
+    color: #1D1F2C;
+    box-sizing: border-box;
+}
+
+/* ---------- Legacy classes ---------- */
 .orderDateStyle {
     font-family: Inter;
     font-size: 19.17px;
@@ -317,9 +468,9 @@
 }
 
 .dummyLineStyle {
-    width: 0px;
+    width: 0;
     height: 25px;
-    border: 1.37px solid #D0D5DD
+    border: 1.37px solid #D0D5DD;
 }
 
 .estimateDeliveryStyle {
@@ -332,13 +483,11 @@
 }
 
 .bottomLine {
-    width: 1150px;
-    /* height: 1px; */
+    width: 100%;
+    max-width: 1150px;
     border: 1.37px solid #D0D5DD;
     margin-top: 20px;
 }
-
-
 
 .prizeText {
     font-family: Inter;
@@ -362,12 +511,14 @@
     display: flex;
     justify-content: space-between;
     padding-top: 20px;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 
 .paymentInfo {
-    /* background-color: #f5f5f5; */
     padding-top: 10px;
     border-radius: 8px;
+    min-width: 0;
 }
 
 .paymentCard {
@@ -375,6 +526,8 @@
     align-items: center;
     justify-content: flex-start;
     margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .cardIcon {
@@ -393,6 +546,7 @@
     line-height: 38.34px;
     text-align: left;
     color: #667085;
+    overflow-wrap: anywhere;
 }
 
 .deliveryInfo span {
@@ -402,111 +556,7 @@
     line-height: 27.38px;
     text-align: left;
     color: #667085;
-}
-
-
-.exportStyle {
-    width: fit-content;
-    height: 40px;
-    padding: 10px 14px 10px 14px;
-    gap: 4px;
-    border-radius: 8px;
-    background: #F0F1F3;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    text-align: left;
-    color: #1D1F2C;
-    cursor: pointer;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-}
-
-.productStyle {
-    flex-direction: row;
-    justify-content: space-between;
-    display: flex;
-}
-
-.filterTextStyle {
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    text-align: left;
-    color: #667085;
-}
-
-.header {
-    width: 100%;
-    height: 42px;
-    padding: 12px 20px 12px 20px;
-    flex-direction: row;
-    display: flex;
-    align-items: center;
-    background: #F5F6F9;
-    /* margin-top: 10px; */
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    /* gap: 40px; */
-}
-
-.proNameText {
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    text-align: left;
-    color: #1D1F2C;
-    text-transform: capitalize;
-}
-
-.categoryStyle {
-    font-family: Public Sans;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 18px;
-    letter-spacing: 0.005em;
-    text-align: left;
-    color: #667085;
-}
-
-.totalAmountStyle {
-    width: 64%;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #4A4C56;
-    text-align: right;
-}
-
-.downloadingButtonStyle {
-    width: 118px;
-    height: 40px;
-    padding: 10px 14px 10px 14px;
-    gap: 4px;
-    border-radius: 8px;
-    background: #F0F1F3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    text-align: center;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-    color: #1D1F2C;
+    overflow-wrap: anywhere;
 }
 
 .productContainer {
@@ -514,25 +564,26 @@
     flex-direction: row;
     justify-content: flex-start;
     gap: 10px;
-    margin-left: 20px;
-    margin-right: 20px;
-    margin-bottom: 20px;
+    margin: 0 20px 20px;
     flex-wrap: wrap;
+    min-width: 0;
 }
 
 .productCard {
     padding: 10px;
-    /* border: 1px solid #E5E7EB; */
     border-radius: 10px;
     box-shadow: 3px 3px 14px 5px #00000014;
     background-color: #fff;
+    box-sizing: border-box;
+    min-width: 0;
 }
 
 .productsInfo {
     display: flex;
     justify-content: flex-start;
     align-items: center;
-
+    gap: 10px;
+    min-width: 0;
 }
 
 .productHeading {
@@ -548,6 +599,7 @@
     width: 100px;
     height: 100px;
     object-fit: contain;
+    max-width: 100%;
 }
 
 .productPrice {
@@ -560,39 +612,14 @@
     margin-top: 10px;
 }
 
-.productTextStyle {
-    width: 700px;
+.categoryStyle {
     font-family: Public Sans;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
     letter-spacing: 0.005em;
-    color: #4A4C56;
     text-align: left;
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-}
-
-.info {
-    padding: 0px 20px;
-    color: var(--Gray-900, #191B1C);
-    font-family: "Public Sans";
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    display: flex;
-    text-transform: capitalize;
-    align-items: center;
-    position: sticky;
-    height: 100px;
-    /* gap: 40px; */
-}
-
-.bottomLineStyle {
-    width: 100%;
-    border-bottom: 1px solid #E5E7E8;
+    color: #667085;
 }
 
 .nameStyle {
@@ -616,108 +643,289 @@
     margin-top: 5px;
 }
 
-.viewCardStyle {
-    width: 337px;
-    height: fit-content;
-    gap: 16px;
-    border-radius: 8px;
-    border: 1px solid #E0E2E7;
-    background-color: #FFFFFF;
-}
-
-.iconStyle {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-}
-
-.goldRateStyle {
-    font-family: Public Sans;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-    color: #4A4C56;
-}
-
-.goldRateStyle span {
-    color: #1D1F2C;
-}
-
-.orderTypeStyle {
-    width: fit-content;
-    /* height: 15; */
-    border-radius: 1px;
-    background: #E878190D;
-    padding: 5px 10px;
-    font-family: Poppins;
-    font-weight: 400;
-    font-size: 8px;
-    line-height: 150%;
-    letter-spacing: 0%;
-    text-align: center;
-    vertical-align: middle;
-    color: #E87819;
-
-}
-
-.pendingAmount {
-    display: flex;
-    align-items: center;
-    font-family: Public Sans;
-    font-weight: 500;
-    font-size: 10px;
-    line-height: 20px;
-    letter-spacing: 0.5%;
-    color: #F92929;
-}
-.fullyPaid {
-    width: 45%;
-    font-family: Public Sans;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #07da5f;
-    text-align: left;
-}
-.exWeighttyle{
-    font-family: Public Sans;
-    font-weight: 400;
-    font-size: 10px;
-    line-height: 20px;
-    letter-spacing: 0.005em;
-    color: #F92929;
-    text-transform: capitalize;
-}
-.tabViewCard{
-    display: none;
-}
+/* =========================================================
+   TABLET
+   ========================================================= */
 @media (max-width: 1024px) {
+    .page {
+        padding: 16px;
+    }
+
     .cardWrap {
         display: none;
     }
-    .tabViewCard{
+
+    .tabViewCard {
         display: flex;
-        gap: 25px;
+        gap: 16px;
+        align-items: flex-start;
+        width: 100%;
+        min-width: 0;
     }
+
+    .tabViewCard > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .viewCardStyle,
+    .shipingCardStyle {
+        width: 100%;
+    }
+
     .pendingAmountStyle {
         width: 60%;
-        font-family: Public Sans;
         font-size: 12px;
         font-weight: 400;
     }
-    /* .totalAmountStyle {
-        width: 64%;
-        font-family: Public Sans;
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 20px;
-        letter-spacing: 0.005em;
-        color: #4A4C56;
+
+    .tableLeft {
+        width: 60%;
+    }
+
+    .tableRight {
+        width: 40%;
+    }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+@media (max-width: 767px) {
+    .page {
+        padding: 12px;
+        margin-top: 60px;
+        width: 100%;
+    }
+
+    div.pageHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding-top: 12px;
+    }
+
+    div.actionRow {
+        width: 100%;
+        gap: 8px;
+    }
+
+    div.actionRow > * {
+        max-width: 100%;
+    }
+
+    .productStyle {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .tabViewCard {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .tabViewCard > div {
+        width: 100%;
+        flex: none;
+    }
+
+    .lineStyle,
+    .statusStyling,
+    .shipingCardStyle,
+    .viewCardStyle {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .generalInfoTextStyle {
+        font-size: 17px;
+        line-height: 25px;
+    }
+
+    .textStyle,
+    .filterTextStyle {
+        font-size: 13px;
+    }
+
+    /* Products table */
+    .tableSplit {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .tableLeft,
+    .tableRight {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .tableRight {
+        border-left: none;
+        border-top: 6px solid #EEEEEE;
+    }
+
+    .tableLeft .scrollContainer {
+        min-width: max-content;
+    }
+
+    .tableRight .scrollContainer {
+        min-width: 460px;
+    }
+
+    .tableLeft .header,
+    .tableLeft .info {
+        min-width: max-content;
+    }
+
+    .tableLeft .header > div,
+    .tableLeft .info > div {
+        flex: 0 0 120px;
+        width: 120px;
+    }
+
+    .tableLeft .header > div:first-child,
+    .tableLeft .info > div:first-child {
+        flex: 0 0 240px;
+        width: 240px;
+    }
+
+    .header {
+        padding: 10px 12px;
+    }
+
+    .info {
+        padding: 0 12px;
+        min-height: 80px;
+    }
+
+    .pendingAmountStyle {
+        width: 100%;
+        font-size: 12px;
+    }
+
+    .fullyPaid {
+        width: 100%;
+    }
+
+    .totalAmountStyle {
+        width: 100%;
         text-align: right;
-    } */
+    }
+
+    .container {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .paymentInfo,
+    .deliveryInfo {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .deliveryInfo p {
+        font-size: 19px;
+        line-height: 28px;
+    }
+
+    .deliveryInfo span {
+        font-size: 15px;
+        line-height: 23px;
+    }
+
+    .orderDateStyle {
+        font-size: 15px;
+        line-height: 23px;
+    }
+
+    .orderDateStyle span {
+        font-size: 17px;
+        line-height: 25px;
+    }
+
+    .estimateDeliveryStyle {
+        font-size: 17px;
+        line-height: 25px;
+    }
+
+    .prizeText {
+        font-size: 21px;
+        line-height: 30px;
+    }
+
+    .qtyText {
+        font-size: 16px;
+        line-height: 24px;
+    }
+
+    .productContainer {
+        margin: 0 0 16px;
+        width: 100%;
+    }
+
+    .productCard {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .productImage {
+        width: 80px;
+        height: 80px;
+    }
+
+    .numStyle {
+        font-size: 25px;
+        line-height: 32px;
+    }
+
+    .exportStyle,
+    .downloadingButtonStyle {
+        min-height: 40px;
+        height: auto;
+        font-size: 12px;
+        padding: 9px 10px;
+    }
+}
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+@media (max-width: 380px) {
+    .page {
+        padding: 8px;
+    }
+
+    .viewCardStyle,
+    .shipingCardStyle {
+        padding: 14px;
+    }
+
+    .generalInfoTextStyle {
+        font-size: 15px;
+        line-height: 22px;
+    }
+
+    .otpContent h2 {
+        font-size: 20px;
+    }
+
+    .productImage {
+        width: 65px;
+        height: 65px;
+    }
+
+    .productHeading {
+        font-size: 14px;
+    }
+
+    .numStyle {
+        font-size: 22px;
+        line-height: 28px;
+    }
+
+    .actionRow {
+        gap: 6px;
+    }
 }

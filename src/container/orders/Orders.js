@@ -230,10 +230,10 @@ export const Orders = () => {
 
     // Used in both Single Product and Multiple Product tables
     const paginationView = (
-        <div
-            className={catStyle.entryView}
-            style={{ padding: 20, flexWrap: 'wrap', gap: 10 }}
-        >
+      <div
+    className={`${catStyle.entryView} ${orderStyle.paginationWrap}`}
+    style={{ padding: 20, flexWrap: 'wrap', gap: 10 }}
+>
             <div className={catStyle.showingText}>
                 Showing {start}-{end} from {ordersData?.totalItems}{" "}
             </div>
@@ -337,8 +337,7 @@ export const Orders = () => {
     };
 
     const dateContent = (
-        <div style={{ width: "300px", padding: '10px' }}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
+<div style={{ width: "min(300px, 80vw)", padding: '10px' }}>            <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <DatePicker
                     label="Start Date"
                     value={filterOptions.startDate ? dayjs(filterOptions.startDate) : null}
@@ -622,8 +621,8 @@ export const Orders = () => {
 
 
     return (
-        <div style={{ padding: 20, marginTop: 60 }} >
-            <div className={productStyle.container}>
+<div className={orderStyle.page}>
+    <div className={`${productStyle.container} ${orderStyle.pageHeader}`}>
                 <div>
                     <div>
                         <h2 className={productStyle.categoryText}>Orders</h2>
@@ -731,16 +730,16 @@ export const Orders = () => {
                     </div>
                 </div>
             )}
-            <div style={{ width: '100%', marginTop: '20px', marginBottom: '20px' }}>
-                <SwitchTab
-                    value={ordersValue}
+           <div className={orderStyle.switchScroll}>
+    <SwitchTab
+        value={ordersValue}
                     selected={selectedOrders}
                     onChange={(id) => changeOrdersID(id)}
                 />
             </div>
             {selectedOrders === 0 ? (
-                <div className={productStyle.productStockContainer} style={{ marginTop: 10 }}>
-                    <div className={productStyle.scrollContainer} >
+<div className={`${productStyle.productStockContainer} ${orderStyle.tableWrap}`} style={{ marginTop: 10 }}>
+                        <div className={productStyle.scrollContainer} >
                         <div className={productStyle.header}>
                             <div className={orderStyle.orderMainStyle}> Order Id </div>
 
@@ -860,7 +859,7 @@ export const Orders = () => {
                     </div>
                 </div >
             ) : selectedOrders === 1 ? (
-                <div className={productStyle.productStockContainer} style={{ marginTop: 10 }}>
+               <div className={`${productStyle.productStockContainer} ${orderStyle.tableWrap}`} style={{ marginTop: 10 }}>
                     <div className={productStyle.scrollContainer} >
                         <div className={productStyle.header}>
                             <div className={orderStyle.orderMainStyle}> Order Id </div>

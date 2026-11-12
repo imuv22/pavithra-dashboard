@@ -487,13 +487,13 @@ const Product = () => {
     );
 
     return (
-        <div style={{ padding: 20, marginTop: 60 }}>
-            <div className={productStyle.container}>
+<div className={productStyle.productPage}>   
+          <div className={`${productStyle.container} ${productStyle.productHeader}`}>
                 <div>
                     <h2 className={productStyle.categoryText}>Product</h2>
                     <CustomSeparator dashboard="Dashboard" type="Product" />
                 </div>
-                <div className={productStyle.attributeStyle}>
+                <div className={`${productStyle.attributeStyle} ${productStyle.productActions}`}>
                     <div className={productStyle.exportStyle}
                         style={{ alignSelf: "auto" }}
                         onClick={exportToExcel}
@@ -507,8 +507,8 @@ const Product = () => {
                 </div>
             </div>
 
-            <div className={productStyle.searchBoxStyle} style={{ marginTop: 10 }}>
-                <div className={productStyle.search} >
+         <div className={`${productStyle.searchBoxStyle} ${productStyle.productSearchFilters}`}>
+               <div className={`${productStyle.search} ${productStyle.productSearch}`}>
                     <div style={{ cursor: 'pointer', marginTop: 5 }}>
                         <SearchIcon />
                     </div>
@@ -520,7 +520,7 @@ const Product = () => {
                     />
                 </div>
 
-                <div className={productStyle.width}>
+             <div className={`${productStyle.width} ${productStyle.productFilters}`}>
                     <div className={productStyle.dateStlye}>
                         <PopoverComponent icon={<DatePickerIcon />} label="Select Dates" content={dateContent} />
                     </div>
@@ -536,8 +536,9 @@ const Product = () => {
                 </div>
             </div>
 
-            <div className={productStyle.productStockContainer} style={{ marginTop: 20 }}>
-                <div className={productStyle.scrollContainer} >
+     <div className={`${productStyle.productStockContainer} ${productStyle.productTableContainer}`}>
+    <div className={productStyle.productTableViewport}>
+        <div className={productStyle.scrollContainer}>
                     <div className={productStyle.header}>
                         {/* <CustomizedCheckbox /> */}
                         <div className={productStyle.productMainStyle}> Product </div>
@@ -701,6 +702,7 @@ const Product = () => {
                     )}
                 </div>
             </div >
+             </div>
             <DeleteModal
                 heading={"Delete Product"}
                 closeModal={closeDeleteModal}

@@ -1,3 +1,4 @@
+
 .reviews-card {
     width: 100%;
 }
@@ -13,7 +14,7 @@
 .product-card {
     width: 32%;
     height: fit-content;
-    padding:  20px;
+    padding: 20px;
     background: #FFFFFF;
     border-radius: 10px;
 }
@@ -22,7 +23,6 @@
     display: flex;
     justify-content: flex-start;
     align-items: center;
-
 }
 
 .product-heading {
@@ -53,7 +53,7 @@
 .review-line {
     width: 290px;
     height: 0px;
-    border: 1px solid #D0D5DD66
+    border: 1px solid #D0D5DD66;
 }
 
 .review-info {
@@ -69,6 +69,7 @@
     justify-content: space-between;
     align-items: flex-start;
 }
+
 .reviewer-Buttons {
     display: flex;
     justify-content: space-between;
@@ -98,6 +99,8 @@
 .rating {
     color: #ffcc00;
     font-size: 14px;
+    display: flex;
+    align-items: center;
 }
 
 .review-title {
@@ -112,7 +115,6 @@
     margin-top: 10px;
     margin-bottom: 5px;
     color: #000000DE;
-
 }
 
 .review-images {
@@ -141,7 +143,6 @@
 .statusActions {
     display: flex;
     justify-content: flex-start;
-    /* margin-top: 5px; */
     align-items: center;
     gap: 10px;
 }
@@ -192,7 +193,7 @@
 .edit-review {
     width: 352px;
     height: 40px;
-    padding: 10px 12px 10px 12px;
+    padding: 10px 12px;
     border-radius: 8px;
     background: #FFFFFF;
     border: 1px solid #E0E2E7;
@@ -205,26 +206,18 @@
     color: #858D9D;
 }
 
-.rating {
-    display: flex;
-    align-items: center;
-}
-
 .star {
     color: #ffcc00;
-    /* Gold color for the stars */
     font-size: 20px;
     margin-right: 5px;
 }
 
 .star.empty {
     color: #ddd;
-    /* Gray color for empty stars */
 }
 
 .star.half {
     color: #ffcc00;
-    /* Half star color should also be gold */
 }
 
 .delete-image {
@@ -240,4 +233,165 @@
     margin-left: -15px;
     margin-top: -5px;
     z-index: 1px;
+}
+
+/* Tablet Responsive */
+@media screen and (max-width: 1024px) {
+    .product-container {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .product-card {
+        width: calc(50% - 10px);
+        box-sizing: border-box;
+    }
+
+    .review-info {
+        box-sizing: border-box;
+    }
+
+    .review-line,
+    .edit-review {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* Mobile Responsive */
+@media screen and (max-width: 767px) {
+    .reviews-card {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .product-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        width: 100%;
+    }
+
+    .product-card {
+        width: 100%;
+        padding: 15px;
+        box-sizing: border-box;
+    }
+
+    .products-info {
+        width: 100%;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .product-image {
+        width: 75px;
+        height: 75px;
+        flex-shrink: 0;
+    }
+
+    .product-heading {
+        font-size: 14px;
+        line-height: 20px;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .product-price {
+        font-size: 13px;
+    }
+
+    .review-info {
+        width: 100%;
+        height: auto;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+
+    .reviewer-details {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .reviewer-Buttons {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .review-line,
+    .edit-review {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .review-images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .review-image {
+        width: 70px;
+        height: 70px;
+        max-width: 100%;
+    }
+
+    .review-title {
+        overflow-wrap: anywhere;
+    }
+
+    .product-attributes {
+        line-height: 24px;
+        overflow-wrap: anywhere;
+    }
+
+    .statusActions {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .rating {
+        flex-wrap: wrap;
+    }
+}
+
+/* Small Mobile */
+@media screen and (max-width: 480px) {
+    .product-card {
+        padding: 12px;
+    }
+
+    .product-image {
+        width: 65px;
+        height: 65px;
+    }
+
+    .review-info {
+        padding: 10px;
+    }
+
+    .review-image {
+        width: 60px;
+        height: 60px;
+    }
+
+    .reviewer-heading {
+        font-size: 12px;
+    }
+
+    .review-date {
+        font-size: 11px;
+    }
+
+    .reviewer-Buttons {
+        gap: 8px;
+    }
+
+    .statusActions {
+        gap: 8px;
+    }
 }

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import api from "../helper/Api";
 
@@ -24,6 +25,17 @@ export default function BankDetailsForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState({ type: "", text: "" });
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 600);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 600);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     api
@@ -134,7 +146,7 @@ export default function BankDetailsForm() {
           background: "#fff",
           border: "1px solid #e4e7ec",
           borderRadius: "12px",
-          padding: "30px",
+          padding: isMobile ? "18px" : "30px",
           boxSizing: "border-box",
           color: "#667085",
           fontSize: "14px",
@@ -150,10 +162,11 @@ export default function BankDetailsForm() {
       style={{
         width: "100%",
         maxWidth: "900px",
+        minWidth: 0,
         background: "#ffffff",
         border: "1px solid #e1e4e8",
         borderRadius: "14px",
-        padding: "28px",
+        padding: isMobile ? "18px 14px" : "28px",
         boxSizing: "border-box",
         boxShadow: "0 2px 8px rgba(16, 24, 40, 0.04)",
       }}
@@ -161,7 +174,7 @@ export default function BankDetailsForm() {
       {/* Header */}
       <div
         style={{
-          marginBottom: "26px",
+          marginBottom: isMobile ? "20px" : "26px",
           paddingBottom: "18px",
           borderBottom: "1px solid #eaecf0",
         }}
@@ -169,7 +182,7 @@ export default function BankDetailsForm() {
         <h3
           style={{
             margin: 0,
-            fontSize: "20px",
+            fontSize: isMobile ? "18px" : "20px",
             fontWeight: 600,
             color: "#1d2939",
             lineHeight: 1.4,
@@ -181,7 +194,7 @@ export default function BankDetailsForm() {
         <p
           style={{
             margin: "6px 0 0",
-            fontSize: "14px",
+            fontSize: isMobile ? "13px" : "14px",
             color: "#667085",
             lineHeight: 1.5,
           }}
@@ -195,8 +208,11 @@ export default function BankDetailsForm() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-          gap: "22px 24px",
+          gridTemplateColumns: isMobile
+            ? "minmax(0, 1fr)"
+            : "repeat(2, minmax(0, 1fr))",
+          gap: isMobile ? "18px" : "22px 24px",
+          width: "100%",
         }}
       >
         {FIELDS.map(([key, label, placeholder]) => (
@@ -252,7 +268,8 @@ export default function BankDetailsForm() {
                 color: "#101828",
                 fontSize: "14px",
                 outline: "none",
-                transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+                transition:
+                  "border-color 0.2s ease, box-shadow 0.2s ease",
               }}
               onFocus={(e) => {
                 e.currentTarget.style.borderColor = "#f27c0c";
@@ -284,6 +301,7 @@ export default function BankDetailsForm() {
             backgroundColor:
               msg.type === "success" ? "#ecfdf3" : "#fef3f2",
             color: msg.type === "success" ? "#067647" : "#b42318",
+            overflowWrap: "anywhere",
           }}
         >
           {msg.text}
@@ -294,9 +312,9 @@ export default function BankDetailsForm() {
       <div
         style={{
           display: "flex",
-          justifyContent: "flex-end",
+          justifyContent: isMobile ? "stretch" : "flex-end",
           alignItems: "center",
-          marginTop: "28px",
+          marginTop: isMobile ? "22px" : "28px",
           paddingTop: "20px",
           borderTop: "1px solid #eaecf0",
         }}
@@ -306,7 +324,8 @@ export default function BankDetailsForm() {
           onClick={save}
           disabled={saving}
           style={{
-            minWidth: "145px",
+            width: isMobile ? "100%" : "auto",
+            minWidth: isMobile ? "0" : "145px",
             height: "44px",
             padding: "0 22px",
             border: "none",

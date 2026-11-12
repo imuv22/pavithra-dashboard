@@ -72,17 +72,13 @@
 
 .info {
     padding: 15px 20px 15px 20px;
-    /* background-color: #FFF; */
     color: var(--Gray-900, #191B1C);
     font-family: "Public Sans";
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
-    /* 142.857% */
     display: flex;
     text-transform: capitalize;
-    /* align-items: center; */
-    /* border-bottom: 1px solid #E5E7E8; */
     width: 100%;
 }
 
@@ -157,6 +153,7 @@
     border-radius: 8px;
     background: #FEECEE;
 }
+
 .addBackgroundStyle {
     width: 40px;
     height: 40px;
@@ -188,4 +185,179 @@
     text-underline-position: from-font;
     text-decoration-skip-ink: none;
     color: #666666;
+}
+
+/* =========================================
+   Appearance Page - Responsive Styles
+========================================= */
+
+.appearancePage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 20px;
+    margin-top: 60px;
+    box-sizing: border-box;
+}
+
+.desktopTable {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* Hidden on desktop / tablet */
+.mobileList {
+    display: none;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .appearancePage {
+        padding: 16px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+    .appearancePage {
+        padding: 12px;
+        margin-top: 60px;
+    }
+
+    .desktopTable {
+        display: none;
+    }
+
+    .mobileList {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+
+    .mobileCard {
+        width: 100%;
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid #DCDEE3;
+        border-radius: 12px;
+        background: #FFFFFF;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .mobileCardTop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .mobilePageName {
+        color: #1D1F2C;
+        font-family: "Public Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .mobileIdBadge {
+        flex-shrink: 0;
+        padding: 3px 10px;
+        border-radius: 8px;
+        background: #F2F4F7;
+        color: #4A4C56;
+        font-family: "Public Sans", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .mobileDetail {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid #E0E2E7;
+    }
+
+    .mobileDetail span {
+        color: #858D9D;
+        font-size: 11px;
+    }
+
+    .mobileDetail strong {
+        color: #344054;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .mobileActions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid #E0E2E7;
+    }
+
+    .mobileActions button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        flex: 1;
+        min-width: 0;
+        padding: 9px 8px;
+        border: 1px solid #DCDEE3;
+        border-radius: 7px;
+        background: #FFFFFF;
+        color: #344054;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .mobileActions button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .mobileActions button svg {
+        flex-shrink: 0;
+    }
+}
+
+/* Small mobile */
+@media (max-width: 380px) {
+    .appearancePage {
+        padding: 9px;
+    }
+
+    .mobileList {
+        padding: 9px;
+    }
+
+    .mobileCard {
+        padding: 11px;
+    }
+}
+
+.aboutUsPage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 20px;
+    box-sizing: border-box;
+}
+
+@media screen and (max-width: 599px) {
+    .aboutUsPage {
+        width: 100%;
+        padding: 0;
+        margin-top: 15px;
+        box-sizing: border-box;
+    }
 }

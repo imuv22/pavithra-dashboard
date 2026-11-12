@@ -1,280 +1,475 @@
+
 .main {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    /* align-items: center; */
-    flex-direction: row;
-    height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  flex-direction: row;
+  min-height: 100vh;
+  height: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 .mainContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 40%;
-    background-color: #FFFFFF;
-    height: auto;
-    min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 40%;
+  background-color: #FFFFFF;
+  min-height: 100vh;
+  height: auto;
+  box-sizing: border-box;
+  padding: 30px 20px;
 }
 
 .login {
-    width: 60%;
-    padding: 5%;
-    height: 100%;
+  width: 60%;
+  padding: 5%;
+  height: 100%;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .img {
-    justify-content: center;
-    align-items: center;
-    display: flex;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  width: 100%;
 }
-.imgView{
-    width: 350px;
-    height: 200px;
-    object-fit: contain;
+
+.imgView {
+  width: 350px;
+  max-width: 100%;
+  height: 200px;
+  object-fit: contain;
 }
+
 .labelText {
-    font-family: Nunito Sans;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 30px;
-    text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-    color: #081735;
+  font-family: Nunito Sans;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 30px;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+  color: #081735;
 }
 
 .content h3 {
-    font-family: Nunito Sans;
-    font-size: 40px;
-    font-weight: 700;
-    line-height: 40px;
-    text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-    color: #081735;
+  font-family: Nunito Sans;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 40px;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+  color: #081735;
 }
 
 .content p {
-    font-family: Nunito Sans;
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 24px;
-    text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-    color: #8F95B2;
+  font-family: Nunito Sans;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+  color: #8F95B2;
 }
 
 .forgotText {
-    font-family: Nunito Sans;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 20px;
-    text-align: right;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-    cursor: pointer;
-    color: #E87819;
-    margin-top: 10px;
-    margin-bottom: 30px;
-    display: flex;
-    justify-content: flex-end;
-    align-items: flex-end;
-    float: right;
+  font-family: Nunito Sans;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: right;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+  cursor: pointer;
+  color: #E87819;
+  margin-top: 10px;
+  margin-bottom: 30px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  float: right;
 }
 
 .bottomLine {
-    border-bottom: 1px solid #232323;
-    /* width: 30%; */
-    float: right;
+  border-bottom: 1px solid #232323;
+  float: right;
 }
 
 .copyrightStyle {
-    font-family: Inter Tight;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 25.2px;
-    letter-spacing: 0.02em;
-    text-align: center;
-    color: #666666;
-    width: 373px;
-    height: 50px;
+  font-family: Inter Tight;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 25.2px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: #666666;
+  width: 100%;
+  max-width: 373px;
+  min-height: 50px;
+  height: auto;
+  box-sizing: border-box;
 }
 
 .checkStyle {
-    display: flex;
-    justify-content: space-between;
-    flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .rememberStyle {
-    display: flex;
-    justify-content: flex-start;
-    flex-direction: row;
+  display: flex;
+  justify-content: flex-start;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
 }
 
 .textStyle {
-    font-family: Nunito Sans;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 20px;
-    text-align: left;
-    color: #081735;
+  font-family: Nunito Sans;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  color: #081735;
 }
 
 .otpContent h2 {
-    font-family: Jost;
-    font-size: 30px;
-    font-weight: 700;
-    line-height: 43.35px;
-    text-align: left;
-    color: #131118;
+  font-family: Jost;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 43.35px;
+  text-align: left;
+  color: #131118;
 }
 
 .otpContent p {
-    font-family: Poppins;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 24px;
-    text-align: left;
-    color: #A4A1AA;
-    width: 516px;
+  font-family: Poppins;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: left;
+  color: #A4A1AA;
+  width: 100%;
+  max-width: 516px;
 }
 
 .otpContent button {
-    display: flex;
-    width: 480px;
-    height: 48px;
-    border-radius: 7px;
-    justify-content: center;
-    align-items: center;
-    background: #0FB7FF;
-    color: white;
-    font-family: Rubik;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
-    cursor: pointer;
-    border: 1px solid #0FB7FF;
-    margin-top: 40px;
-    /* box-shadow: 0px 1px 1px 0px #fff; */
-    /* transition: all ease-in 0.6s; */
+  display: flex;
+  width: 100%;
+  max-width: 480px;
+  min-height: 48px;
+  border-radius: 7px;
+  justify-content: center;
+  align-items: center;
+  background: #0FB7FF;
+  color: white;
+  font-family: Rubik;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  cursor: pointer;
+  border: 1px solid #0FB7FF;
+  margin-top: 40px;
+  box-sizing: border-box;
 }
 
 .backText {
-    font-family: Jost;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 23.12px;
-    text-align: left;
-    color: #131118;
+  font-family: Jost;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 23.12px;
+  text-align: left;
+  color: #131118;
 }
 
 .otpText {
-    font-family: Inter;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 40px;
-    letter-spacing: 0.02em;
-    text-align: center;
-    color: #000000;
+  font-family: Inter;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 40px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: #000000;
 }
 
 .otpField {
-    width: 60px;
-    height: 60px;
-    gap: 10px;
-    border-radius: 10px;
-    text-align: center;
-    border: 1px solid #A4A1AA;
-    font-family: Jost;
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 34.68px;
-    margin-left: 20px;
+  width: 60px;
+  max-width: 100%;
+  height: 60px;
+  gap: 10px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1px solid #A4A1AA;
+  font-family: Jost;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 34.68px;
+  margin-left: 20px;
+  box-sizing: border-box;
 }
 
 .resendBox {
-    font-family: Inter;
-    font-size: 18px;
-    font-weight: 400;
-    line-height: 21.6px;
-    letter-spacing: -0.01em;
-    text-align: center;
-    width: 100%;
-    height: 54px;
-    /* padding: 16px 8px 16px 8px; */
-    border-radius: 10px;
-    border: 1px solid #E6E8E7;
-    margin-top: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #6C6C6C;
+  font-family: Inter;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 21.6px;
+  letter-spacing: -0.01em;
+  text-align: center;
+  width: 100%;
+  min-height: 54px;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #E6E8E7;
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px;
+  box-sizing: border-box;
+  color: #6C6C6C;
 }
 
 .resendBox span {
-    color: #1D83F8;
+  color: #1D83F8;
 }
 
 .accountText {
-    font-family: Inter;
-    font-size: 18px;
-    font-weight: 400;
-    line-height: 27px;
-    text-align: center;
-    color: #6C6C6C;
-
+  font-family: Inter;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 27px;
+  text-align: center;
+  color: #6C6C6C;
 }
 
 .accountText span {
-    font-family: Inter;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 27px;
-    text-align: center;
-    color: #1D83F8;
+  font-family: Inter;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 27px;
+  text-align: center;
+  color: #1D83F8;
 }
 
 .loginText {
-    font-family: Figtree;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 21.6px;
-    letter-spacing: 0.02em;
-    text-align: center;
-    color: #1D83F8;
-    cursor: pointer;
+  font-family: Figtree;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 21.6px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: #1D83F8;
+  cursor: pointer;
 }
 
 .resendButtonStyle {
-    width: 100%;
-    height: 48px;
-    padding: 0px 24px 0px 24px;
-    background: #FFFFFF;
-    font-family: Inter;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 24px;
-    letter-spacing: -0.008em;
-    text-align: center;
-    color: #1E5EFF;
-    align-items: center;
-    display: flex;
-    justify-content: center;
-    cursor: pointer;
-    border: 1px solid #D7DBEC;
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  padding: 10px 24px;
+  background: #FFFFFF;
+  font-family: Inter;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: -0.008em;
+  text-align: center;
+  color: #1E5EFF;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid #D7DBEC;
+  box-sizing: border-box;
 }
 
 .errorMessage {
-    font-family: Nunito Sans;
+  font-family: Nunito Sans;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+  color: #E25353;
+  overflow-wrap: anywhere;
+}
+
+/* Tablets */
+@media (max-width: 1024px) {
+  .mainContainer {
+    width: 45%;
+    padding: 25px 15px;
+  }
+
+  .login {
+    width: 55%;
+    padding: 4%;
+  }
+
+  .content h3 {
+    font-size: 34px;
+    line-height: 40px;
+  }
+
+  .otpField {
+    margin-left: 10px;
+  }
+}
+
+/* Mobile devices */
+@media (max-width: 767px) {
+  .main {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    min-height: 100vh;
+    height: auto;
+    overflow-x: hidden;
+  }
+
+  .mainContainer {
+    width: 100%;
+    min-height: auto;
+    height: auto;
+    padding: 25px 20px;
+    justify-content: center;
+  }
+
+  .login {
+    width: 100%;
+    height: auto;
+    padding: 25px 20px;
+  }
+
+  .imgView {
+    width: 100%;
+    max-width: 280px;
+    height: 150px;
+  }
+
+  .content h3 {
+    font-size: 28px;
+    line-height: 34px;
+    text-align: center;
+  }
+
+  .content p {
+    font-size: 14px;
+    line-height: 22px;
+    text-align: center;
+  }
+
+  .labelText {
+    font-size: 13px;
+    line-height: 24px;
+  }
+
+  .forgotText {
+    margin-top: 8px;
+    margin-bottom: 20px;
+  }
+
+  .copyrightStyle {
+    width: 100%;
+    max-width: 373px;
     font-size: 12px;
-    font-weight: 400;
-    /* line-height: 24px; */
-    text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-    color: #E25353;
+    line-height: 20px;
+    height: auto;
+  }
+
+  .checkStyle {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .otpContent h2 {
+    font-size: 25px;
+    line-height: 34px;
+  }
+
+  .otpContent p {
+    width: 100%;
+    font-size: 14px;
+    line-height: 22px;
+    overflow-wrap: anywhere;
+  }
+
+  .otpContent button {
+    width: 100%;
+    margin-top: 25px;
+  }
+
+  .otpField {
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+    margin-left: 5px;
+    border-radius: 8px;
+  }
+
+  .otpText {
+    font-size: 12px;
+    line-height: 30px;
+  }
+
+  .resendBox {
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .accountText,
+  .accountText span {
+    font-size: 15px;
+    line-height: 24px;
+  }
+
+  .loginText {
+    font-size: 16px;
+  }
+
+  .resendButtonStyle {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+}
+
+/* Small mobile devices */
+@media (max-width: 380px) {
+  .mainContainer {
+    padding: 20px 12px;
+  }
+
+  .login {
+    padding: 20px 14px;
+  }
+
+  .content h3 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .otpContent h2 {
+    font-size: 22px;
+    line-height: 30px;
+  }
+
+  .otpField {
+    width: 42px;
+    height: 45px;
+    margin-left: 3px;
+    font-size: 18px;
+  }
+
+  .checkStyle {
+    flex-direction: column;
+  }
 }

@@ -1,3 +1,4 @@
+
 import * as React from 'react';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -5,95 +6,159 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { styled } from "@mui/material/styles";
-import { Box, Button, CircularProgress, MenuItem, Select } from '@mui/material';
-import { custom, saveChanges, SelectStyle } from '../../MaterialsUI';
-import { ArrowDropDownIcon } from '@mui/x-date-pickers';
-import { useFormik } from 'formik';
-import * as yup from "yup";
-import { CancelCateIcon } from '../../svg';
-import appearancStyle from './appearance.module.css'
+import { Box, CircularProgress } from '@mui/material';
+import appearancStyle from './appearance.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { getFeaturerdProducts } from '../../redux/appearanceSlice';
 
 const CustomAccordion = styled(Accordion)(({ theme }) => ({
-
     backgroundColor: '#fff',
     boxShadow: 'none',
     border: '1px solid #E0E2E7',
     borderRadius: '8px !important',
-    // '&:before': { display: 'none' }, // Hides the default divider line
     width: '70%',
+    maxWidth: '100%',
     overflow: 'visible',
+
+    [theme.breakpoints.down('md')]: {
+        width: '100%',
+    },
+
+    '&:before': {
+        display: 'none',
+    },
 }));
+
 export default function ViewFeaturedProducts() {
     const dispatch = useDispatch();
 
-    const { featurerdProductsData, isLoading } = useSelector((state) => state.appearance);
+    const { featurerdProductsData, isLoading } = useSelector(
+        (state) => state.appearance
+    );
 
     const featurerdProducts = featurerdProductsData?.data || [];
-    console.log('featurerdProducts >>>', featurerdProducts);
-
-
 
     React.useEffect(() => {
-        dispatch(getFeaturerdProducts())
-    }, [dispatch])
-
+        dispatch(getFeaturerdProducts());
+    }, [dispatch]);
 
     return (
-        <div style={{ marginTop: 20 }}>
+        <Box
+            sx={{
+                marginTop: { xs: 1.5, sm: 2.5 },
+                width: '100%',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+                overflowX: 'hidden',
+            }}
+        >
             <CustomAccordion>
                 <AccordionSummary
                     expandIcon={<ExpandMoreIcon />}
                     aria-controls="panel1-content"
                     id="panel1-header"
                     sx={{
-                        '& .MuiSvgIcon-root': { color: '#000000' }, // Custom color for the icon
+                        minHeight: { xs: 52, sm: 64 },
+                        px: { xs: 1.5, sm: 2.5 },
+                        '& .MuiSvgIcon-root': {
+                            color: '#000000',
+                        },
+                        '& .MuiAccordionSummary-content': {
+                            margin: { xs: '10px 0', sm: '16px 0' },
+                        },
                     }}
                 >
-                    <Typography component="span" sx={{
-                        fontWeight: '500',
-                        fontFamily: 'Public Sans',
-                        fontSize: '16px',
-                        lineHeight: '28px',
-                        letterSpacing: '0.005em',
-                        textAlign: 'left'
-
-                    }}>Featured Products</Typography>
+                    <Typography
+                        component="span"
+                        sx={{
+                            fontWeight: 500,
+                            fontFamily: 'Public Sans',
+                            fontSize: { xs: '14px', sm: '16px' },
+                            lineHeight: '28px',
+                            letterSpacing: '0.005em',
+                            textAlign: 'left',
+                        }}
+                    >
+                        Featured Products
+                    </Typography>
                 </AccordionSummary>
+
                 <AccordionDetails
                     sx={{
                         backgroundColor: '#F8F9FF',
-                        // width:'100%',
                         height: 'fit-content',
-                        padding: '18px 29px',
-                        margin: "0px 20px 20px 19px"
+                        padding: { xs: '14px 12px', sm: '18px 29px' },
+                        margin: { xs: '0 8px 12px', sm: '0 20px 20px 19px' },
+                        boxSizing: 'border-box',
+                        width: 'auto',
+                        overflow: 'hidden',
                     }}
                 >
                     {isLoading ? (
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', margin: 20 }}>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                margin: 2,
+                                minHeight: '80px',
+                            }}
+                        >
                             <CircularProgress />
                         </Box>
                     ) : (
                         <>
                             {featurerdProducts?.length > 0 ? (
-
-                                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 10, width: '100%', flexWrap: 'wrap' }}>
-                                    {featurerdProducts?.map((item, index) => (
-                                        <div className={appearancStyle.categoriesStyle} key={index}>
-                                            <div className={appearancStyle.textStyle}>{item.productName} </div>
-                                        </div>
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        justifyContent: 'flex-start',
+                                        alignItems: 'center',
+                                        gap: { xs: 1, sm: 1.25 },
+                                        width: '100%',
+                                        flexWrap: 'wrap',
+                                        boxSizing: 'border-box',
+                                    }}
+                                >
+                                    {featurerdProducts.map((item, index) => (
+                                        <Box
+                                            className={appearancStyle.categoriesStyle}
+                                            key={item._id || index}
+                                            sx={{
+                                                maxWidth: '100%',
+                                                minWidth: 0,
+                                                boxSizing: 'border-box',
+                                                overflowWrap: 'anywhere',
+                                            }}
+                                        >
+                                            <Box
+                                                className={appearancStyle.textStyle}
+                                                sx={{
+                                                    overflowWrap: 'anywhere',
+                                                    wordBreak: 'break-word',
+                                                }}
+                                            >
+                                                {item.productName}
+                                            </Box>
+                                        </Box>
                                     ))}
-                                </div>
+                                </Box>
                             ) : (
-                                <div>
+                                <Typography
+                                    sx={{
+                                        fontSize: '14px',
+                                        fontFamily: 'Public Sans',
+                                        color: '#777980',
+                                        py: 1,
+                                    }}
+                                >
                                     Products not found
-                                </div>
+                                </Typography>
                             )}
                         </>
                     )}
                 </AccordionDetails>
             </CustomAccordion>
-        </div >
+        </Box>
     );
 }

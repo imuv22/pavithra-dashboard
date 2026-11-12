@@ -425,3 +425,424 @@
     text-decoration-skip-ink: none;
     color: #101011;
 }
+
+
+/* ================================
+   INVOICE MOBILE RESPONSIVENESS
+================================ */
+
+.invoiceContainer {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.invoiceContainer * {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+/* Tablets and smaller laptops */
+@media screen and (max-width: 768px) {
+    .invoiceContainer {
+        width: calc(100% - 32px);
+        margin: 20px 16px;
+        padding: 16px;
+        overflow-x: hidden;
+    }
+
+    .header {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .logoStyle {
+        max-width: 100%;
+        gap: 8px;
+    }
+
+    .imageStyle {
+        width: 75px;
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .invoiceText {
+        font-size: 20px;
+    }
+
+    .companyText {
+        font-size: 11px;
+    }
+
+    .invoiceNumber {
+        font-size: 12px;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .invoiceNumberText {
+        font-size: 10px;
+        text-align: left;
+    }
+
+    .details {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+    }
+
+    .fromTo {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .fromTo > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .paymentInfo {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+    }
+
+    .addressTextStyle,
+    .addressStyle {
+        font-size: 10px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    /* Product table */
+    .invoiceTable {
+        width: 100%;
+        padding: 12px 0;
+        overflow-x: auto;
+        align-items: stretch;
+    }
+
+    .tableData {
+        width: 100%;
+        min-width: 560px;
+        padding: 12px 8px;
+        gap: 6px;
+    }
+
+    .invoiceTable > div {
+        min-width: 560px;
+    }
+
+    .tableData > div {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        font-size: 10px;
+    }
+
+    .slNoStyle {
+        width: 7%;
+    }
+
+    .nameStyle {
+        width: 37%;
+    }
+
+    .hsnStyle {
+        width: 12%;
+    }
+
+    .qtyStyle {
+        width: 10%;
+    }
+
+    .goldRateStyle {
+        width: 16%;
+    }
+
+    .totalStyle {
+        width: 18%;
+    }
+
+    .charges {
+        font-size: 9px;
+    }
+
+    /* GST and totals */
+    .gstHeaderStyle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0 0;
+        width: 100%;
+    }
+
+    .invoiceGst {
+        width: auto;
+        font-size: 10px;
+    }
+
+    .invoiceTotalAmount {
+        font-size: 10px;
+    }
+
+    .totalAmount {
+        width: 100%;
+        padding: 10px 0;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .invoiceGstText {
+        font-size: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .inwordsStyle {
+        width: 100%;
+        padding: 10px 0;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .numInWords {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    /* Declaration and totals */
+    .summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        width: 100%;
+    }
+
+    .notes,
+    .totals {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .declarationText {
+        font-size: 9px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .finalAmount {
+        font-size: 1.2em;
+    }
+
+    .signStyle {
+        padding-top: 20px;
+    }
+}
+
+/* Mobile phones */
+@media screen and (max-width: 480px) {
+    .invoiceContainer {
+        width: calc(100% - 20px);
+        margin: 10px;
+        padding: 12px;
+        border-radius: 6px;
+    }
+
+    .header {
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+        gap: 10px;
+    }
+
+    .logoStyle {
+        gap: 6px;
+    }
+
+    .imageStyle {
+        width: 55px;
+    }
+
+    .invoiceText {
+        font-size: 17px;
+        line-height: 22px;
+    }
+
+    .companyText {
+        font-size: 9px;
+        line-height: 13px;
+    }
+
+    .invoiceNumber {
+        font-size: 10px;
+    }
+
+    .invoiceNumberText {
+        font-size: 9px;
+    }
+
+    .details {
+        gap: 15px;
+    }
+
+    .fromTo {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .h3Style {
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .myCompany {
+        font-size: 11px;
+    }
+
+    .addressTextStyle,
+    .addressStyle {
+        font-size: 9px;
+        line-height: 15px;
+        text-align: left;
+    }
+
+    .paymentInfo {
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    /* Keep product table readable with internal scrolling */
+    .invoiceTable {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .invoiceTable > div {
+        min-width: 560px;
+    }
+
+    .tableData {
+        min-width: 560px;
+        padding: 10px 8px;
+    }
+
+    .tableData > div,
+    .invoiceTable > div > div {
+        font-size: 9px;
+        line-height: 1.4;
+    }
+
+    .charges {
+        font-size: 8px;
+    }
+
+    .gstHeaderStyle {
+        gap: 8px;
+    }
+
+    .invoiceGst,
+    .invoiceGstText {
+        font-size: 9px;
+    }
+
+    .invoiceTotalAmount {
+        font-size: 9px;
+    }
+
+    .totalAmount {
+        gap: 6px;
+    }
+
+    .inwordsStyle {
+        gap: 5px;
+    }
+
+    .inWords,
+    .numInWords {
+        font-size: 9px;
+        line-height: 14px;
+    }
+
+    .summary {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+        padding-top: 18px;
+    }
+
+    .declarationText {
+        font-size: 9px;
+    }
+
+    .declaration,
+    .logoTitle,
+    .signStyle,
+    .authorityStyle {
+        font-size: 10px;
+    }
+
+    .signStyle {
+        padding-top: 15px;
+    }
+
+    .finalAmount {
+        font-size: 1.1em;
+    }
+}
+
+/* Extra-small phones */
+@media screen and (max-width: 360px) {
+    .invoiceContainer {
+        width: calc(100% - 16px);
+        margin: 8px;
+        padding: 10px;
+    }
+
+    .invoiceText {
+        font-size: 15px;
+    }
+
+    .imageStyle {
+        width: 48px;
+    }
+
+    .paymentInfo {
+        gap: 5px;
+    }
+
+    .addressTextStyle,
+    .addressStyle {
+        font-size: 8px;
+    }
+
+    .invoiceTable > div {
+        min-width: 520px;
+    }
+
+    .tableData {
+        min-width: 520px;
+    }
+
+    .tableData > div,
+    .invoiceTable > div > div {
+        font-size: 8px;
+    }
+
+    .charges {
+        font-size: 7px;
+    }
+
+    .totalAmount {
+        flex-wrap: wrap;
+    }
+
+    .inWords,
+    .numInWords {
+        font-size: 8px;
+    }
+}

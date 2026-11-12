@@ -81,24 +81,31 @@ const EditCountry = ({ open, onClose, data }) => {
         // onClose()
     }
 
-    const style = {
-        position: "absolute",
-        top: "50%",
-        left: "50%",
-        transform: "translate(-50%, -50%)",
-        bgcolor: "white",
-        border: "none",
-        padding: "27px 22px",
-        height: "fit-content",
-        display: "block",
-        width: '520px',
-        borderRadius: '7px',
-        "&:focus": {
-            outline: "none",
-        },
-        overflowY: 'auto',
-        maxHeight: '90vh',
-    };
+ const style = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    bgcolor: "white",
+    border: "none",
+    padding: {
+        xs: "18px 15px",
+        sm: "22px 20px",
+        md: "27px 22px",
+    },
+    width: {
+        xs: "calc(100% - 24px)",
+        sm: "450px",
+        md: "520px",
+    },
+    maxWidth: "520px",
+    boxSizing: "border-box",
+    borderRadius: "7px",
+    maxHeight: "90vh",
+    overflowY: "auto",
+    outline: "none",
+};
+    
     const countries = [
         { code: "AD", label: "Andorra", phone: "376" },
         {
@@ -544,7 +551,12 @@ const EditCountry = ({ open, onClose, data }) => {
                     <Select
                         labelId="demo-simple-select-label"
                         id="demo-simple-select"
-                        sx={formselect}
+                        sx={{
+    ...formselect,
+    width: "100%",
+    maxWidth: "100%",
+    boxSizing: "border-box",
+}}
                         IconComponent={(props) => (
                             <ArrowDropDownIcon {...props} style={{ fontSize: "18px" }} />
                         )}

@@ -101,15 +101,15 @@ const ProductViewDetails = () => {
 
 
     return (
-        <div style={{ padding: 20, marginTop: 60 }}>
-            <div className={productStyle.container}>
+       <div className={productStyle.productViewPage}>
+            <div className={`${productStyle.container} ${productStyle.productViewHeader}`}>
                 <div>
                     <div>
                         <h2 className={productStyle.categoryText}>Product</h2>
                     </div>
                     <CustomSeparator dashboard="Dashboard" type="Product" subType={productById?.productName} />
                 </div>
-                <div className={productStyle.attributeStyle} >
+               <div className={`${productStyle.attributeStyle} ${productStyle.productViewActions}`}>
                     <div
                         className={productStyle.DeleteStyle}
                         onClick={() => openDeleteModal(productById._id)}
@@ -136,37 +136,39 @@ const ProductViewDetails = () => {
                     selected={selected}
                     onChange={(id) => changeID(id)}
                 /> */}
-                <Tabs
-                    value={tabValue}
-                    onChange={handleTabChange}
-                    // variant="fullWidth"
-                    sx={{
-                        "& .MuiTab-root": {
-                            textTransform: "capitalize",
-                            fontFamily: "Figtree",
-                            fontSize: "14px",
-                            fontWeight: "500",
-                            lineHeight: "22px",
-                            textAlign: "left",
-                            color: "#6E7485",
-                            paddingLeft: "20px",
-                            letterSpacing: '-0.01em',
-                            borderBottom: "1px solid #E9EAF0",
-                            display: 'flex',
-                            justifyContent: 'flex-start',
-                            // width:'100%',
-                            "&.Mui-selected": {
-                                color: "#1D2026",
-                                fontWeight: "600",
-                                width: '5%'
-                            },
-                        },
-                        "& .MuiTabs-indicator": {
-                            backgroundColor: "#1D83F8",
-                            height: "2px",
-                        },
-                    }}
-                >
+ <Tabs
+    value={tabValue}
+    onChange={handleTabChange}
+    variant="scrollable"
+    scrollButtons="auto"
+    allowScrollButtonsMobile
+    sx={{
+        width: '100%',
+        "& .MuiTab-root": {
+            textTransform: "capitalize",
+            fontFamily: "Figtree",
+            fontSize: "14px",
+            fontWeight: "500",
+            lineHeight: "22px",
+            textAlign: "left",
+            color: "#6E7485",
+            paddingLeft: "20px",
+            letterSpacing: '-0.01em',
+            borderBottom: "1px solid #E9EAF0",
+            display: 'flex',
+            justifyContent: 'flex-start',
+            "&.Mui-selected": {
+                color: "#1D2026",
+                fontWeight: "600",
+                width: 'auto'
+            },
+        },
+        "& .MuiTabs-indicator": {
+            backgroundColor: "#1D83F8",
+            height: "2px",
+        },
+    }}
+>
                     <Tab
                         label='Details'
                     />
@@ -176,8 +178,8 @@ const ProductViewDetails = () => {
                 </Tabs>
             </div>
             {tabValue === 0 ? (
-                <div className={productStyle.productDetailsBox} style={{ marginTop: 20 }}>
-                    <div className={productStyle.productImageStyle}>
+             <div className={`${productStyle.productDetailsBox} ${productStyle.productViewDetailsLayout}`} style={{ marginTop: 20 }}>
+                   <div className={`${productStyle.productImageStyle} ${productStyle.productViewImageSection}`}>
                         <div style={{ position: 'relative' }} className={productStyle.imageViewForProduct}>
                             {/* Main Image */}
                             <img
@@ -215,7 +217,7 @@ const ProductViewDetails = () => {
                             ))}
                         </div>
                     </div>
-                    <div className={productStyle.productStockBox} style={{ padding: 20 }}>
+                    <div className={`${productStyle.productStockBox} ${productStyle.productViewInfoSection}`} style={{ padding: 20 }}>
                         <div className={productStyle.productIdRowStyle} >
                             <div className={productStyle.colorVariantStyle}>
                                 Product ID:<span style={{ color: '#1D1F2C', marginLeft: 5 }}>#{productById?.inventory?.sku}</span>
@@ -284,7 +286,7 @@ const ProductViewDetails = () => {
                         </div>
                         <div className={productStyle.colorVariantStyle} style={{ marginTop: 20, }}>
                             Features
-                            <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                          <div className={productStyle.productFeaturesWrapper}>
                                 <div className={productStyle.featureBoxStyle} >
                                     <div className={productStyle.featureRowStyle}>
                                         <div className={productStyle.featuresHeading}>

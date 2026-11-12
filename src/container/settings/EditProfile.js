@@ -143,14 +143,14 @@ const EditProfile = () => {
     };
 
     return (
-        <div style={{ padding: 20, marginTop: 60 }} >
+        <div className={settingStyle.editProfilePage}>
             <h2 className={settingStyle.categoryText}>Account Settings</h2>
             <CustomSeparator dashboard="Dashboard" type="Account Settings" />
-            <div className={settingStyle.cardContainer} style={{ paddingTop: 30 }}>
+          <div className={`${settingStyle.cardContainer} ${settingStyle.profileLayout}`}>
                 <div className={settingStyle.accountCard}>
                     <h3>General Info</h3>
-                    <div className={settingStyle.cardContainer} style={{ paddingTop: 20 }}>
-                        <div style={{ width: '50%' }}>
+                   <div className={`${settingStyle.cardContainer} ${settingStyle.profileFields}`}>
+                        <div className={settingStyle.formField}>
                             <label className={settingStyle.labelStyle}>Full name</label>
                             <TextField
                                 type='text'
@@ -245,9 +245,9 @@ const EditProfile = () => {
             </div>
 
             {/* CHANGE: bank transfer details (new) */}
-            <div style={{ paddingTop: 30 }}>
-                <BankDetailsForm />
-            </div>
+          <div className={settingStyle.bankDetailsWrapper}>
+    <BankDetailsForm />
+</div>
 
             {/* <OtpModal
                 open={showModal}

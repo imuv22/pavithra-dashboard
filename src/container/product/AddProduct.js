@@ -867,7 +867,7 @@ const AddProduct = () => {
     };
 
     return (
-        <div style={{ marginTop: 50, padding: 20 }}>
+     <div className={productStyle.addProductPage}>
             <div className={productStyle.container}>
                 <div>
                     <div>
@@ -881,8 +881,8 @@ const AddProduct = () => {
                     </div>
                 </div>
             </div>
-            <div className={productStyle.entryView} style={{ marginTop: 30 }}>
-                <div style={{ width: '70%' }}>
+<div className={`${productStyle.entryView} ${productStyle.addProductLayout}`}>
+    <div className={productStyle.addProductMain}>
                     {/* General Information */}
                     <div className={productStyle.variationStyle}>
                         <h6 className={productStyle.variationText}>
@@ -2143,7 +2143,7 @@ const AddProduct = () => {
                         </div>
                     </div>
                 </div>
-                <div style={{ width: '30%' }}>
+              <div className={productStyle.addProductSidebar}>
                     {/* categories */}
                     <div className={productStyle.thumbanilStyle}>
                         <h6 className={productStyle.variationText}>Category</h6>
@@ -2393,7 +2393,7 @@ const AddProduct = () => {
                     </div>
                 </div>
             </div>
-            <div className={productStyle.saveProductStyle} style={{ marginTop: 20 }}>
+           <div className={`${productStyle.saveProductStyle} ${productStyle.addProductSave}`}>
                 <div className={productStyle.cancelStyle} onClick={resetForm}>
                     Cancel
                 </div>

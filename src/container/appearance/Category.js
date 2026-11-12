@@ -11,7 +11,7 @@ import { ArrowDropDownIcon } from '@mui/x-date-pickers';
 import { useFormik } from 'formik';
 import * as yup from "yup";
 import { CancelCateIcon } from '../../svg';
-import appearancStyle from './appearance.module.css'
+import appearancStyle from './appearance.module.css';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { getCategoriesExport } from '../../redux/categoriesSlice';
@@ -20,7 +20,6 @@ import { unwrapResult } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const CustomAccordion = styled(Accordion)(({ theme }) => ({
-
     backgroundColor: '#fff',
     boxShadow: 'none',
     border: '1px solid #E0E2E7',
@@ -30,39 +29,80 @@ const CustomAccordion = styled(Accordion)(({ theme }) => ({
 
     '@media (max-width: 1052px)': {
         width: '100%',
-    }
+    },
 }));
+
+const labelSx = {
+    fontWeight: '500',
+    fontFamily: 'Public Sans',
+    fontSize: '14px',
+    lineHeight: '28px',
+    letterSpacing: '0.005em',
+    textAlign: 'left',
+    color: '#777980',
+};
+
+const detailsSx = {
+    backgroundColor: '#F8F9FF',
+    height: 'fit-content',
+    padding: { xs: '14px', sm: '18px 29px' },
+    margin: { xs: '0 12px 16px', sm: '0px 20px 20px 19px' },
+};
+
+const footerSx = {
+    marginBottom: '20px',
+    marginRight: '20px',
+    display: 'flex',
+    justifyContent: 'flex-end',
+    width: '100%',
+    alignItems: 'center',
+    gap: '10px',
+    '@media (max-width:599px)': {
+        marginRight: 0,
+        padding: '0 12px',
+        boxSizing: 'border-box',
+        '& .MuiButton-root': { flex: 1 },
+    },
+};
+
+// Selected chips: wrap long names on phones (desktop untouched)
+const chipsSx = {
+    display: 'flex',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    gap: '10px',
+    width: '100%',
+    flexWrap: 'wrap',
+    '@media (max-width:599px)': {
+        '& > div': {
+            height: 'auto',
+            minHeight: '37px',
+            maxWidth: '100%',
+            boxSizing: 'border-box',
+        },
+    },
+};
+
 export default function Categories() {
     const navigate = useNavigate();
     const dispatch = useDispatch();
-    const { appearanceCategoriesData } = useSelector(
-        (state) => state.appearance);
+    const { appearanceCategoriesData } = useSelector((state) => state.appearance);
 
-    const viewCategories = appearanceCategoriesData?.data?.categories
-    // console.log('viewCategories',viewCategories);
-
+    const viewCategories = appearanceCategoriesData?.data?.categories;
 
     React.useEffect(() => {
-        dispatch(getAppearanceCategories())
-    }, [dispatch])
+        dispatch(getAppearanceCategories());
+    }, [dispatch]);
 
-
-    const { categoriesExportData, isLoading } = useSelector(
-        (state) => state.categories);
-
-
-
+    const { categoriesExportData, isLoading } = useSelector((state) => state.categories);
 
     const [selectedCategories, setSelectedCategories] = React.useState([]);
-    console.log('selectedCategories', selectedCategories);
-
 
     const schema = yup.object().shape({
         categories: yup.array()
             .min(5, "You must select at least 5 categories")
             .required("Category is required"),
     });
-
 
     const {
         handleSubmit,
@@ -79,34 +119,31 @@ export default function Categories() {
         },
         validationSchema: schema,
         onSubmit: async (values) => {
-            handleSubject(values)
-        }
-
-    })
+            handleSubject(values);
+        },
+    });
 
     React.useEffect(() => {
         if (viewCategories?.length > 0) {
             const selectedIds = viewCategories?.map(category => category._id);
-            setSelectedCategories(viewCategories); // Set the full category objects
-            setFieldValue('categories', selectedIds, true); // Set only IDs in Formik
+            setSelectedCategories(viewCategories); // Full category objects
+            setFieldValue('categories', selectedIds, true); // Only IDs in Formik
         }
     }, [viewCategories, setFieldValue]);
 
     const handleSubject = async (value) => {
         try {
-            const resultAction = await dispatch(addAppearanceCategories(value))
-
-            unwrapResult(resultAction)
-
-            navigate("/appearance/Appearance")
+            const resultAction = await dispatch(addAppearanceCategories(value));
+            unwrapResult(resultAction);
+            navigate("/appearance/Appearance");
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.message);
         }
+    };
 
-    }
     React.useEffect(() => {
-        dispatch(getCategoriesExport())
-    }, [dispatch])
+        dispatch(getCategoriesExport());
+    }, [dispatch]);
 
     const handleCategoryChange = (event) => {
         const selectedCategoryIds = event.target.value;
@@ -115,7 +152,6 @@ export default function Categories() {
         const updatedSelectedCategories = [...selectedCategories];
 
         selectedCategoryIds.forEach((id) => {
-            // If the category is not already in the selected list, add it
             const alreadySelected = updatedSelectedCategories.find(cat => cat._id === id);
             if (!alreadySelected) {
                 const fullCategory = categoriesExportData?.data?.find(cat => cat._id === id);
@@ -134,15 +170,10 @@ export default function Categories() {
         setFieldValue('categories', selectedCategoryIds, true);
     };
 
-
     const handleRemoveCategory = (categoryId) => {
-        // Filter out the removed category
         const updatedCategories = selectedCategories?.filter(cat => cat._id !== categoryId);
 
-        // Update state
         setSelectedCategories(updatedCategories);
-
-        // Update Formik's field value with the remaining category IDs
         setFieldValue('categories', updatedCategories?.map(cat => cat._id), true);
     };
 
@@ -151,15 +182,17 @@ export default function Categories() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', margin: 20 }}>
                 <CircularProgress />
             </div>
-        )
+        );
     }
+
     if (categoriesExportData?.data?.length <= 0) {
         return (
             <div>
                 No Categories found
             </div>
-        )
+        );
     }
+
     return (
         <div style={{ marginTop: 20 }}>
             <CustomAccordion>
@@ -168,45 +201,34 @@ export default function Categories() {
                     aria-controls="panel1-content"
                     id="panel1-header"
                     sx={{
-                        '& .MuiSvgIcon-root': { color: '#000000' }, // Custom color for the icon
+                        '& .MuiSvgIcon-root': { color: '#000000' },
                     }}
                 >
-                    <Typography component="span" sx={{
-                        fontWeight: '500',
-                        fontFamily: 'Public Sans',
-                        fontSize: '16px',
-                        lineHeight: '28px',
-                        letterSpacing: '0.005em',
-                        textAlign: 'left'
-
-                    }}>Categories</Typography>
+                    <Typography
+                        component="span"
+                        sx={{
+                            fontWeight: '500',
+                            fontFamily: 'Public Sans',
+                            fontSize: '16px',
+                            lineHeight: '28px',
+                            letterSpacing: '0.005em',
+                            textAlign: 'left',
+                        }}
+                    >
+                        Categories
+                    </Typography>
                 </AccordionSummary>
-                <AccordionDetails
-                    sx={{
-                        backgroundColor: '#F8F9FF',
-                        // width:'100%',
-                        height: 'fit-content',
-                        padding: '18px 29px',
-                        margin: "0px 20px 20px 19px"
-                    }}
-                >
+
+                <AccordionDetails sx={detailsSx}>
                     <Box sx={{ marginBottom: '10px' }}>
-                        <Typography
-                            sx={{
-                                fontWeight: '500',
-                                fontFamily: 'Public Sans',
-                                fontSize: '14px',
-                                lineHeight: '28px',
-                                letterSpacing: '0.005em',
-                                textAlign: 'left',
-                                color: '#777980'
-                            }}>
-                            Categories
-                        </Typography>
+                        <Typography sx={labelSx}>Categories</Typography>
                         <Select
                             labelId="demo-simple-select-label"
                             id="demo-simple-select"
-                            sx={SelectStyle}
+                            sx={[
+                                SelectStyle,
+                                { '@media (max-width:599px)': { width: '100%', maxWidth: '100%' } },
+                            ]}
                             IconComponent={(props) => (
                                 <ArrowDropDownIcon {...props} style={{ fontSize: "18px" }} />
                             )}
@@ -225,7 +247,6 @@ export default function Categories() {
                             <MenuItem value="">Select</MenuItem>
                             {categoriesExportData?.data?.length > 0 && categoriesExportData?.data?.map((category) => (
                                 <MenuItem key={category._id} value={category._id}>
-                                    {/* <Checkbox checked={categoriesExportData.some(cat => cat._id === category._id)} /> */}
                                     <ListItemText
                                         primary={category.name}
                                         primaryTypographyProps={{
@@ -237,10 +258,11 @@ export default function Categories() {
                                 </MenuItem>
                             ))}
                         </Select>
-                        {
-                            errors.categories && touched.categories && <p style={{ color: "red", fontSize: "12px" }}>{errors.categories}</p>
-                        }
+                        {errors.categories && touched.categories && (
+                            <p style={{ color: "red", fontSize: "12px" }}>{errors.categories}</p>
+                        )}
                     </Box>
+
                     <Typography
                         sx={{
                             fontFamily: 'Public Sans',
@@ -248,33 +270,32 @@ export default function Categories() {
                             fontWeight: '400',
                             lineHeight: '24px',
                             textAlign: 'left',
-                            color: '#777980'
+                            color: '#777980',
                         }}
                     >
                         You need to select 5 categories
                     </Typography>
-                    <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 10, width: '100%', flexWrap: 'wrap' }}>
+
+                    <Box sx={chipsSx}>
                         {selectedCategories?.map((item, index) => (
                             <div className={appearancStyle.categoriesStyle} key={index}>
                                 <div className={appearancStyle.textStyle}>{item.name} </div>
-                                <div style={{ marginTop: 5, cursor: 'pointer' }} onClick={() => handleRemoveCategory(item._id)}><CancelCateIcon /></div>
+                                <div
+                                    style={{ marginTop: 5, cursor: 'pointer', flexShrink: 0 }}
+                                    onClick={() => handleRemoveCategory(item._id)}
+                                >
+                                    <CancelCateIcon />
+                                </div>
                             </div>
                         ))}
-                    </div>
+                    </Box>
                 </AccordionDetails>
-                <Box sx={{
-                    marginBottom: '20px',
-                    marginRight: '20px',
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    width: '100%',
-                    alignItems: 'center',
-                    gap: '10px'
-                }}>
+
+                <Box sx={footerSx}>
                     <Button sx={custom} onClick={resetForm}>Cancel</Button>
                     <Button sx={saveChanges} onClick={handleSubmit}>Save Changes</Button>
                 </Box>
             </CustomAccordion>
-        </div >
+        </div>
     );
 }

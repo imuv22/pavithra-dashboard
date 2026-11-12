@@ -1,19 +1,48 @@
+
 .container {
     width: 100%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-direction: row;
+    gap: 15px;
+    box-sizing: border-box;
+}
+
+.notificationPage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 20px;
+    margin-top: 60px;
+    box-sizing: border-box;
+}
+
+.pageHeading {
+    min-width: 0;
+}
+
+.notificationActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
 }
 
 .cardContainer {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: fit-content;
-    padding: 20px 0px 20px 0px;
+    padding: 20px 0;
     border-radius: 4px;
     background: #FFFFFF;
     box-shadow: 0px 5px 15px 0px #00000033;
     margin-top: 20px;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .imageView {
@@ -24,14 +53,17 @@
 
 .notificationItem {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: fit-content;
-    /* padding: 20px; */
     gap: 8px;
     background: #FFFFFF;
     border-bottom: 1px solid #DCDCDC;
     display: flex;
     align-items: flex-start;
-    margin-top: 10px;
+    padding: 20px;
+    margin-top: 0;
+    box-sizing: border-box;
 }
 
 .notificationHeader {
@@ -44,7 +76,9 @@
 .userIcon {
     width: 40px;
     height: 40px;
+    min-width: 40px;
     border-radius: 50%;
+    object-fit: cover;
 }
 
 .fileAttachment,
@@ -53,19 +87,21 @@
     align-items: center;
     gap: 8px;
     margin-top: 20px;
+    min-width: 0;
 }
 
 .fileName {
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
     text-align: left;
     color: #1A1F36;
+    overflow-wrap: anywhere;
 }
 
 .fileSize {
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
@@ -76,11 +112,12 @@
 .fileIcon {
     width: 20px;
     height: 20px;
+    flex-shrink: 0;
 }
 
 .notificationText {
     color: #525252;
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 14px;
     font-weight: 400;
     line-height: 21px;
@@ -90,7 +127,7 @@
 
 .timeStamp {
     color: #A5ACB8;
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
@@ -99,7 +136,7 @@
 }
 
 .nameText {
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 14px;
     font-weight: 700;
     line-height: 20px;
@@ -108,7 +145,7 @@
 }
 
 .nameText span {
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 14px;
     font-weight: 400;
     line-height: 20px;
@@ -117,7 +154,7 @@
 }
 
 .titleText {
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 18px;
     font-weight: 500;
     line-height: 18px;
@@ -126,148 +163,500 @@
 }
 
 .notificationList {
-    /* max-height: 500px; */
-    /* overflow: hidden; */
-    /* scrollbar-gutter: stable; */
-    /* position: fixed; */
-    /* overflow-y: auto; */
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
-/* .notificationList::-webkit-scrollbar {
-    background-color: transparent;
-    width: 0px;
-    position: absolute;
-    top: 0;
-    right: 0;
-}
-
-.notificationList:hover {
-    &::-webkit-scrollbar {
-        width: 5px;
-        position: absolute;
-        top: 0;
-        right: 0;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background-color: #1D1F2C;
-        border-radius: 2px;
-        position: absolute;
-        top: 0;
-        right: 0;
-    }
-} */
-.notificationItem {
+.icon {
     display: flex;
-    padding: 20px;
-    border-bottom: 1px solid #ddd;
+    align-items: flex-start;
+    flex-shrink: 0;
+    padding-top: 3px;
 }
 
 .notificationContent {
-    flex-grow: 1;
+    flex: 1;
+    min-width: 0;
     padding-left: 10px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
 }
 
 .notificationTitle {
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 14px;
     font-weight: 600;
     line-height: 20px;
     text-align: left;
     color: #1A1F36;
+    margin: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .notificationDescription {
     color: #1A1F36;
-    font-family: Inter;
+    font-family: Inter, sans-serif;
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
     text-align: left;
-    /* height: 40px; */
     border-radius: 2px;
-    /* border-left: 2px solid #DDDEE1; */
     margin-top: 5px;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .notificationTimestamp {
-    font-family: Inter;
+    display: block;
+    font-family: Inter, sans-serif;
     font-size: 12px;
     font-weight: 500;
     line-height: 20px;
     text-align: left;
     color: #A5ACB8;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
 }
 
 .headingStyle {
     display: flex;
-    width: 40%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     justify-content: space-between;
     align-items: center;
-    padding: 0 20px 0 20px;
+    padding: 0 20px;
+    box-sizing: border-box;
 }
 
 .h3Style {
-    font-family: Poppins;
+    font-family: Poppins, sans-serif;
     font-size: 16px;
     font-weight: 500;
     line-height: 20px;
     text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
     color: #1A1F36;
+    margin: 0;
 }
 
 .allStyle {
     display: flex;
     align-items: center;
     gap: 30px;
-    font-family: Poppins;
+    font-family: Poppins, sans-serif;
     font-size: 12px;
     font-weight: 400;
     line-height: 24px;
     text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
     color: #9EA0AA;
 }
 
 .viewStyle {
+    display: inline-flex;
     width: 46px;
+    min-width: 46px;
     height: 28px;
-    padding: 4px 8px 4px 8px;
+    padding: 4px 8px;
     border-radius: 4px;
     background: #FFFFFF;
     border: 1px solid #DDDEE1;
-    font-family: Poppins;
+    font-family: Poppins, sans-serif;
     font-size: 12px;
     font-weight: 500;
     line-height: 16px;
     letter-spacing: 0.02em;
     text-align: center;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
     color: #3C4257;
     margin-top: 10px;
     cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.viewStyle:hover {
+    background: #F7F7FF;
+}
+
+.viewStyle:focus-visible,
+.viewAllStyle:focus-visible {
+    outline: 2px solid #5458F7;
+    outline-offset: 3px;
 }
 
 .viewAllStyle {
     display: flex;
-    width: 40%;
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
     align-items: center;
     justify-content: center;
-    padding-top: 10px;
+    padding: 12px;
     cursor: pointer;
+    box-sizing: border-box;
 }
 
 .viewAllStyle span {
-    font-family: Poppins;
+    font-family: Poppins, sans-serif;
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
     text-align: center;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
     color: #5458F7;
+}
+
+.emptyState {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 15px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.emptyState p {
+    color: #667085;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   Tablet Responsive
+========================================= */
+
+@media screen and (max-width: 1024px) {
+    .notificationPage {
+        padding: 16px;
+    }
+
+    .container {
+        align-items: flex-start;
+    }
+
+    .notificationActions {
+        gap: 8px;
+    }
+
+    .cardContainer {
+        margin-top: 18px;
+    }
+
+    .notificationItem {
+        padding: 18px;
+    }
+}
+
+/* =========================================
+   Mobile Responsive
+========================================= */
+
+@media screen and (max-width: 767px) {
+    .notificationPage {
+        padding: 12px;
+        margin-top: 55px;
+    }
+
+    .container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .pageHeading {
+        width: 100%;
+    }
+
+    .notificationActions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .notificationActions button {
+        flex: 1;
+        min-width: 0;
+        font-size: 11px;
+    }
+
+    .cardContainer {
+        margin-top: 16px;
+        padding: 16px 0;
+        border-radius: 8px;
+    }
+
+    .headingStyle {
+        padding: 0 14px;
+    }
+
+    .h3Style {
+        font-size: 15px;
+    }
+
+    .notificationItem {
+        padding: 14px;
+        gap: 8px;
+    }
+
+    .notificationContent {
+        padding-left: 0;
+    }
+
+    .notificationTitle {
+        font-size: 13px;
+        line-height: 19px;
+    }
+
+    .notificationDescription {
+        font-size: 13px;
+        line-height: 20px;
+    }
+
+    .notificationTimestamp {
+        font-size: 11px;
+        line-height: 18px;
+    }
+
+    .viewStyle {
+        margin-top: 10px;
+    }
+
+    .viewAllStyle {
+        padding: 12px;
+    }
+
+    .viewAllStyle span {
+        font-size: 13px;
+    }
+
+    .fileAttachment,
+    .notificationIcon {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .fileName,
+    .fileSize {
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   Small Mobile Responsive
+========================================= */
+
+@media screen and (max-width: 380px) {
+    .notificationPage {
+        padding: 9px;
+    }
+
+    .notificationActions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .notificationActions button {
+        width: 100%;
+        flex: auto;
+    }
+
+    .cardContainer {
+        border-radius: 6px;
+        padding: 14px 0;
+    }
+
+    .notificationItem {
+        padding: 12px 10px;
+    }
+
+    .notificationTitle {
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .notificationDescription {
+        font-size: 12px;
+        line-height: 19px;
+    }
+
+    .headingStyle {
+        padding: 0 10px;
+    }
+
+    .h3Style {
+        font-size: 14px;
+    }
+
+    .emptyState {
+        padding: 25px 10px;
+    }
+}
+
+/* =========================================
+   Mobile Notification Layout Fixes
+========================================= */
+
+.notificationPage,
+.notificationPage * {
+    box-sizing: border-box;
+}
+
+.notificationActions {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    overflow: hidden;
+}
+
+/* Prevent MUI buttons from overflowing */
+.notificationActions :global(.MuiButton-root) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 48px;
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+    box-sizing: border-box !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Fix View button text wrapping */
+.notificationContent .viewStyle {
+    display: inline-flex;
+    width: 66px;
+    min-width: 66px;
+    max-width: 66px;
+    height: 34px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+    flex-shrink: 0;
+    line-height: 20px;
+}
+
+/* Prevent notification content from overflowing */
+.notificationItem {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.notificationContent {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.notificationTitle,
+.notificationDescription,
+.notificationTimestamp {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Mobile */
+@media screen and (max-width: 767px) {
+    .notificationPage {
+        width: 100%;
+        max-width: 100%;
+        padding: 12px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .notificationActions {
+        padding: 10px;
+    }
+
+    .cardContainer {
+        width: 100%;
+        max-width: 100%;
+        margin-top: 16px;
+    }
+
+    .notificationItem {
+        padding: 16px;
+    }
+
+    .notificationContent .viewStyle {
+        width: 66px;
+        min-width: 66px;
+        height: 34px;
+        font-size: 13px;
+    }
+}
+
+@media screen and (max-width: 380px) {
+    .notificationPage {
+        padding: 10px;
+    }
+
+    .notificationItem {
+        padding: 12px;
+    }
+}
+
+/* Fix notification action buttons on mobile */
+@media screen and (max-width: 767px) {
+    .notificationActions {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        flex-wrap: wrap !important;
+        width: 100%;
+        padding: 0 !important;
+        gap: 10px !important;
+        overflow: visible !important;
+    }
+
+    .notificationActions :global(.MuiButton-root) {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: fit-content !important;
+        min-height: 42px !important;
+        height: 42px !important;
+        flex: 0 0 auto !important;
+        padding: 8px 16px !important;
+        margin: 0 !important;
+        font-size: 14px !important;
+        line-height: 20px !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+    }
+}
+
+@media screen and (max-width: 380px) {
+    .notificationActions {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    .notificationActions :global(.MuiButton-root) {
+        min-height: 38px !important;
+        height: 38px !important;
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+    }
 }

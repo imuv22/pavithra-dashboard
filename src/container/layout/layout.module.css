@@ -87,7 +87,7 @@
     scrollbar-gutter: stable;
     position: fixed;
     overflow-y: auto;
-    box-shadow: 0px 0px 63.44px 0px #00000012;
+    box-shadow: 0 0 63.44px 0px #00000012;
 }
 
 .sideMenuBar::-webkit-scrollbar {
@@ -298,4 +298,125 @@ svg {
     position: absolute;
     right: 0;
     top: 0;
+}
+
+/* =====================================================
+   MOBILE / TABLET  (added)
+   Desktop (> 991px) is unchanged.
+   ===================================================== */
+
+/* hidden on desktop */
+.menuBtn,
+.mobileLogo,
+.backdrop {
+    display: none;
+}
+
+@media (max-width: 991px) {
+
+    /* top bar + page content use the full width */
+    .headermenu {
+        width: 100%;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .wrapper {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* sidebar becomes a slide-in drawer */
+    .sideMenuBar {
+        z-index: 1200;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        box-shadow: none; /* stops the shadow leaking onto the screen while closed */
+    }
+
+    .sideMenuOpen {
+        transform: translateX(0);
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 1100;
+    }
+
+    /* hamburger */
+    .menuBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: 0;
+        padding: 8px;
+        margin-right: 8px;
+        cursor: pointer;
+    }
+
+    /* small logo; margin-right:auto pushes bell + avatar to the right */
+    .mobileLogo {
+        display: block;
+        height: 32px;
+        width: auto;
+        margin-right: auto;
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 480px) {
+    .userName {
+        display: none;
+    }
+}
+/* Sidebar: compact on tablet / mobile */
+@media (max-width: 991px) {
+    .sideMenuBar {
+        width: 240px;
+        max-width: 80vw;
+        height: 100dvh;
+    }
+
+    /* 11 menu items: scroll when the screen is short */
+    .left {
+        height: 100%;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 24px;
+    }
+
+    .logo img {
+        max-width: 120px;
+        height: auto;
+    }
+
+    .width {
+        min-height: 40px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .width svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .dashboardText {
+        font-size: 13px;
+    }
+
+    .menuText,
+    .submenu {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sideMenuBar { width: 220px; }
+    .dashboardText { font-size: 12px; }
 }

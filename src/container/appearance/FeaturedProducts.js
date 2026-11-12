@@ -1,3 +1,4 @@
+
 import * as React from 'react';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -5,18 +6,28 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { styled } from "@mui/material/styles";
-import { Box, Button, MenuItem, Select, Checkbox, ListItemText } from '@mui/material'; 
+import {
+    Box,
+    Button,
+    MenuItem,
+    Select,
+    Checkbox,
+    ListItemText
+} from '@mui/material';
+
 import { custom, saveChanges, SelectStyle } from '../../MaterialsUI';
 import { ArrowDropDownIcon } from '@mui/x-date-pickers';
 import { useFormik } from 'formik';
 import * as yup from "yup";
 import { CancelCateIcon } from '../../svg';
-import appearancStyle from './appearance.module.css'
+import appearancStyle from './appearance.module.css';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { addFeaturerdProducts, getFeaturerdProducts } from '../../redux/appearanceSlice';
-import { unwrapResult } from '@reduxjs/toolkit';
-import { getExportProducts, getProducts } from '../../redux/productSlice';
+import {
+    addFeaturerdProducts,
+    getFeaturerdProducts
+} from '../../redux/appearanceSlice';
+import { getExportProducts } from '../../redux/productSlice';
 import Toastify from "../../helper/Toastify";
 
 const CustomAccordion = styled(Accordion)(({ theme }) => ({
@@ -27,19 +38,31 @@ const CustomAccordion = styled(Accordion)(({ theme }) => ({
     width: '70%',
     overflow: 'visible',
 
-    '@media (max-width: 1052px)': {
+    [theme.breakpoints.down('md')]: {
         width: '100%',
-    }
+    },
+
+    '&:before': {
+        display: 'none',
+    },
 }));
 
 export default function FeaturedProducts() {
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
-    const { featurerdProductsData } = useSelector((state) => state.appearance);
-    const { exportProductsData } = useSelector((state) => state.products);
+
+    const { featurerdProductsData } = useSelector(
+        (state) => state.appearance
+    );
+
+    const { exportProductsData } = useSelector(
+        (state) => state.products
+    );
+
     const viewFeaturedproduct = featurerdProductsData?.data || [];
     const viewProductsData = exportProductsData?.data || [];
+
     const [selectedProducts, setSelectedProduct] = React.useState([]);
 
     React.useEffect(() => {
@@ -66,21 +89,31 @@ export default function FeaturedProducts() {
         },
         validationSchema: schema,
         onSubmit: async (values) => {
-            handleSubject(values)
+            handleSubject(values);
         }
     });
 
     React.useEffect(() => {
-        if (viewFeaturedproduct.length > 0 && viewProductsData.length > 0) {
-            const selectedIds = viewFeaturedproduct.map(p => p._id);
-            const selectedObjs = viewProductsData.filter(p =>
+        if (
+            viewFeaturedproduct.length > 0 &&
+            viewProductsData.length > 0
+        ) {
+            const selectedIds = viewFeaturedproduct.map(
+                (p) => p._id
+            );
+
+            const selectedObjs = viewProductsData.filter((p) =>
                 selectedIds.includes(p.productdetails?._id)
             );
 
             setSelectedProduct(selectedObjs);
             setFieldValue('products', selectedIds);
         }
-    }, [viewFeaturedproduct, viewProductsData, setFieldValue]);
+    }, [
+        viewFeaturedproduct,
+        viewProductsData,
+        setFieldValue
+    ]);
 
     const handleSubject = async (value) => {
         try {
@@ -92,7 +125,8 @@ export default function FeaturedProducts() {
 
     const handleProductChange = (event) => {
         const selectedIds = event.target.value;
-        const selectedObjs = viewProductsData.filter(p =>
+
+        const selectedObjs = viewProductsData.filter((p) =>
             selectedIds.includes(p.productdetails?._id)
         );
 
@@ -102,173 +136,326 @@ export default function FeaturedProducts() {
 
     const handleRemoveProduct = (productId) => {
         const updatedProducts = selectedProducts.filter(
-            p => p.productdetails?._id !== productId
+            (p) => p.productdetails?._id !== productId
         );
 
         setSelectedProduct(updatedProducts);
+
         setFieldValue(
             'products',
-            updatedProducts.map(p => p.productdetails?._id)
+            updatedProducts.map((p) => p.productdetails?._id)
         );
     };
 
-    const selectedIds = selectedProducts.map(p => p.productdetails?._id);
+    const selectedIds = selectedProducts.map(
+        (p) => p.productdetails?._id
+    );
 
     return (
-        <div style={{ marginTop: 20 }}>
+        <Box
+            sx={{
+                mt: 2.5,
+                width: '100%',
+                overflowX: 'hidden',
+                boxSizing: 'border-box',
+            }}
+        >
             <CustomAccordion>
+
+                {/* Accordion Header */}
                 <AccordionSummary
                     expandIcon={<ExpandMoreIcon />}
                     aria-controls="panel1-content"
                     id="panel1-header"
                     sx={{
-                        '& .MuiSvgIcon-root': { color: '#000000' }, // Custom color for the icon
+                        px: {
+                            xs: 1.5,
+                            sm: 2.5,
+                        },
+                        minHeight: 56,
+                        '& .MuiSvgIcon-root': {
+                            color: '#000000',
+                        },
                     }}
                 >
-                    <Typography component="span" sx={{
-                        fontWeight: '500',
-                        fontFamily: 'Public Sans',
-                        fontSize: '16px',
-                        lineHeight: '28px',
-                        letterSpacing: '0.005em',
-                        textAlign: 'left'
-
-                    }}>Featured Products</Typography>
+                    <Typography
+                        component="span"
+                        sx={{
+                            fontWeight: 500,
+                            fontFamily: 'Public Sans',
+                            fontSize: '16px',
+                            lineHeight: '28px',
+                            letterSpacing: '0.005em',
+                            textAlign: 'left',
+                        }}
+                    >
+                        Featured Products
+                    </Typography>
                 </AccordionSummary>
+
+                {/* Accordion Content */}
                 <AccordionDetails
                     sx={{
                         backgroundColor: '#F8F9FF',
                         height: 'fit-content',
-                        padding: '18px 29px',
-                        margin: "0px 20px 20px 19px"
+                        padding: {
+                            xs: '14px 12px',
+                            sm: '18px 20px',
+                            md: '18px 29px',
+                        },
+                        margin: {
+                            xs: '0px 8px 12px',
+                            sm: '0px 12px 16px',
+                            md: '0px 20px 20px 19px',
+                        },
+                        borderRadius: '6px',
+                        boxSizing: 'border-box',
+                        minWidth: 0,
                     }}
                 >
-                    <Box sx={{ marginBottom: '10px' }}>
+
+                    {/* Product Selection */}
+                    <Box
+                        sx={{
+                            marginBottom: 1.5,
+                            width: '100%',
+                            minWidth: 0,
+                        }}
+                    >
                         <Typography
                             sx={{
-                                fontWeight: '500',
+                                fontWeight: 500,
                                 fontFamily: 'Public Sans',
                                 fontSize: '14px',
                                 lineHeight: '28px',
                                 letterSpacing: '0.005em',
                                 textAlign: 'left',
-                                color: '#777980'
-                            }}>
+                                color: '#777980',
+                            }}
+                        >
                             Products
                         </Typography>
+
                         <Select
+                            fullWidth
                             IconComponent={(props) => (
-                                <ArrowDropDownIcon {...props} style={{ fontSize: "18px" }} />
+                                <ArrowDropDownIcon
+                                    {...props}
+                                    style={{ fontSize: "18px" }}
+                                />
                             )}
                             displayEmpty
                             multiple
-                            name='products'
+                            name="products"
                             value={selectedIds}
                             onChange={handleProductChange}
                             renderValue={(selected) =>
                                 selected.length > 0
-                                    ? selected.map(id => {
+                                    ? selected.map((id) => {
                                         const product = viewProductsData.find(
-                                            p => p.productdetails?._id === id
+                                            (p) =>
+                                                p.productdetails?._id === id
                                         );
+
                                         return product?.productdetails?.productName;
-                                    }).join(', ')
+                                    }).filter(Boolean).join(', ')
                                     : "Select Products"
                             }
                             MenuProps={{
                                 PaperProps: {
-                                  sx: {
-                                    maxHeight: 500,
-                                    '& .MuiMenuItem-root.Mui-selected::before': {
-                                      content: 'none',
+                                    sx: {
+                                        maxHeight: {
+                                            xs: 280,
+                                            sm: 400,
+                                            md: 500,
+                                        },
+                                        maxWidth: 'calc(100vw - 24px)',
+                                        '& .MuiMenuItem-root.Mui-selected::before': {
+                                            content: 'none',
+                                        },
                                     },
-                                  },
                                 },
                                 MenuListProps: {
-                                  component: 'ul',
+                                    component: 'ul',
                                 },
-                              }}
-                              sx={{
+                            }}
+                            sx={{
                                 ...SelectStyle,
+                                width: '100%',
+                                maxWidth: '100%',
                                 '& .MuiSelect-select': {
-                                  appearance: 'none',
-                                  WebkitAppearance: 'none',
-                                  MozAppearance: 'none',
+                                    appearance: 'none',
+                                    WebkitAppearance: 'none',
+                                    MozAppearance: 'none',
+                                    whiteSpace: 'normal',
+                                    overflowWrap: 'anywhere',
                                 },
-                              }}
+                            }}
                         >
-                            <MenuItem value="">Select</MenuItem>
+                            <MenuItem value="">
+                                Select
+                            </MenuItem>
+
                             {viewProductsData.map((product) => {
-                                const productId = product?.productdetails?._id;
+                                const productId =
+                                    product?.productdetails?._id;
+
                                 return (
                                     <MenuItem
                                         key={productId}
                                         value={productId}
                                         sx={{
                                             padding: '8px 16px',
-                                            minHeight: 'auto'
+                                            minHeight: 'auto',
+                                            whiteSpace: 'normal',
                                         }}
                                     >
                                         <Checkbox
-                                            checked={selectedIds.indexOf(productId) > -1}
-                                            sx={{ padding: '4px' }}
+                                            checked={
+                                                selectedIds.indexOf(productId) > -1
+                                            }
+                                            sx={{
+                                                padding: '4px',
+                                            }}
                                         />
+
                                         <ListItemText
-                                            primary={product?.productdetails?.productName}
+                                            primary={
+                                                product?.productdetails?.productName
+                                            }
                                             primaryTypographyProps={{
                                                 fontSize: 12,
                                                 fontFamily: "Poppins",
                                                 fontWeight: 400,
+                                                sx: {
+                                                    overflowWrap: 'anywhere',
+                                                },
                                             }}
                                         />
                                     </MenuItem>
                                 );
                             })}
                         </Select>
-                        {
-                            errors.products && touched.products && <p style={{ color: "red", fontSize: "12px" }}>{errors.products}</p>
-                        }
+
+                        {errors.products && touched.products && (
+                            <Typography
+                                sx={{
+                                    color: 'red',
+                                    fontSize: '12px',
+                                    mt: 0.5,
+                                }}
+                            >
+                                {errors.products}
+                            </Typography>
+                        )}
                     </Box>
+
+                    {/* Selection Information */}
                     <Typography
                         sx={{
                             fontFamily: 'Public Sans',
                             fontSize: '12px',
-                            fontWeight: '400',
+                            fontWeight: 400,
                             lineHeight: '24px',
                             textAlign: 'left',
-                            color: '#777980'
+                            color: '#777980',
+                            mb: 1,
                         }}
                     >
                         You can select min 8 products
                     </Typography>
-                    <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 10, width: '100%', flexWrap: 'wrap' }}>
+
+                    {/* Selected Product Chips */}
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            justifyContent: 'flex-start',
+                            alignItems: 'center',
+                            gap: 1,
+                            width: '100%',
+                            flexWrap: 'wrap',
+                            minWidth: 0,
+                        }}
+                    >
                         {selectedProducts?.map((item) => (
-                            <div className={appearancStyle.categoriesStyle} key={item.productdetails?._id}>
-                                <div className={appearancStyle.textStyle}>
+                            <Box
+                                className={appearancStyle.categoriesStyle}
+                                key={item.productdetails?._id}
+                                sx={{
+                                    maxWidth: '100%',
+                                    minWidth: 0,
+                                    boxSizing: 'border-box',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 1,
+                                }}
+                            >
+                                <Box
+                                    className={appearancStyle.textStyle}
+                                    sx={{
+                                        minWidth: 0,
+                                        overflowWrap: 'anywhere',
+                                        wordBreak: 'break-word',
+                                    }}
+                                >
                                     {item?.productdetails?.productName}
-                                </div>
-                                <div onClick={() => handleRemoveProduct(item.productdetails?._id)}>
+                                </Box>
+
+                                <Box
+                                    onClick={() =>
+                                        handleRemoveProduct(
+                                            item.productdetails?._id
+                                        )
+                                    }
+                                    sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        flexShrink: 0,
+                                        cursor: 'pointer',
+                                    }}
+                                >
                                     <CancelCateIcon />
-                                </div>
-                            </div>
+                                </Box>
+                            </Box>
                         ))}
-                    </div>
+                    </Box>
+
                 </AccordionDetails>
-                <Box sx={{
-                    marginBottom: '20px',
-                    marginRight: '20px',
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    width: '100%',
-                    alignItems: 'center',
-                    gap: '10px'
-                }}>
-                    <Button sx={custom} onClick={resetForm}>
+
+                {/* Action Buttons */}
+                <Box
+                    sx={{
+                        mb: 2.5,
+                        px: {
+                            xs: 1.5,
+                            sm: 2.5,
+                        },
+                        display: 'flex',
+                        justifyContent: 'flex-end',
+                        width: '100%',
+                        alignItems: 'center',
+                        gap: 1,
+                        boxSizing: 'border-box',
+                        flexWrap: 'wrap',
+                    }}
+                >
+                    <Button
+                        sx={custom}
+                        onClick={resetForm}
+                    >
                         Cancel
                     </Button>
-                    <Button sx={saveChanges} onClick={handleSubmit}>Save Changes</Button>
+
+                    <Button
+                        sx={saveChanges}
+                        onClick={handleSubmit}
+                    >
+                        Save Changes
+                    </Button>
                 </Box>
+
             </CustomAccordion>
-        </div >
+        </Box>
     );
 }

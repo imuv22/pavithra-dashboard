@@ -1050,11 +1050,10 @@ const paymentDisplayId =
        CARD HEADER
        ============================================================ */
 
-    const renderCardHeader = (
-        icon,
-        title,
-        lineWidth
-    ) => (
+ const renderCardHeader = (
+    icon,
+    title
+) => (
         <>
             <div
                 className={
@@ -1085,16 +1084,7 @@ const paymentDisplayId =
                 className={
                     orderStyle.lineStyle
                 }
-                style={
-                    lineWidth
-                        ? {
-                            marginTop: 20,
-                            width: lineWidth,
-                        }
-                        : {
-                            marginTop: 20,
-                        }
-                }
+            style={{ marginTop: 20 }}
             />
         </>
     );
@@ -1151,8 +1141,7 @@ const paymentDisplayId =
         >
             {renderCardHeader(
                 <LocationIcon />,
-                title,
-                290
+                title
             )}
 
             {renderLabel(
@@ -1986,10 +1975,12 @@ const renderRemainingPayments = () => {
                 <Select
                     labelId="demo-simple-select-label"
                     id="demo-simple-select"
-                    sx={{
-                        ...formselect,
+             sx={{
+    ...formselect,
+    width: '100%',
+    maxWidth: '282px',
 
-                        '& .MuiSelect-select': {
+    '& .MuiSelect-select': {
                             fontWeight:
                                 values.status
                                     ? '500'
@@ -2278,24 +2269,16 @@ const renderRemainingPayments = () => {
        ============================================================ */
 
     return (
-        <div
-            style={{
-                padding: 20,
-                marginTop: 60,
-            }}
-        >
-            <div
-                className={
-                    productStyle.container
-                }
-            >
+<div className={orderStyle.page}>
+    <div
+        className={`${productStyle.container} ${orderStyle.pageHeader}`}
+    >
                 <div>
                     <div>
-                        <h2
-                            className={
-                                productStyle.categoryText
-                            }
-                        >
+                   <h2
+    className={productStyle.categoryText}
+    style={{ wordBreak: 'break-all' }}
+>
                             Order {order?._id}
                         </h2>
                     </div>
@@ -2316,15 +2299,12 @@ const renderRemainingPayments = () => {
                     </div>
                 </div>
 
-                <div
-                    className={
-                        productStyle.attributeStyle
-                    }
-                    style={{
-                        marginTop: 20,
-                    }}
-                >
-                    <div
+             <div
+    className={`${productStyle.attributeStyle} ${orderStyle.actionRow}`}
+    style={{
+        marginTop: 20,
+    }}
+> <div
                         className={
                             orderStyle.exportStyle
                         }
@@ -2497,23 +2477,12 @@ const renderRemainingPayments = () => {
                     </div>
 
 
-                    <div
-                        style={{
-                            display: 'flex',
-                            width: '100%',
-                        }}
-                    >
+<div className={orderStyle.tableSplit}>
                         {/* =================================================
                             PRODUCTS TABLE
                             ================================================= */}
 
-                        <div
-                            style={{
-                                width: '60%',
-                                overflowX:
-                                    'scroll',
-                            }}
-                        >
+                    <div className={orderStyle.tableLeft}>
                             <div
                                 className={
                                     orderStyle.scrollContainer
@@ -2758,15 +2727,7 @@ const renderRemainingPayments = () => {
                             STATUS + PAYMENT
                             ================================================= */}
 
-                        <div
-                            style={{
-                                width: '40%',
-                                borderLeft:
-                                    '6px solid #EEEEEE',
-                                overflowX:
-                                    'scroll',
-                            }}
-                        >
+                     <div className={orderStyle.tableRight}>
                             <div
                                 className={
                                     orderStyle.scrollContainer

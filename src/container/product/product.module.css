@@ -1601,3 +1601,1022 @@ input {
         width: 100%;
     }
 }
+@media (max-width: 767px) {
+    .search input,
+    .statusStyle,
+    .inputboxVariation,
+    .inputValue,
+    .shippingBox,
+    .inputboxCategory,
+    .productIdBox {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* =========================================
+   PRODUCT PAGE RESPONSIVE STYLES
+========================================= */
+
+.productPage {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    margin-top: 60px;
+    overflow-x: hidden;
+}
+
+.productPage * {
+    box-sizing: border-box;
+}
+
+/* Header */
+
+.productHeader {
+    width: 100%;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.productActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Search and filters */
+
+.productSearchFilters {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.productSearch {
+    min-width: 220px;
+    max-width: 100%;
+    flex: 1 1 250px;
+}
+
+.productFilters {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+.productFilters > * {
+    max-width: 100%;
+}
+
+.productPage input {
+    max-width: 100%;
+}
+
+/* Product table horizontal scrolling */
+
+.productTableContainer {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 20px;
+    min-width: 0;
+}
+
+.productTableViewport {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.productTableViewport .scrollContainer {
+    min-width: 1050px;
+    width: 100%;
+}
+
+/* Pagination */
+
+.productPage .entryView {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.productPage .showingText {
+    white-space: nowrap;
+}
+
+.productPage :global(.MuiPagination-root) {
+    max-width: 100%;
+}
+
+.productPage :global(.MuiPagination-ul) {
+    flex-wrap: wrap;
+}
+
+/* Tablet */
+
+@media screen and (max-width: 1024px) {
+    .productPage {
+        padding: 16px;
+    }
+
+    .productHeader {
+        align-items: flex-start;
+    }
+
+    .productActions {
+        justify-content: flex-start;
+    }
+
+    .productSearchFilters {
+        align-items: stretch;
+    }
+
+    .productSearch {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .productFilters {
+        justify-content: flex-start;
+        width: 100%;
+    }
+}
+
+/* Mobile */
+
+@media screen and (max-width: 768px) {
+    .productPage {
+        padding: 12px;
+        margin-top: 60px;
+    }
+
+    .productHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .productActions {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .productSearchFilters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .productSearch {
+        width: 100%;
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .productFilters {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .productFilters > * {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .productTableContainer {
+        margin-top: 15px;
+    }
+
+    .productTableViewport .scrollContainer {
+        min-width: 1050px;
+    }
+
+    .productPage .entryView {
+        padding: 15px !important;
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .productPage .showingText {
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+/* Small mobile */
+
+@media screen and (max-width: 480px) {
+    .productPage {
+        padding: 10px;
+    }
+
+    .productActions {
+        gap: 8px;
+    }
+
+    .productFilters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .productTableViewport .scrollContainer {
+        min-width: 1050px;
+    }
+
+    .productPage .entryView {
+        padding: 12px 8px !important;
+    }
+
+    .productPage :global(.MuiPaginationItem-root) {
+        margin: 0 2px;
+        min-width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   PRODUCT VIEW DETAILS - RESPONSIVE
+========================================= */
+
+.productViewPage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 20px;
+    margin-top: 60px;
+    overflow-x: hidden;
+}
+
+.productViewHeader {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.productViewActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.productViewDetailsLayout {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.productViewImageSection {
+    flex: 0 0 38%;
+    max-width: 38%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.productViewInfoSection {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.productViewImageSection img {
+    max-width: 100%;
+}
+
+.productFeaturesWrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.productViewPage .featureBoxStyle {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media screen and (max-width: 1024px) {
+    .productViewPage {
+        padding: 16px;
+        margin-top: 30px;
+    }
+
+    .productViewDetailsLayout {
+        gap: 16px;
+    }
+
+    .productViewImageSection {
+        flex: 0 0 40%;
+        max-width: 40%;
+    }
+
+    .productViewInfoSection {
+        padding: 16px !important;
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media screen and (max-width: 768px) {
+    .productViewPage {
+        padding: 12px;
+        margin-top: 15px;
+    }
+
+    .productViewHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .productViewActions {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 8px;
+    }
+
+    .productViewDetailsLayout {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .productViewImageSection {
+        width: 100%;
+        max-width: 100%;
+        flex: 1 1 auto;
+    }
+
+    .productViewInfoSection {
+        width: 100%;
+        max-width: 100%;
+        padding: 15px !important;
+    }
+
+    .productViewImageSection .imageViewForProduct {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .productViewImageSection .imageViewForProduct > img {
+        width: 100%;
+        max-width: 350px;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        object-fit: contain;
+    }
+
+    .productViewImageSection .sliderContainer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .productViewImageSection .sliderImage {
+        max-width: 75px;
+        height: 75px;
+        object-fit: cover;
+    }
+
+    .productFeaturesWrapper {
+        overflow-x: auto;
+    }
+
+    .productViewPage .featureBoxStyle {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media screen and (max-width: 480px) {
+    .productViewPage {
+        padding: 10px;
+        margin-top: 10px;
+    }
+
+    .productViewActions {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .productViewInfoSection {
+        padding: 12px !important;
+    }
+
+    .productViewImageSection .sliderImage {
+        max-width: 60px;
+        height: 60px;
+    }
+
+    .productViewPage .featureRowStyle {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .productViewPage .featuresHeading {
+        min-width: 0;
+        flex: 1 1 30%;
+        overflow-wrap: anywhere;
+    }
+
+    .productViewPage .borderRight {
+        display: none;
+    }
+
+    .productViewPage .categoryStyle {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .productViewPage .modal {
+        width: 95%;
+        max-width: 95%;
+    }
+
+    .productViewPage .zoomedImage {
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+}
+
+/* =====================================
+   ADD PRODUCT - RESPONSIVE LAYOUT
+===================================== */
+
+.addProductPage {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 50px 20px 20px;
+    overflow-x: hidden;
+}
+
+.addProductLayout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 7fr) minmax(260px, 3fr);
+    gap: 20px;
+    width: 100%;
+    align-items: start;
+    margin-top: 30px;
+}
+
+.addProductMain,
+.addProductSidebar {
+    width: 100% !important;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Prevent form sections from overflowing */
+.addProductPage .variationStyle,
+.addProductPage .thumbanilStyle {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Responsive feature and pricing rows */
+.addProductPage .itemsStyle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    width: 100%;
+    max-width: 100%;
+}
+
+.addProductPage .itemsStyle > div {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.addProductPage .itemsStyle > div > .MuiFormControl-root,
+.addProductPage .itemsStyle > div > div > .MuiFormControl-root {
+    width: 100%;
+}
+
+/* MUI inputs and dropdowns */
+.addProductPage .MuiFormControl-root {
+    max-width: 100%;
+}
+
+.addProductPage .MuiInputBase-root {
+    max-width: 100%;
+}
+
+/* React Quill editor */
+.addProductPage .ql-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.addProductPage .ql-container {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.addProductPage .ql-editor {
+    min-height: 150px;
+    overflow-wrap: break-word;
+}
+
+/* Image and video upload */
+.addProductPage .imageUpload1,
+.addProductPage .imageView,
+.addProductPage .imageContainer,
+.addProductPage .imagePreviewContainer {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.addProductPage .imageContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.addProductPage .imageWrapper {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.addProductPage .inventoryImage,
+.addProductPage .previewImage {
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.addProductPage video {
+    max-width: 100%;
+}
+
+/* Sidebar dropdowns */
+.addProductSidebar .MuiFormControl-root,
+.addProductSidebar .MuiInputBase-root {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Metal type options */
+.addProductPage .variationStyle > div[style*="width: 70%"] {
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Save and cancel buttons */
+.addProductSave {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Tablet */
+@media screen and (max-width: 1024px) {
+    .addProductLayout {
+        grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+        gap: 15px;
+    }
+
+    .addProductPage {
+        padding: 45px 15px 20px;
+    }
+
+    .addProductPage .itemsStyle > div {
+        width: calc(50% - 8px) !important;
+        flex: 1 1 calc(50% - 8px);
+    }
+}
+
+/* Mobile */
+@media screen and (max-width: 768px) {
+    .addProductPage {
+        padding: 20px 12px;
+        margin-top: 45px;
+    }
+
+    .addProductLayout {
+        display: flex !important;
+        flex-direction: column;
+        gap: 18px;
+        margin-top: 20px;
+    }
+
+    .addProductMain,
+    .addProductSidebar {
+        width: 100% !important;
+        max-width: 100%;
+    }
+
+    .addProductPage .variationStyle,
+    .addProductPage .thumbanilStyle {
+        padding: 15px;
+        margin-top: 15px;
+    }
+
+    .addProductPage .itemsStyle {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .addProductPage .itemsStyle > div {
+        width: 100% !important;
+        flex: 1 1 100%;
+        margin-top: 0 !important;
+    }
+
+    .addProductPage .variationStyle > div[style*="width: 70%"] {
+        width: 100% !important;
+        justify-content: flex-start !important;
+    }
+
+    .addProductPage .checkBoxStyle {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .addProductPage .saveProductStyle {
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .addProductSave > div {
+        flex: 1 1 130px;
+        text-align: center;
+    }
+
+    .addProductPage .ql-toolbar {
+        overflow-x: auto;
+    }
+
+    .addProductPage .ql-editor {
+        min-height: 120px;
+    }
+
+    .addProductPage .calendarBox {
+        width: 100%;
+    }
+
+    .addProductPage .calendarBox .MuiFormControl-root {
+        width: 100%;
+    }
+}
+
+/* Small mobile */
+@media screen and (max-width: 480px) {
+    .addProductPage {
+        padding: 15px 8px;
+        margin-top: 45px;
+    }
+
+    .addProductPage .variationStyle,
+    .addProductPage .thumbanilStyle {
+        padding: 12px;
+    }
+
+    .addProductPage .variationText {
+        font-size: 15px;
+    }
+
+    .addProductPage .label {
+        font-size: 13px;
+    }
+
+    .addProductPage .itemsStyle {
+        gap: 12px;
+    }
+
+    .addProductPage .imageUpload1 {
+        width: 100%;
+    }
+
+    .addProductPage .uploadText {
+        font-size: 12px;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .addProductPage .imageWrapper {
+        width: 100%;
+    }
+
+    .addProductPage .previewImage {
+        width: 100%;
+        height: auto;
+        max-height: 220px;
+        object-fit: contain;
+    }
+
+    .addProductPage .saveProductStyle {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .addProductSave > div {
+        width: 100%;
+        flex: 1 1 auto;
+        box-sizing: border-box;
+    }
+}
+
+/* Edit Product Responsive Layout */
+
+.editProductPage {
+    width: 100%;
+    margin-top: 50px;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.editProductLayout {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    width: 100%;
+    margin-top: 30px;
+}
+
+.editProductMain {
+    width: 70%;
+    min-width: 0;
+    flex: 1 1 70%;
+}
+
+.editProductSidebar {
+    width: 30%;
+    min-width: 0;
+    flex: 0 0 30%;
+}
+
+.editProductMain,
+.editProductSidebar {
+    box-sizing: border-box;
+}
+
+.editProductMain .itemsStyle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.editProductMain .itemsStyle > div {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.editProductSidebar .thumbanilStyle {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.editProductSidebar .thumbanilStyle select {
+    max-width: 100%;
+}
+
+.editProductSave {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* Tablet */
+@media screen and (max-width: 1024px) {
+    .editProductPage {
+        padding: 16px;
+    }
+
+    .editProductLayout {
+        gap: 15px;
+    }
+
+    .editProductMain {
+        width: 65%;
+        flex-basis: 65%;
+    }
+
+    .editProductSidebar {
+        width: 35%;
+        flex-basis: 35%;
+    }
+
+    .editProductMain .itemsStyle > div {
+        width: calc(50% - 6px) !important;
+    }
+}
+
+/* Mobile */
+@media screen and (max-width: 767px) {
+    .editProductPage {
+        margin-top: 15px;
+        padding: 12px;
+        overflow-x: hidden;
+    }
+
+    .editProductLayout {
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 20px;
+        width: 100%;
+    }
+
+    .editProductMain,
+    .editProductSidebar {
+        width: 100% !important;
+        max-width: 100%;
+        flex: 1 1 100%;
+    }
+
+    .editProductMain .itemsStyle {
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .editProductMain .itemsStyle > div {
+        width: 100% !important;
+        max-width: 100%;
+    }
+
+    .editProductMain .variationStyle,
+    .editProductSidebar .thumbanilStyle {
+        width: 100%;
+        padding: 14px;
+        box-sizing: border-box;
+    }
+
+    .editProductSidebar .thumbanilStyle {
+        margin-top: 15px;
+    }
+
+    .editProductPage .attributeStyle {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .editProductPage .saveProductStyle {
+        width: 100%;
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .editProductSave > div {
+        width: 100%;
+        min-height: 42px;
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    .editProductPage .imageUpload1,
+    .editProductPage .imageView {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .editProductPage img {
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .editProductPage .calendarBox {
+        width: 100%;
+    }
+
+    .editProductPage .calendarBox > * {
+        max-width: 100%;
+    }
+
+    .editProductPage :global(.MuiFormControl-root) {
+        max-width: 100%;
+    }
+
+    .editProductPage :global(.MuiInputBase-root) {
+        max-width: 100%;
+    }
+
+    .editProductPage :global(.MuiSelect-select) {
+        white-space: normal;
+    }
+}
+
+/* Small mobile */
+@media screen and (max-width: 480px) {
+    .editProductPage {
+        padding: 10px;
+    }
+
+    .editProductPage .variationText {
+        font-size: 15px;
+    }
+
+    .editProductPage .checkBoxStyle {
+        flex-wrap: wrap;
+    }
+
+    .editProductPage .uploadText {
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .editProductPage .attributeStyle {
+        align-items: flex-start;
+    }
+}
+
+/* Trash orders table horizontal scrolling */
+.productStockContainer {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.productStockContainer .scrollContainer {
+    display: block;
+    width: 1100px;
+    min-width: 1100px;
+}
+
+.productStockContainer .header,
+.productStockContainer .info {
+    width: 1100px;
+    min-width: 1100px;
+    flex-wrap: nowrap;
+}
+
+.productStockContainer .header > *,
+.productStockContainer .info > * {
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .productStockContainer {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto !important;
+    }
+
+    .productStockContainer .scrollContainer {
+        width: 1100px;
+        min-width: 1100px;
+    }
+}

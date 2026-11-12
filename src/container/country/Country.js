@@ -841,7 +841,16 @@ const Country = () => {
                             errors.status && touched.status && <p style={{ color: "red", fontSize: "12px" }}>{errors.status}</p>
                         }
                     </div>
-                    <div className={catStyle.buttons} style={{ marginTop: 20 }}>
+                    <div
+    className={catStyle.buttons}
+    style={{
+        marginTop: 20,
+        display: "flex",
+        justifyContent: "flex-end",
+        gap: "10px",
+        flexWrap: "wrap",
+    }}
+>
                         <Button sx={cancle} onClick={resetForm} variant="contained" disableElevation={true}>Cancel</Button>
 
                         <Button sx={saveData} onClick={handleSubmit} variant="contained" disableElevation={true}>Save</Button>

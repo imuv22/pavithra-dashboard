@@ -1,3 +1,4 @@
+
 import * as React from 'react';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -5,54 +6,53 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { styled } from "@mui/material/styles";
-import { Box, Button, MenuItem, Select, TextField } from '@mui/material';
-import { custom, saveChanges, SelectStyle, TextArea, TextInput } from '../../MaterialsUI';
-import { ArrowDropDownIcon } from '@mui/x-date-pickers';
+import { Box, Button, TextField } from '@mui/material';
+import { custom, saveChanges, TextInput } from '../../MaterialsUI';
 import { useFormik } from 'formik';
 import * as yup from "yup";
-import { AddIcon, CancelCateIcon, CrossIcon, ImageIcon } from '../../svg';
-import appearancStyle from './appearance.module.css'
+import { CrossIcon, ImageIcon } from '../../svg';
+import appearancStyle from './appearance.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { addHeroBanner, addTestimonials, getTestimonials } from '../../redux/appearanceSlice';
+import { addTestimonials, getTestimonials } from '../../redux/appearanceSlice';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import api from '../../helper/Api';
 import axios from 'axios';
 import Toastify from '../../helper/Toastify';
-import productStyle from '../product/product.module.css'
+import productStyle from '../product/product.module.css';
 
 const CustomAccordion = styled(Accordion)(({ theme }) => ({
-
     backgroundColor: '#fff',
     boxShadow: 'none',
     border: '1px solid #E0E2E7',
     borderRadius: '8px !important',
-    // '&:before': { display: 'none' }, // Hides the default divider line
     width: '70%',
+    maxWidth: '100%',
     overflow: 'visible',
 
-    '@media (max-width: 1052px)': {
+    [theme.breakpoints.down('md')]: {
         width: '100%',
-    }
+    },
+
+    '&:before': {
+        display: 'none',
+    },
 }));
+
 export default function Testimonials() {
     const dispatch = useDispatch();
-    const navigate = useNavigate()
+    const navigate = useNavigate();
+
     const { testimonialsData } = useSelector((state) => state.appearance);
     const viewTestimonials = testimonialsData?.data;
-    console.log('viewTestimonials', viewTestimonials);
-
-
 
     React.useEffect(() => {
-        dispatch(getTestimonials())
-    }, [dispatch])
+        dispatch(getTestimonials());
+    }, [dispatch]);
 
     const schema = yup.object().shape({
-
-        image: yup.array().min(1, "At least one image is required")
-
+        image: yup.array().min(1, "At least one image is required"),
     });
 
     const {
@@ -64,393 +64,320 @@ export default function Testimonials() {
         setFieldValue,
         handleBlur,
         resetForm,
-        setValues
+        setValues,
     } = useFormik({
         initialValues: {
             customerName: '',
-            image: []
+            image: [],
         },
         validationSchema: schema,
         onSubmit: async (values) => {
-            handleSubject(values)
-        }
-
-    })
+            handleSubject(values);
+        },
+    });
 
     React.useEffect(() => {
         if (viewTestimonials) {
             setValues({
                 customerName: viewTestimonials?.customerName || '',
-                image: viewTestimonials?.image || []
-            })
+                image: viewTestimonials?.image || [],
+            });
         }
     }, [viewTestimonials, setValues]);
 
     const handleSubject = async (value) => {
         try {
-            const resultAction = await dispatch(addTestimonials(value))
-
-            unwrapResult(resultAction)
-
-            navigate("/appearance/Appearance")
+            const resultAction = await dispatch(addTestimonials(value));
+            unwrapResult(resultAction);
+            navigate("/appearance/Appearance");
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.message);
         }
+    };
 
-    }
+    // Upload multiple images
+    const handleImageChange = async (e) => {
+        const files = e.target?.files;
 
-
-    const handleImageChange = async (e, index) => {
-        const files = e.target?.files; // Get all selected files
-        // if (!files) return;
+        if (!files || files.length === 0) return;
 
         try {
-            if (files) {
-                const uploadedImages = []; // Temporary array to store image URLs
-                for (let i = 0; i < files.length; i++) {
-                    const file = files[i];
-                    const body = {
-                        key: `${Date.now()}_${file.name}`,
-                        fileName: file.name,
-                    };
+            const uploadedImages = [];
 
-                    const { data, status } = await api.getPutSignedUrl(body);
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
 
-                    console.log('data',data);
-                    
-                    if (status === 200) {
-                        await axios.put(data.data?.preSigned, file, {   
-                            headers: {
-                                "Content-Type": file.type,
-                            },
-                        });
+                const body = {
+                    key: `${Date.now()}_${file.name}`,
+                    fileName: file.name,
+                };
 
-                        const imageUrl = data?.data?.url;
-                        uploadedImages.push(imageUrl); // Add uploaded image URL to the array
+                const { data, status } = await api.getPutSignedUrl(body);
+
+                if (status === 200) {
+                    await axios.put(data.data?.preSigned, file, {
+                        headers: {
+                            "Content-Type": file.type,
+                        },
+                    });
+
+                    const imageUrl = data?.data?.url;
+
+                    if (imageUrl) {
+                        uploadedImages.push(imageUrl);
                     }
                 }
+            }
 
-                // Update medias.photo by appending new images
-                setFieldValue('image', [...(values.image || []), ...uploadedImages]);
-                // setTimeout(() => {
-                //     e.target.value = null; // Reset input value
-                //   }, 100);
-            }   // Reset input value to allow selecting more images
+            setFieldValue('image', [
+                ...(values.image || []),
+                ...uploadedImages,
+            ]);
 
+            e.target.value = null;
         } catch (err) {
-            console.error("error",err);
+            console.error("error", err);
             Toastify.error("Error uploading images");
         }
     };
-  
 
-//     const handleImageChange = async (e, index) => {
-//     const files = e.target?.files;
-
-//     if (!files || files.length === 0) {
-//         console.warn("No files selected.");
-//         return;
-//     }
-
-//     try {
-//         const uploadedImages = [];
-
-//         for (let i = 0; i < files.length; i++) {
-//             const file = files[i];
-
-//             const body = {
-//                 key: `${Date.now()}_${file.name}`,
-//                 fileName: file.name,
-//             };
-
-//             try {
-//                 console.log("Requesting signed URL for:", file.name);
-
-//                 // Request pre-signed URL from your backend
-//                 const { data, status } = await api.getPutSignedUrl(body);
-
-//                 console.log("Signed URL response:", data);
-
-//                 if (status === 200) {
-//                     // Upload the file to S3 using the pre-signed URL
-//                     await axios.put(data.data?.preSigned, file, {
-//                         headers: {
-//                             "Content-Type": file.type,
-//                         },
-//                     });
-
-//                     const imageUrl = data?.data?.url;
-//                     console.log("Uploaded image URL:", imageUrl);
-
-//                     uploadedImages.push(imageUrl);
-//                 } else {
-//                     console.error("Failed to get signed URL for", file.name);
-//                 }
-//             } catch (uploadErr) {
-//                 console.error(`Error uploading ${file.name}:`, uploadErr);
-//                 Toastify.error(`Error uploading ${file.name}`);
-//             }
-//         }
-
-//         // Append uploaded images to form field
-//         setFieldValue('image', [...(values.image || []), ...uploadedImages]);
-//         console.log("Final uploaded image array:", [...(values.image || []), ...uploadedImages]);
-
-//     } catch (err) {
-//         console.error("Unexpected error while uploading images:", err);
-//         Toastify.error("Error uploading images");
-//     }
-// };
-
-  
+    // Delete selected image
     const handleDeleteImage = (imageUrl, imgIndex) => {
+        const updatedImages = values.image.filter(
+            (_, index) => index !== imgIndex
+        );
 
-        // Remove the selected image by filtering it out from the media.photo array
-        const updatedImages = values.image.filter((_, index) => index !== imgIndex);
-
-        // Update the state with the new array
         setFieldValue("image", updatedImages);
     };
-    // console.log('log for image', values.image);
 
     return (
-        <div style={{ marginTop: 20 }}>
+        <Box
+            sx={{
+                marginTop: { xs: '12px', sm: '20px' },
+                width: '100%',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+                overflowX: 'hidden',
+            }}
+        >
             <CustomAccordion>
                 <AccordionSummary
                     expandIcon={<ExpandMoreIcon />}
                     aria-controls="panel1-content"
                     id="panel1-header"
                     sx={{
-                        '& .MuiSvgIcon-root': { color: '#000000' }, // Custom color for the icon
+                        minHeight: { xs: '52px', sm: '64px' },
+                        px: { xs: 1.5, sm: 2.5 },
+                        '& .MuiSvgIcon-root': {
+                            color: '#000000',
+                        },
                     }}
                 >
-                    <Typography component="span" sx={{
-                        fontWeight: '500',
-                        fontFamily: 'Public Sans',
-                        fontSize: '16px',
-                        lineHeight: '28px',
-                        letterSpacing: '0.005em',
-                        textAlign: 'left'
-
-                    }}>Happy Clients</Typography>
-                </AccordionSummary>
-                {/* {values?.testimonials?.map((test, index) => (
-                    <AccordionDetails
-                        key={index}
+                    <Typography
+                        component="span"
                         sx={{
-                            backgroundColor: '#F8F9FF',
-                            // width:'100%',
-                            height: 'fit-content',
-                            padding: '18px 29px',
-                            margin: "0px 20px 20px 19px"
+                            fontWeight: '500',
+                            fontFamily: 'Public Sans',
+                            fontSize: { xs: '14px', sm: '16px' },
+                            lineHeight: '28px',
+                            letterSpacing: '0.005em',
+                            textAlign: 'left',
                         }}
                     >
-                        <Box sx={{ marginBottom: '10px' }}>
-                            <Typography
-                                sx={{
-                                    fontWeight: '500',
-                                    fontFamily: 'Public Sans',
-                                    fontSize: '14px',
-                                    lineHeight: '28px',
-                                    letterSpacing: '0.005em',
-                                    textAlign: 'left',
-                                    color: '#777980'
-                                }}>
-                                Rating
-                            </Typography>
-                            <Select
-                                labelId="demo-simple-select-label"
-                                id="demo-simple-select"
-                                sx={SelectStyle}
-                                IconComponent={(props) => (
-                                    <ArrowDropDownIcon {...props} style={{ fontSize: "18px" }} />
-                                )}
-                                displayEmpty
-                                defaultValue=''
-                                name={`testimonials[${index}].rating`}
-                                value={test.rating}
-                                onChange={handleChange}
-                            >
-                                <MenuItem value="">Select</MenuItem>
-                                <MenuItem value="5">5</MenuItem>
-                                <MenuItem value="4">4</MenuItem>
-                                <MenuItem value="3">3</MenuItem>
-                                <MenuItem value="2">2</MenuItem>
-                                <MenuItem value="1">1</MenuItem>
+                        Happy Clients
+                    </Typography>
+                </AccordionSummary>
 
-                            </Select>
-                            {
-                                errors.testimonials?.[index]?.rating && touched.testimonials?.[index]?.rating && <p style={{ color: "red", fontSize: "12px" }}>{errors.testimonials?.[index]?.rating}</p>
-                            }
-                        </Box>
-                        <Box sx={{
-                            marginBottom: '10px',
-                            display: 'flex',
-                            justifyContent: 'flex-start',
+                {/* Photos */}
+                <Box
+                    sx={{
+                        margin: {
+                            xs: '12px',
+                            sm: '0 20px 20px 19px',
+                        },
+                        width: 'auto',
+                        minWidth: 0,
+                    }}
+                >
+                    <Typography
+                        component="label"
+                        className={productStyle.label}
+                        sx={{
+                            display: 'block',
+                            marginBottom: 1,
+                        }}
+                    >
+                        Photos
+                    </Typography>
+
+                    <Box
+                        className={productStyle.imageUpload1test}
+                        sx={{
                             width: '100%',
-                            alignItems: 'center',
-                            gap: '10px'
-                        }}>
-                            <div style={{ width: '50%' }}>
-                                <Typography
-                                    sx={{
-                                        fontWeight: '500',
-                                        fontFamily: 'Public Sans',
-                                        fontSize: '14px',
-                                        lineHeight: '28px',
-                                        letterSpacing: '0.005em',
-                                        textAlign: 'left',
-                                        color: '#777980'
-                                    }}>
-                                    Customer Name
-                                </Typography>
-                                <TextField
-                                    placeholder='Enter'
-                                    type={'text'}
-                                    name={`testimonials[${index}].customerName`}
-                                    value={test.customerName || ''}
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                    sx={TextInput}
-                                />
-                                {errors.testimonials?.[index]?.customerName && touched.testimonials?.[index]?.customerName && (
-                                    <div style={{ color: "red" }}>{errors.testimonials[index].customerName}</div>
-                                )}
-                            </div>
+                            maxWidth: '100%',
+                            boxSizing: 'border-box',
+                        }}
+                    >
+                        <Box
+                            className={productStyle.imageViewtest}
+                            sx={{
+                                width: '100%',
+                                maxWidth: '100%',
+                                boxSizing: 'border-box',
+                                padding: { xs: 1.5, sm: 2 },
+                                overflow: 'hidden',
+                            }}
+                        >
+                            {values?.image?.length > 0 ? (
+                                <>
+                                    <Box
+                                        className={productStyle.imageContainertest}
+                                        sx={{
+                                            display: 'flex',
+                                            flexWrap: 'wrap',
+                                            gap: { xs: 1, sm: 2 },
+                                            width: '100%',
+                                            maxWidth: '100%',
+                                        }}
+                                    >
+                                        {values.image.map((img, imgIndex) => (
+                                            <Box
+                                                key={imgIndex}
+                                                className={productStyle.imageWrappertest}
+                                                sx={{
+                                                    position: 'relative',
+                                                    width: {
+                                                        xs: 'calc(50% - 6px)',
+                                                        sm: '150px',
+                                                    },
+                                                    maxWidth: '100%',
+                                                    boxSizing: 'border-box',
+                                                }}
+                                            >
+                                                <Box
+                                                    className={productStyle.deleteImageStyles}
+                                                    sx={{
+                                                        zIndex: 1,
+                                                        cursor: 'pointer',
+                                                    }}
+                                                    onClick={() =>
+                                                        handleDeleteImage(img, imgIndex)
+                                                    }
+                                                >
+                                                    <CrossIcon />
+                                                </Box>
 
-                            <div style={{ width: '50%' }}>
-                                <Typography
+                                                <img
+                                                    src={img}
+                                                    alt="Uploaded"
+                                                    className={productStyle.inventoryImagetest}
+                                                    style={{
+                                                        width: '100%',
+                                                        maxWidth: '100%',
+                                                        height: 'auto',
+                                                        objectFit: 'cover',
+                                                    }}
+                                                />
+                                            </Box>
+                                        ))}
+                                    </Box>
+
+                                    <Box
+                                        className={productStyle.pixel}
+                                        sx={{ marginTop: '10px' }}
+                                    >
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            id="imageProfileFile"
+                                            style={{ display: 'none' }}
+                                            onChange={handleImageChange}
+                                            multiple
+                                        />
+
+                                        <label
+                                            htmlFor="imageProfileFile"
+                                            className={productStyle.uploadBox}
+                                        >
+                                            Add Images
+                                        </label>
+                                    </Box>
+                                </>
+                            ) : (
+                                <Box
                                     sx={{
-                                        fontWeight: '500',
-                                        fontFamily: 'Public Sans',
-                                        fontSize: '14px',
-                                        lineHeight: '28px',
-                                        letterSpacing: '0.005em',
-                                        textAlign: 'left',
-                                        color: '#777980'
-                                    }}>
-                                    Customer Role
-                                </Typography>
-                                <TextField
-                                    placeholder='Enter'
-                                    type={'text'}
-                                    name={`testimonials[${index}].customerRole`}
-                                    value={test.customerRole || ''}
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                    sx={TextInput}
-                                />
-                                {errors.testimonials?.[index]?.customerRole && touched.testimonials?.[index]?.customerRole && (
-                                    <div style={{ color: "red" }}>{errors.testimonials[index].customerRole}</div>
-                                )}
-                            </div>
-                        </Box>
-                        <Box sx={{ marginBottom: '10px' }}>
-                            <Typography
-                                sx={{
-                                    fontWeight: '500',
-                                    fontFamily: 'Public Sans',
-                                    fontSize: '14px',
-                                    lineHeight: '28px',
-                                    letterSpacing: '0.005em',
-                                    textAlign: 'left',
-                                    color: '#777980'
-                                }}>
-                                Their testimony
-                            </Typography>
-                            <TextField
-                                placeholder='Enter'
-                                type={'text'}
-                                name={`testimonials[${index}].testimony`}
-                                value={test.testimony || ''}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                sx={TextArea}
-                                multiline
-                                rows={4}
-                            />
-                            {errors.testimonials?.[index]?.testimony && touched.testimonials?.[index]?.testimony && (
-                                <div style={{ color: "red" }}>{errors.testimonials[index].testimony}</div>
+                                        width: '100%',
+                                        minHeight: { xs: '150px', sm: '200px' },
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        textAlign: 'center',
+                                        padding: 2,
+                                        boxSizing: 'border-box',
+                                    }}
+                                >
+                                    <ImageIcon />
+
+                                    <Typography
+                                        className={productStyle.uploadText}
+                                        sx={{
+                                            marginTop: '10px',
+                                            overflowWrap: 'anywhere',
+                                        }}
+                                    >
+                                        Drag and drop image here, or click add image
+                                    </Typography>
+
+                                    <Box
+                                        className={productStyle.pixel}
+                                        sx={{ marginTop: '10px' }}
+                                    >
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            id="imageProfileFile"
+                                            style={{ display: 'none' }}
+                                            onChange={handleImageChange}
+                                            multiple
+                                        />
+
+                                        <label
+                                            htmlFor="imageProfileFile"
+                                            className={productStyle.uploadBox}
+                                        >
+                                            Add Images
+                                        </label>
+                                    </Box>
+                                </Box>
                             )}
                         </Box>
-                    </AccordionDetails>
-                ))}
-                <Box sx={{ marginBottom: '20px' }}>
-                    <div className={appearancStyle.addButtonStyle} onClick={handleAddTestimonial}>
-                        <AddIcon /> <span>Add another</span>
-                    </div>
-                </Box> */}
-                <div style={{ margin: "0px 20px 20px 19px" }}>
-                    <label className={productStyle.label}>Photos</label>
-                    <br />
-                    <div className={productStyle.imageUpload1test}>
-                        <div className={productStyle.imageViewtest}>
-                            <>
-                                {values?.image?.length > 0 ? (
-                                    <>
-                                        <div className={productStyle.imageContainertest}>
-                                            {values?.image?.map((img, imgIndex) => (
-                                                <div key={imgIndex} className={productStyle.imageWrappertest}>
-                                                    <div
-                                                        className={productStyle.deleteImageStyles}
-                                                        style={{ zIndex: 1 }}
-                                                        onClick={() => handleDeleteImage(img, imgIndex)}
-                                                    >
-                                                        <CrossIcon />
-                                                    </div>
-                                                    <img src={img} alt="Uploaded" className={productStyle.inventoryImagetest} />
-                                                </div>
-                                            ))}
+                    </Box>
 
-                                        </div>
-                                        <div className={productStyle.pixel} style={{ marginTop: 10 }}>
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                id="imageProfileFile"
-                                                style={{ display: 'none' }}
-                                                onChange={handleImageChange}
-                                                // value={values.imageFile}
-                                                multiple
-                                            />
-                                            <label htmlFor="imageProfileFile" className={productStyle.uploadBox}>
-                                                Add Images
-                                            </label>
-                                        </div>
-                                    </>
-                                ) : (
-                                    <>
-                                        <ImageIcon />
-                                        <div>
-                                            <p className={productStyle.uploadText} style={{ marginTop: 10 }}>
-                                                Drag and drop image here, or click add image
-                                            </p>
-                                        </div>
-                                        <div className={productStyle.pixel} style={{ marginTop: 10 }}>
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                id="imageProfileFile"
-                                                style={{ display: 'none' }}
-                                                onChange={handleImageChange}
-                                                // value={values.imageFile}
-                                                multiple
-                                            />
-                                            <label htmlFor="imageProfileFile" className={productStyle.uploadBox}>
-                                                Add Images
-                                            </label>
-                                        </div>
-                                    </>
-                                )}
-                            </>
+                    {errors?.image && touched?.image && (
+                        <Typography
+                            sx={{
+                                color: 'red',
+                                fontSize: '12px',
+                                marginTop: 1,
+                            }}
+                        >
+                            {errors.image}
+                        </Typography>
+                    )}
+                </Box>
 
-                        </div>
-                    </div>
-                    {
-                        errors?.image && touched?.image && <p style={{ color: "red", fontSize: "12px" }}>{errors?.image}</p>
-                    }
-                </div>
-                <div style={{ width: '100%', padding: 20 }}>
+                {/* Customer Name */}
+                <Box
+                    sx={{
+                        width: '100%',
+                        boxSizing: 'border-box',
+                        padding: {
+                            xs: '12px',
+                            sm: '10px 20px',
+                        },
+                    }}
+                >
                     <Typography
                         sx={{
                             fontWeight: '500',
@@ -459,33 +386,62 @@ export default function Testimonials() {
                             lineHeight: '28px',
                             letterSpacing: '0.005em',
                             textAlign: 'left',
-                            color: '#777980'
-                        }}>
+                            color: '#777980',
+                        }}
+                    >
                         Customer Name
                     </Typography>
+
                     <TextField
-                        placeholder='Enter'
-                        type={'text'}
-                        name={`customerName`}
+                        placeholder="Enter"
+                        type="text"
+                        name="customerName"
                         value={values.customerName || ''}
                         onChange={handleChange}
                         onBlur={handleBlur}
-                        sx={TextInput}
+                        sx={{
+                            ...TextInput,
+                            width: '100%',
+                            maxWidth: '100%',
+                        }}
                     />
-                </div>
-                <Box sx={{
-                    marginBottom: '20px',
-                    marginRight: '20px',
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    width: '100%',
-                    alignItems: 'center',
-                    gap: '10px'
-                }}>
-                    <Button sx={custom} onClick={resetForm}>Cancel</Button>
-                    <Button sx={saveChanges} onClick={handleSubmit}>Save Changes</Button>
+                </Box>
+
+                {/* Action Buttons */}
+                <Box
+                    sx={{
+                        marginBottom: { xs: '12px', sm: '20px' },
+                        marginRight: { xs: '12px', sm: '20px' },
+                        marginLeft: { xs: '12px', sm: 0 },
+                        display: 'flex',
+                        justifyContent: 'flex-end',
+                        flexDirection: { xs: 'column-reverse', sm: 'row' },
+                        width: { xs: 'auto', sm: '100%' },
+                        alignItems: 'stretch',
+                        gap: '10px',
+                    }}
+                >
+                    <Button
+                        sx={{
+                            ...custom,
+                            width: { xs: '100%', sm: 'auto' },
+                        }}
+                        onClick={resetForm}
+                    >
+                        Cancel
+                    </Button>
+
+                    <Button
+                        sx={{
+                            ...saveChanges,
+                            width: { xs: '100%', sm: 'auto' },
+                        }}
+                        onClick={handleSubmit}
+                    >
+                        Save Changes
+                    </Button>
                 </Box>
             </CustomAccordion>
-        </div >
+        </Box>
     );
 }
