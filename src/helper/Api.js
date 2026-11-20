@@ -23,6 +23,8 @@ class Api {
         // this.api_url = process.env.NODE_ENV === "development" ? "http://localhost:4000/api" : `http://localhost:4000/api`;
     }
 
+    
+
     init = (type) => {
 
         let headers;
