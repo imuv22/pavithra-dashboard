@@ -5,7 +5,7 @@ import { DatePickerIcon, Drop, ExportIcon, RevertBackIcon, SearchIcon, } from '.
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteOrders, getAllOrdersList, setFilterValues, getTrashOrders, revertOrders, getAllOrderExport } from '../../redux/ordersSlice';
-import { Box, CircularProgress, Pagination, Button } from '@mui/material';
+import { Box, CircularProgress, Pagination, Button, useMediaQuery } from '@mui/material';
 import PopoverComponent from '../../component/Popover';
 import * as XLSX from 'xlsx';
 import moment from 'moment'
@@ -16,9 +16,20 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
 import { LocalizationProvider, DatePicker } from '@mui/x-date-pickers';
 
+// One "Label ........ value" line inside a mobile order card.
+const MobileRow = ({ label, children }) => (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, padding: '6px 0' }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: '#858D9D', flexShrink: 0 }}>{label}</span>
+        <div style={{ textAlign: 'right', fontSize: 14, color: '#1D1F2C', wordBreak: 'break-word', minWidth: 0 }}>
+            {children}
+        </div>
+    </div>
+);
+
 export const TrashMadeToOrders = () => {
     const navigate = useNavigate()
     const dispatch = useDispatch();
+    const isMobile = useMediaQuery('(max-width:768px)');
     const { trashOrdersData, filterOptions, isLoading, isRefresh, } = useSelector((state) => state.orders);
 
     console.log('trashOrdersData', trashOrdersData);
@@ -161,7 +172,7 @@ export const TrashMadeToOrders = () => {
     };
     //Filtered the data from maindata and search data
     const dateContent = (
-        <div style={{ width: "300px", padding: '10px' }}>
+        <div style={{ width: "min(300px, 80vw)", padding: '10px', boxSizing: 'border-box' }}>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <DatePicker
                     label="Start Date"
@@ -187,22 +198,51 @@ export const TrashMadeToOrders = () => {
         </div>
     );
 
+    const paginationSx = {
+        "& .MuiPaginationItem-root": {
+            margin: "0 4px",
+            color: "#E87819",
+            border: "1px solid #E0E2E7",
+            borderRadius: "6px",
+            fontSize: "14px",
+            fontFamily: `'Public Sans', sans-serif`,
+        },
+        "& .Mui-selected": {
+            color: "#fff",
+            backgroundColor: "#E87819  !important", // custom color for selected page
+        },
+        "& .MuiPaginationItem-root:hover": {
+            color: "#fff",
+            backgroundColor: "#E87819", // custom hover color
+        },
+    };
+
     return (
       <div className={orderStyle.trashOrdersPage}>
-            <div className={productStyle.container}>
+            <div
+                className={productStyle.container}
+                style={isMobile ? { flexDirection: 'column', alignItems: 'flex-start', gap: 12, height: 'auto' } : undefined}
+            >
                 <div>
                     <div>
                         <h2 className={productStyle.categoryText}>Trash Orders</h2>
                     </div>
                     <CustomSeparator dashboard="Dashboard" type="Trash Orders" />
                 </div>
-                <div className={orderStyle.attributeStyle}>
-                    <div className={productStyle.exportStyle} onClick={exportToExcel}>
+                <div
+                    className={orderStyle.attributeStyle}
+                    style={isMobile ? { display: 'flex', gap: 10, width: '100%' } : undefined}
+                >
+                    <div
+                        className={productStyle.exportStyle}
+                        onClick={exportToExcel}
+                        style={isMobile ? { flex: 1, justifyContent: 'center' } : undefined}
+                    >
                         <ExportIcon /> <p style={{ marginLeft: 5 }}>Export</p>
                     </div>
                     <div
                         className={productStyle.buttonStyle}
-                        style={{ backgroundColor: '#E87819' }}
+                        style={isMobile ? { backgroundColor: '#E87819', flex: 1, justifyContent: 'center' } : { backgroundColor: '#E87819' }}
                         onClick={() => navigate('/orders/Orders')}
                     >
                         <span className={productStyle.addcategoryText}>Back To List</span>
@@ -224,11 +264,18 @@ export const TrashMadeToOrders = () => {
                         placeholder="Search Orders. . ."
                     />
                 </div> */}
-                <div className={productStyle.dateStlye} style={{ width: '15%' }} >
+                <div className={productStyle.dateStlye} style={{ width: isMobile ? '100%' : '15%' }} >
                     <PopoverComponent icon={<DatePickerIcon />} label="Select Dates" content={dateContent} />
                 </div>
             </div>
-            <div className={productStyle.productStockContainer} style={{ marginTop: 10 }}>
+            <div
+                className={productStyle.productStockContainer}
+                style={isMobile
+                    ? { marginTop: 10, background: 'transparent', border: 'none', boxShadow: 'none', padding: 0 }
+                    : { marginTop: 10 }}
+            >
+                {/* Column headings: desktop only (mobile cards carry their own labels) */}
+                {!isMobile && (
                <div className={`${productStyle.header} ${orderStyle.trashOrdersTableHeader}`}>
                     {/* <CustomizedCheckbox /> */}
                     <div className={orderStyle.orderMainStyle}> Order Id </div>
@@ -246,6 +293,7 @@ export const TrashMadeToOrders = () => {
                     <div className={productStyle.dropdownStyle} onClick={(e) => handleOpenMenu({ target: { value: "status" } })}> <Drop color="#858D9D" /> </div>
                     <div className={orderStyle.action}>Action</div>
                 </div>
+                )}
                 {isLoading ? (
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', margin: 20 }}>
                         <CircularProgress />
@@ -256,6 +304,69 @@ export const TrashMadeToOrders = () => {
                             <>
                                 <div>
                                     {trashOrdersData?.data?.map((item, index) => {
+                                        if (isMobile) {
+                                            const otherCount = (item?.productDetails?.length || 0) - 1;
+                                            return (
+                                                <div
+                                                    key={index}
+                                                    style={{
+                                                        background: '#fff',
+                                                        border: '1px solid #E0E2E7',
+                                                        borderRadius: 10,
+                                                        padding: 14,
+                                                        marginBottom: 12,
+                                                        boxSizing: 'border-box',
+                                                        width: '100%',
+                                                    }}
+                                                >
+                                                    <MobileRow label="Order Id">
+                                                        <span style={{ wordBreak: 'break-all' }}>{item?._id}</span>
+                                                    </MobileRow>
+                                                    <MobileRow label="Product">
+                                                        <span>{item?.productDetails?.[0]?.productName}</span>
+                                                        {otherCount > 0 && (
+                                                            <p className={productStyle.description} style={{ margin: 0 }}>
+                                                                +{otherCount} Other Products
+                                                            </p>
+                                                        )}
+                                                    </MobileRow>
+                                                    <MobileRow label="Date">{formatDate(item?.createdAt)}</MobileRow>
+                                                    <MobileRow label="Customer">
+                                                        <div>{item?.customer?.firstName}{" "}{item?.customer?.lastName}</div>
+                                                        <div className={productStyle.description} style={{ color: '#667085' }}>
+                                                            {item?.customer?.email}
+                                                        </div>
+                                                    </MobileRow>
+                                                    <MobileRow label="Total">₹{item?.grandTotal?.toLocaleString("en-IN")}</MobileRow>
+                                                    <MobileRow label="Payment">{item?.payment?.method}</MobileRow>
+                                                    <MobileRow label="Status">
+                                                        <span
+                                                            style={{
+                                                                display: 'inline-block',
+                                                                backgroundColor: '#EAF8FF',
+                                                                borderRadius: 10,
+                                                                padding: '5px 12px',
+                                                                fontFamily: 'DM Sans',
+                                                                fontSize: 13,
+                                                                fontWeight: '600',
+                                                                color: '#2BB2FE',
+                                                            }}
+                                                        >
+                                                            Delivered
+                                                        </span>
+                                                    </MobileRow>
+                                                    <MobileRow label="Action">
+                                                        <div
+                                                            style={{ cursor: 'pointer', display: 'inline-flex' }}
+                                                            onClick={() => RevertBackOrders(item?._id)}
+                                                        >
+                                                            <RevertBackIcon />
+                                                        </div>
+                                                    </MobileRow>
+                                                </div>
+                                            );
+                                        }
+
                                         return (
                                            <div
     className={`${productStyle.info} ${orderStyle.trashOrdersTableRow}`}
@@ -339,7 +450,9 @@ export const TrashMadeToOrders = () => {
 
                                     <div
                                         className={productStyle.entryView}
-                                        style={{ padding: 20, }}
+                                        style={isMobile
+                                            ? { padding: '12px 0', flexDirection: 'column', alignItems: 'center', gap: 12 }
+                                            : { padding: 20, }}
                                     >
                                         <div className={productStyle.showingText}>
                                             Showing {start}-{end} from {trashOrdersData?.totalItems}{" "}
@@ -352,24 +465,7 @@ export const TrashMadeToOrders = () => {
                                             shape="rounded"
                                             siblingCount={1} // Show one sibling page (previous and next)
                                             boundaryCount={0} // Do not show first and last buttons
-                                            sx={{
-                                                "& .MuiPaginationItem-root": {
-                                                    margin: "0 4px",
-                                                    color: "#E87819",
-                                                    border: "1px solid #E0E2E7",
-                                                    borderRadius: "6px",
-                                                    fontSize: "14px",
-                                                    fontFamily: `'Public Sans', sans-serif`,
-                                                },
-                                                "& .Mui-selected": {
-                                                    color: "#fff",
-                                                    backgroundColor: "#E87819  !important", // custom color for selected page
-                                                },
-                                                "& .MuiPaginationItem-root:hover": {
-                                                    color: "#fff",
-                                                    backgroundColor: "#E87819", // custom hover color
-                                                },
-                                            }}
+                                            sx={paginationSx}
                                         />
                                     </div>
                                 </div>

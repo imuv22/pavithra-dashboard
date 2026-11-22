@@ -511,82 +511,59 @@ export const OrderDetails = () => {
         }
     };
 
-    const handleBankTransferStatusChange = async (event) => {
-        const nextStatus = event.target.value;
-        const bankTransfer = order?.bankTransfer;
-        const currentStatus =
-            bankTransfer?.verificationStatus || 'PENDING_VERIFICATION';
+const handleBankTransferStatusChange = async (event) => {
+    const nextStatus = event.target.value;
+    const bankTransfer = order?.bankTransfer;
+    const currentStatus =
+        bankTransfer?.verificationStatus || 'PENDING_VERIFICATION';
 
-        if (!order?._id || bankTransferBusy || nextStatus === currentStatus) {
+    if (!order?._id || bankTransferBusy || nextStatus === currentStatus) {
+        return;
+    }
+
+    // Warn when undoing a verified payment, since the paid amount will drop
+    if (
+        currentStatus === 'VERIFIED' &&
+        !window.confirm(
+            'This payment is already verified. Changing its status will update the paid amount of this order. Continue?'
+        )
+    ) {
+        return;
+    }
+
+    if (nextStatus === 'VERIFIED') {
+        const amountExpected = Number(bankTransfer?.amountExpected ?? 0);
+
+        if (!Number.isFinite(amountExpected) || amountExpected <= 0) {
+            window.alert('The expected payment amount is invalid. Please check the order.');
             return;
         }
 
-        // A verified payment cannot be downgraded.
-        if (currentStatus === 'VERIFIED') {
-            window.alert('This payment is already verified. Its status cannot be changed.');
+        if (!window.confirm('Confirm that this payment was received and verified?')) {
             return;
         }
 
-        if (nextStatus === 'VERIFIED') {
-            if (currentStatus !== 'PENDING_VERIFICATION') {
-                window.alert('Only a pending payment can be verified.');
-                return;
-            }
-
-            const amountInput = window.prompt(
-                'Enter the amount actually received in the bank (₹):',
-                String(bankTransfer?.amountExpected ?? '')
-            );
-
-            if (amountInput === null) return;
-
-            const amountReceived = Number(amountInput);
-            const amountExpected = Number(bankTransfer?.amountExpected ?? 0);
-
-            if (!Number.isFinite(amountReceived) || amountReceived <= 0) {
-                window.alert('Enter a valid amount received.');
-                return;
-            }
-
-            if (!Number.isFinite(amountExpected) || amountExpected <= 0) {
-                window.alert('The expected payment amount is invalid. Please check the order.');
-                return;
-            }
-
-            if (amountReceived < amountExpected) {
-                window.alert('The received amount is less than the expected amount.');
-                return;
-            }
-
-            if (!window.confirm('Confirm that this payment was received and verified?')) {
-                return;
-            }
-
-            await callBankTransferApi('verify', { amountReceived });
-        } else if (nextStatus === 'REJECTED') {
-            if (currentStatus !== 'PENDING_VERIFICATION') {
-                window.alert('Only a pending payment can be rejected.');
-                return;
-            }
-
-            // Open the modal instead of window.prompt
-            setRejectReason('');
-            setRejectReasonError('');
-            setRejectModalOpen(true);
-        } else if (nextStatus === 'PENDING_VERIFICATION') {
-            if (currentStatus !== 'REJECTED') return;
-
-            if (!window.confirm('Return this rejected transfer to pending verification?')) {
-                return;
-            }
-
-            await callBankTransferApi('pending');
+        // No manual amount entry: the expected amount is recorded as received.
+        await callBankTransferApi('verify', { amountReceived: amountExpected });
+    } else if (nextStatus === 'REJECTED') {
+        setRejectReason('');
+        setRejectReasonError('');
+        setRejectModalOpen(true);
+    } else if (nextStatus === 'PENDING_VERIFICATION') {
+        if (
+            currentStatus !== 'VERIFIED' &&
+            !window.confirm('Return this transfer to pending verification?')
+        ) {
+            return;
         }
-    };
 
-    const orderProducts = order?.products || [];
+        await callBankTransferApi('pending');
+    }
+};
 
-    /* ============================================================
+const orderProducts = order?.products || [];
+
+/* ============================================================
    REMAINING PAYMENTS (bank transfer / wire for the pending amount)
    ============================================================ */
 
@@ -610,8 +587,6 @@ const resolveFileUrl = (raw) => {
 };
 
 // Calls PATCH /admin/orders/:id/remaining-payments/:paymentId
-// CONFIRM the body keys against reviewRemainingPayment in
-// controller/commonController/remainingPayment.js (see note below).
 const reviewRemaining = async (entry, body) => {
     if (!order?._id || !entry?._id) return;
 
@@ -640,40 +615,23 @@ const handleRemainingStatusChange = async (entry, nextStatus) => {
 
     if (nextStatus === current) return;
 
-    if (current === 'VERIFIED') {
-        window.alert('This payment is already verified. Its status cannot be changed.');
+    if (
+        current === 'VERIFIED' &&
+        !window.confirm(
+            'This payment is already verified. Changing its status will update the paid amount. Continue?'
+        )
+    ) {
         return;
     }
 
     if (nextStatus === 'VERIFIED') {
-        const expected = toNumber(entry?.amount ?? entry?.amountExpected);
-
-        const input = window.prompt(
-            'Enter the amount actually received in the bank (₹):',
-            String(expected || '')
-        );
-
-        if (input === null) return;
-
-        const amountReceived = Number(input);
-
-        if (!Number.isFinite(amountReceived) || amountReceived <= 0) {
-            window.alert('Enter a valid amount received.');
-            return;
-        }
-
-        if (expected > 0 && amountReceived < expected) {
-            window.alert('The received amount is less than the expected amount.');
-            return;
-        }
-
         if (!window.confirm('Confirm that this payment was received and verified?')) {
             return;
         }
 
         await reviewRemaining(entry, {
             action: 'APPROVE',
-            note: `Amount received: ₹${amountReceived}`,
+            note: 'Payment verified by admin',
         });
     } else if (nextStatus === 'REJECTED') {
         const reason = window.prompt('Reason for rejecting this payment:');
@@ -691,7 +649,6 @@ const handleRemainingStatusChange = async (entry, nextStatus) => {
         });
     }
 };
-
     /* ============================================================
        ORDER TYPE
        ============================================================ */
@@ -725,12 +682,7 @@ const handleRemainingStatusChange = async (entry, nextStatus) => {
                 New
             </MenuItem>,
 
-            <MenuItem
-                key="PROCESSING"
-                value="PROCESSING"
-            >
-                Processing
-            </MenuItem>,
+  
 
             <MenuItem
                 key="SHIPPED"
@@ -1431,10 +1383,7 @@ const paymentDisplayId =
                             bankTransfer.verificationStatus ||
                             'PENDING_VERIFICATION'
                         }
-                        disabled={
-                            bankTransferBusy ||
-                            bankTransfer.verificationStatus === 'VERIFIED'
-                        }
+                        disabled={bankTransferBusy}
                         onChange={handleBankTransferStatusChange}
                     >
                         <MenuItem value="PENDING_VERIFICATION">
