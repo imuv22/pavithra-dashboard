@@ -1589,12 +1589,6 @@ export const OrderDetails = () => {
                     const isPdf = /\.pdf(?:$|[?#])/i.test(receiptUrl);
                     const isBusy = remainingBusyId === String(entry?._id);
 
-                    // Gateway payments (Razorpay / HDFC) are verified by the gateway,
-                    // so only those stay locked. Bank transfers stay editable.
-                    const isGateway =
-                        /razorpay|hdfc/i.test(rawEntryMethod) ||
-                        (Boolean(transactionId) && !receiptUrl);
-
                     return (
                         <div
                             key={entry?._id || index}
@@ -1675,7 +1669,7 @@ export const OrderDetails = () => {
                                     size="small"
                                     fullWidth
                                     value={status}
-                                    disabled={isBusy || isGateway}
+                                    disabled={isBusy}
                                     onChange={(e) =>
                                         handleRemainingStatusChange(entry, e.target.value)
                                     }
@@ -2198,13 +2192,19 @@ export const OrderDetails = () => {
 
         // Fully paid is checked before Unpaid so a stale per-item
         // paidAmount of 0 cannot hide a fully paid order.
-        if (state === 'fully_paid') {
-            return (
-                <div className={orderStyle.fullyPaid}>
-                    Fully Paid
-                </div>
-            );
-        }
+     if (state === 'fully_paid') {
+    return (
+        <div>
+            <div className={orderStyle.fullyPaid}>
+                Fully Paid
+            </div>
+
+            <div style={{ fontSize: 11, marginTop: 4 }}>
+                Paid: ₹{money(orderPaidAmount)}
+            </div>
+        </div>
+    );
+}
 
         if (state === 'unpaid' || productPaidAmount <= 0.01) {
             return (
@@ -2235,7 +2235,7 @@ export const OrderDetails = () => {
                 className={orderStyle.pendingAmountStyle}
                 style={{ fontSize: 10 }}
             >
-                Ad paid: ₹{money(productPaidAmount)}
+               Paid: ₹{money(productPaidAmount)}
 
                 <br />
 
