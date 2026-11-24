@@ -403,7 +403,7 @@ export const OrderDetails = () => {
        FETCH ORDER
        ============================================================ */
 
-   useEffect(() => {
+    useEffect(() => {
         if (!id) {
             return;
         }
@@ -454,11 +454,19 @@ export const OrderDetails = () => {
     const [bankTransferBusy, setBankTransferBusy] = useState(false);
     const [bankTransferError, setBankTransferError] = useState('');
 
-    // Reject-reason modal
+    // Which remaining payment is currently being updated
+    const [remainingBusyId, setRemainingBusyId] = useState('');
+
+    // Reject-reason modal (shared by the main bank transfer and remaining payments)
     const REJECT_REASON_MAX = 500;
     const [rejectModalOpen, setRejectModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
     const [rejectReasonError, setRejectReasonError] = useState('');
+
+    // Which remaining payment the reject dialog is for (null = main bank transfer)
+    const [remainingRejectEntry, setRemainingRejectEntry] = useState(null);
+
+    const rejectBusy = bankTransferBusy || Boolean(remainingBusyId);
 
     // Shared API call for verify / reject / pending. Returns true on success.
     const callBankTransferApi = async (endpoint, body = {}) => {
@@ -488,10 +496,11 @@ export const OrderDetails = () => {
     };
 
     const closeRejectModal = () => {
-        if (bankTransferBusy) return;
+        if (rejectBusy) return;
         setRejectModalOpen(false);
         setRejectReason('');
         setRejectReasonError('');
+        setRemainingRejectEntry(null);
     };
 
     const submitBankTransferRejection = async () => {
@@ -502,153 +511,170 @@ export const OrderDetails = () => {
             return;
         }
 
-        const ok = await callBankTransferApi('reject', { reason });
+        const ok = remainingRejectEntry
+            ? await reviewRemaining(remainingRejectEntry, {
+                action: 'REJECT',
+                note: reason,
+            })
+            : await callBankTransferApi('reject', { reason });
 
         if (ok) {
             setRejectModalOpen(false);
             setRejectReason('');
             setRejectReasonError('');
+            setRemainingRejectEntry(null);
         }
     };
 
-const handleBankTransferStatusChange = async (event) => {
-    const nextStatus = event.target.value;
-    const bankTransfer = order?.bankTransfer;
-    const currentStatus =
-        bankTransfer?.verificationStatus || 'PENDING_VERIFICATION';
+    const handleBankTransferStatusChange = async (event) => {
+        const nextStatus = event.target.value;
+        const bankTransfer = order?.bankTransfer;
+        const currentStatus =
+            bankTransfer?.verificationStatus || 'PENDING_VERIFICATION';
 
-    if (!order?._id || bankTransferBusy || nextStatus === currentStatus) {
-        return;
-    }
-
-    // Warn when undoing a verified payment, since the paid amount will drop
-    if (
-        currentStatus === 'VERIFIED' &&
-        !window.confirm(
-            'This payment is already verified. Changing its status will update the paid amount of this order. Continue?'
-        )
-    ) {
-        return;
-    }
-
-    if (nextStatus === 'VERIFIED') {
-        const amountExpected = Number(bankTransfer?.amountExpected ?? 0);
-
-        if (!Number.isFinite(amountExpected) || amountExpected <= 0) {
-            window.alert('The expected payment amount is invalid. Please check the order.');
+        if (!order?._id || bankTransferBusy || nextStatus === currentStatus) {
             return;
         }
 
-        if (!window.confirm('Confirm that this payment was received and verified?')) {
-            return;
-        }
-
-        // No manual amount entry: the expected amount is recorded as received.
-        await callBankTransferApi('verify', { amountReceived: amountExpected });
-    } else if (nextStatus === 'REJECTED') {
-        setRejectReason('');
-        setRejectReasonError('');
-        setRejectModalOpen(true);
-    } else if (nextStatus === 'PENDING_VERIFICATION') {
+        // Warn when undoing a verified payment, since the paid amount will drop
         if (
-            currentStatus !== 'VERIFIED' &&
-            !window.confirm('Return this transfer to pending verification?')
+            currentStatus === 'VERIFIED' &&
+            !window.confirm(
+                'This payment is already verified. Changing its status will update the paid amount of this order. Continue?'
+            )
         ) {
             return;
         }
 
-        await callBankTransferApi('pending');
-    }
-};
+        if (nextStatus === 'VERIFIED') {
+            const amountExpected = Number(bankTransfer?.amountExpected ?? 0);
 
-const orderProducts = order?.products || [];
+            if (!Number.isFinite(amountExpected) || amountExpected <= 0) {
+                window.alert('The expected payment amount is invalid. Please check the order.');
+                return;
+            }
 
-/* ============================================================
-   REMAINING PAYMENTS (bank transfer / wire for the pending amount)
-   ============================================================ */
+            if (!window.confirm('Confirm that this payment was received and verified?')) {
+                return;
+            }
 
-const [remainingBusyId, setRemainingBusyId] = useState('');
+            // No manual amount entry: the expected amount is recorded as received.
+            await callBankTransferApi('verify', { amountReceived: amountExpected });
+        } else if (nextStatus === 'REJECTED') {
+            setRemainingRejectEntry(null);
+            setRejectReason('');
+            setRejectReasonError('');
+            setRejectModalOpen(true);
+        } else if (nextStatus === 'PENDING_VERIFICATION') {
+            if (
+                currentStatus !== 'VERIFIED' &&
+                !window.confirm('Return this transfer to pending verification?')
+            ) {
+                return;
+            }
 
-const remainingPayments = Array.isArray(order?.remainingPayments)
-    ? order.remainingPayments
-    : [];
+            await callBankTransferApi('pending');
+        }
+    };
 
-const resolveFileUrl = (raw) => {
-    const value =
-        typeof raw === 'string'
-            ? raw.trim()
-            : raw?.url || raw?.location || '';
+    const orderProducts = order?.products || [];
 
-    if (!value) return '';
+    /* ============================================================
+       REMAINING PAYMENTS (bank transfer / wire for the pending amount)
+       ============================================================ */
 
-    if (/^(https?:|data:|blob:)/i.test(value)) return value;
+    const remainingPayments = Array.isArray(order?.remainingPayments)
+        ? order.remainingPayments
+        : [];
 
-    return `${(process.env.REACT_APP_BASE_URL || '').replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
-};
+    const resolveFileUrl = (raw) => {
+        const value =
+            typeof raw === 'string'
+                ? raw.trim()
+                : raw?.url || raw?.location || '';
 
-// Calls PATCH /admin/orders/:id/remaining-payments/:paymentId
-const reviewRemaining = async (entry, body) => {
-    if (!order?._id || !entry?._id) return;
+        if (!value) return '';
 
-    setRemainingBusyId(String(entry._id));
+        if (/^(https?:|data:|blob:)/i.test(value)) return value;
 
-    try {
-        await api.init().patch(
-            `/admin/orders/${order._id}/remaining-payments/${entry._id}`,
-            body
-        );
+        return `${(process.env.REACT_APP_BASE_URL || '').replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
+    };
 
-        await dispatch(getOrdersDetails(id));
-    } catch (error) {
-        window.alert(
-            error?.response?.data?.message ||
-            error?.message ||
-            'Unable to update remaining payment.'
-        );
-    } finally {
-        setRemainingBusyId('');
-    }
-};
+    // Calls PATCH /admin/orders/:id/remaining-payments/:paymentId. Returns true on success.
+    const reviewRemaining = async (entry, body) => {
+        if (!order?._id || !entry?._id) return false;
 
-const handleRemainingStatusChange = async (entry, nextStatus) => {
-    const current = entry?.status || entry?.verificationStatus || 'PENDING_VERIFICATION';
+        setRemainingBusyId(String(entry._id));
 
-    if (nextStatus === current) return;
+        try {
+            await api.init().patch(
+                `/admin/orders/${order._id}/remaining-payments/${entry._id}`,
+                body
+            );
 
-    if (
-        current === 'VERIFIED' &&
-        !window.confirm(
-            'This payment is already verified. Changing its status will update the paid amount. Continue?'
-        )
-    ) {
-        return;
-    }
+            await dispatch(getOrdersDetails(id));
+            return true;
+        } catch (error) {
+            window.alert(
+                error?.response?.data?.message ||
+                error?.message ||
+                'Unable to update remaining payment.'
+            );
+            return false;
+        } finally {
+            setRemainingBusyId('');
+        }
+    };
 
-    if (nextStatus === 'VERIFIED') {
-        if (!window.confirm('Confirm that this payment was received and verified?')) {
+    const handleRemainingStatusChange = async (entry, nextStatus) => {
+        const current =
+            entry?.status || entry?.verificationStatus || 'PENDING_VERIFICATION';
+
+        if (!order?._id || !entry?._id || remainingBusyId || nextStatus === current) {
             return;
         }
 
-        await reviewRemaining(entry, {
-            action: 'APPROVE',
-            note: 'Payment verified by admin',
-        });
-    } else if (nextStatus === 'REJECTED') {
-        const reason = window.prompt('Reason for rejecting this payment:');
-
-        if (reason === null) return;
-
-        if (!reason.trim()) {
-            window.alert('A rejection reason is required.');
+        // Warn when undoing a verified payment, since the paid amount will drop
+        if (
+            current === 'VERIFIED' &&
+            !window.confirm(
+                'This payment is already verified. Changing its status will update the paid amount of this order. Continue?'
+            )
+        ) {
             return;
         }
 
-        await reviewRemaining(entry, {
-            action: 'REJECT',
-            note: reason.trim(),
-        });
-    }
-};
+        if (nextStatus === 'VERIFIED') {
+            if (!window.confirm('Confirm that this payment was received and verified?')) {
+                return;
+            }
+
+            await reviewRemaining(entry, {
+                action: 'APPROVE',
+                note: 'Payment verified by admin',
+            });
+        } else if (nextStatus === 'REJECTED') {
+            // Same reason dialog as the main bank transfer
+            setRemainingRejectEntry(entry);
+            setRejectReason('');
+            setRejectReasonError('');
+            setRejectModalOpen(true);
+        } else if (nextStatus === 'PENDING_VERIFICATION') {
+            if (
+                current !== 'VERIFIED' &&
+                !window.confirm('Return this payment to pending verification?')
+            ) {
+                return;
+            }
+
+            await reviewRemaining(entry, {
+                action: 'PENDING',
+                note: 'Returned to pending verification by admin',
+            });
+        }
+    };
+
+
     /* ============================================================
        ORDER TYPE
        ============================================================ */
@@ -681,8 +707,6 @@ const handleRemainingStatusChange = async (entry, nextStatus) => {
             >
                 New
             </MenuItem>,
-
-  
 
             <MenuItem
                 key="SHIPPED"
@@ -952,14 +976,14 @@ const handleRemainingStatusChange = async (entry, nextStatus) => {
        PAYMENT DISPLAY ID
        ============================================================ */
 
-const paymentMethodLabel = getPaymentMethodLabel(order);
+    const paymentMethodLabel = getPaymentMethodLabel(order);
 
-const paymentDisplayId =
-    paymentMethodLabel === 'HDFC'
-        ? order?.hdfc_order_id
-        : paymentMethodLabel === 'Bank Transfer'
-            ? order?.payment?.id || order?.bankTransfer?.referenceNumber
-            : order?.payment?.id;
+    const paymentDisplayId =
+        paymentMethodLabel === 'HDFC'
+            ? order?.hdfc_order_id
+            : paymentMethodLabel === 'Bank Transfer'
+                ? order?.payment?.id || order?.bankTransfer?.referenceNumber
+                : order?.payment?.id;
 
 
     const handleCopyPaymentId = () =>
@@ -1002,10 +1026,10 @@ const paymentDisplayId =
        CARD HEADER
        ============================================================ */
 
- const renderCardHeader = (
-    icon,
-    title
-) => (
+    const renderCardHeader = (
+        icon,
+        title
+    ) => (
         <>
             <div
                 className={
@@ -1036,7 +1060,7 @@ const paymentDisplayId =
                 className={
                     orderStyle.lineStyle
                 }
-            style={{ marginTop: 20 }}
+                style={{ marginTop: 20 }}
             />
         </>
     );
@@ -1499,237 +1523,251 @@ const paymentDisplayId =
         );
     };
 
+
     /* ============================================================
-   REMAINING PAYMENT CARD
-   ============================================================ */
+       REMAINING PAYMENT CARD
+       ============================================================ */
 
-const renderRemainingPayments = () => {
-    if (!remainingPayments.length) {
-        return null;
-    }
+    const renderRemainingPayments = () => {
+        if (!remainingPayments.length) {
+            return null;
+        }
 
-    return (
-        <div
-            className={orderStyle.viewCardStyle}
-            style={{
-                marginTop: 20,
-                padding: 20,
-            }}
-        >
-            {renderCardHeader(
-                <PaymentIcon />,
-                'Remaining Payment'
-            )}
+        return (
+            <div
+                className={orderStyle.viewCardStyle}
+                style={{
+                    marginTop: 20,
+                    padding: 20,
+                }}
+            >
+                {renderCardHeader(
+                    <PaymentIcon />,
+                    'Remaining Payment'
+                )}
 
-            {remainingPayments.map((entry, index) => {
-                const status =
-                    entry?.status ||
-                    entry?.verificationStatus ||
-                    'PENDING_VERIFICATION';
+                {remainingPayments.map((entry, index) => {
+                    const status =
+                        entry?.status ||
+                        entry?.verificationStatus ||
+                        'PENDING_VERIFICATION';
 
-                const rawEntryMethod = String(
-                    entry?.method ||
-                    entry?.paymentMethod ||
-                    'BANK_TRANSFER'
-                );
+                    const rawEntryMethod = String(
+                        entry?.method ||
+                        entry?.paymentMethod ||
+                        'BANK_TRANSFER'
+                    );
 
-                const method =
-                    rawEntryMethod === 'BANK_TRANSFER'
-                        ? 'Bank Transfer'
-                        : rawEntryMethod === 'INTERNATIONAL_WIRE'
-                            ? 'International Wire'
-                            : rawEntryMethod;
+                    const method =
+                        rawEntryMethod === 'BANK_TRANSFER'
+                            ? 'Bank Transfer'
+                            : rawEntryMethod === 'INTERNATIONAL_WIRE'
+                                ? 'International Wire'
+                                : rawEntryMethod;
 
-                const amount = toNumber(
-                    entry?.amount ??
-                    entry?.amountExpected ??
-                    entry?.amountReceived
-                );
+                    const amount = toNumber(
+                        entry?.amount ??
+                        entry?.amountExpected ??
+                        entry?.amountReceived
+                    );
 
-                const receiptUrl = resolveFileUrl(
-                    entry?.receiptUrl ||
-                    entry?.paymentReceipt ||
-                    entry?.receipt
-                );
+                    const receiptUrl = resolveFileUrl(
+                        entry?.receiptUrl ||
+                        entry?.paymentReceipt ||
+                        entry?.receipt
+                    );
 
-                // Razorpay / HDFC payment or order id, when the backend saved one
-                const transactionId =
-                    entry?.paymentId ||
-                    entry?.transactionId ||
-                    entry?.razorpayPaymentId ||
-                    entry?.hdfcOrderId ||
-                    entry?.hdfc_order_id ||
-                    '';
+                    // Razorpay / HDFC payment or order id, when the backend saved one
+                    const transactionId =
+                        entry?.paymentId ||
+                        entry?.transactionId ||
+                        entry?.razorpayPaymentId ||
+                        entry?.hdfcOrderId ||
+                        entry?.hdfc_order_id ||
+                        '';
 
-                const isPdf = /\.pdf(?:$|[?#])/i.test(receiptUrl);
-                const isBusy = remainingBusyId === String(entry?._id);
-                const isGateway = status === 'VERIFIED' && !receiptUrl;
+                    const isPdf = /\.pdf(?:$|[?#])/i.test(receiptUrl);
+                    const isBusy = remainingBusyId === String(entry?._id);
 
-                return (
-                    <div
-                        key={entry?._id || index}
-                        style={{
-                            marginTop: index === 0 ? 0 : 24,
-                            paddingTop: index === 0 ? 0 : 16,
-                            borderTop: index === 0 ? 'none' : '1px solid #E5E7EB',
-                        }}
-                    >
-                        {renderLabel(<PayIcon />, `Payment ${index + 1} · ${method}`)}
+                    // Gateway payments (Razorpay / HDFC) are verified by the gateway,
+                    // so only those stay locked. Bank transfers stay editable.
+                    const isGateway =
+                        /razorpay|hdfc/i.test(rawEntryMethod) ||
+                        (Boolean(transactionId) && !receiptUrl);
 
+                    return (
                         <div
-                            className={orderStyle.proNameText}
-                            style={{ marginLeft: 30, marginTop: 10 }}
+                            key={entry?._id || index}
+                            style={{
+                                marginTop: index === 0 ? 0 : 24,
+                                paddingTop: index === 0 ? 0 : 16,
+                                borderTop: index === 0 ? 'none' : '1px solid #E5E7EB',
+                            }}
                         >
-                            ₹{money(amount)}
-                            {entry?.createdAt && (
-                                <span
-                                    style={{
-                                        marginLeft: 8,
-                                        color: '#858D9D',
-                                        fontSize: 12,
-                                    }}
-                                >
-                                    {formatDate(entry.createdAt)}
-                                </span>
-                            )}
-                        </div>
+                            {renderLabel(<PayIcon />, `Payment ${index + 1} · ${method}`)}
 
-                        {(entry?.referenceNumber || entry?.reference) && (
-                            <>
-                                {renderLabel(<PayIcon />, 'Reference number')}
-
-                                <div
-                                    className={orderStyle.proNameText}
-                                    style={{
-                                        marginLeft: 30,
-                                        marginTop: 10,
-                                        textTransform: 'none',
-                                        wordBreak: 'break-word',
-                                    }}
-                                >
-                                    {entry.referenceNumber || entry.reference}
-                                </div>
-                            </>
-                        )}
-
-                        {transactionId && (
-                            <>
-                                {renderLabel(<IDIcon />, 'Transaction ID')}
-
-                                <div
-                                    className={orderStyle.proNameText}
-                                    style={{
-                                        marginLeft: 30,
-                                        marginTop: 10,
-                                        textTransform: 'none',
-                                        wordBreak: 'break-word',
-                                    }}
-                                >
-                                    {transactionId}
-                                </div>
-                            </>
-                        )}
-
-                        {renderLabel(<InfoReviewIcon />, 'Payment Verification Status')}
-
-                        <div style={{ marginLeft: 30, marginTop: 10 }}>
-                            <Select
-                                size="small"
-                                fullWidth
-                                value={status}
-                                disabled={isBusy || status === 'VERIFIED' || isGateway}
-                                onChange={(e) =>
-                                    handleRemainingStatusChange(entry, e.target.value)
-                                }
+                            <div
+                                className={orderStyle.proNameText}
+                                style={{ marginLeft: 30, marginTop: 10 }}
                             >
-                                <MenuItem value="PENDING_VERIFICATION">
-                                    Payment Verification in Progress
-                                </MenuItem>
-
-                                <MenuItem value="VERIFIED">
-                                    Payment Verified
-                                </MenuItem>
-
-                                <MenuItem value="REJECTED">
-                                    Payment Verification Failed
-                                </MenuItem>
-                            </Select>
-
-                            {isBusy && <span>Updating payment status...</span>}
-                        </div>
-
-                        {(entry?.remarks || entry?.rejectionReason) && (
-                            <>
-                                {renderLabel(<InfoReviewIcon />, 'Remarks')}
-
-                                <div
-                                    className={orderStyle.proNameText}
-                                    style={{
-                                        marginLeft: 30,
-                                        marginTop: 10,
-                                        textTransform: 'none',
-                                        wordBreak: 'break-word',
-                                    }}
-                                >
-                                    {entry.remarks || entry.rejectionReason}
-                                </div>
-                            </>
-                        )}
-
-                        {receiptUrl && (
-                            <>
-                                {renderLabel(<PaymentIcon />, 'Payment Receipt')}
-
-                                <div style={{ marginLeft: 30, marginTop: 10 }}>
-                                    {!isPdf && (
-                                        <img
-                                            src={receiptUrl}
-                                            alt="Remaining payment receipt"
-                                            onClick={() => openModal(receiptUrl)}
-                                            onError={(event) => {
-                                                event.currentTarget.style.display = 'none';
-                                            }}
-                                            style={{
-                                                width: 220,
-                                                maxWidth: '100%',
-                                                maxHeight: 300,
-                                                objectFit: 'contain',
-                                                border: '1px solid #E5E7EB',
-                                                borderRadius: 8,
-                                                display: 'block',
-                                                backgroundColor: '#fff',
-                                                cursor: 'pointer',
-                                            }}
-                                        />
-                                    )}
-
-                                    <a
-                                        href={receiptUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
+                                ₹{money(amount)}
+                                {entry?.createdAt && (
+                                    <span
                                         style={{
-                                            display: 'inline-block',
-                                            marginTop: 12,
-                                            padding: '10px 16px',
-                                            borderRadius: 6,
-                                            backgroundColor: '#E87819',
-                                            color: '#fff',
-                                            textDecoration: 'none',
-                                            fontSize: 13,
-                                            fontWeight: 500,
+                                            marginLeft: 8,
+                                            color: '#858D9D',
+                                            fontSize: 12,
                                         }}
                                     >
-                                        View Receipt
-                                    </a>
-                                </div>
-                            </>
-                        )}
-                    </div>
-                );
-            })}
-        </div>
-    );
-};
+                                        {formatDate(entry.createdAt)}
+                                    </span>
+                                )}
+                            </div>
+
+                            {(entry?.referenceNumber || entry?.reference) && (
+                                <>
+                                    {renderLabel(<PayIcon />, 'Reference number')}
+
+                                    <div
+                                        className={orderStyle.proNameText}
+                                        style={{
+                                            marginLeft: 30,
+                                            marginTop: 10,
+                                            textTransform: 'none',
+                                            wordBreak: 'break-word',
+                                        }}
+                                    >
+                                        {entry.referenceNumber || entry.reference}
+                                    </div>
+                                </>
+                            )}
+
+                            {transactionId && (
+                                <>
+                                    {renderLabel(<IDIcon />, 'Transaction ID')}
+
+                                    <div
+                                        className={orderStyle.proNameText}
+                                        style={{
+                                            marginLeft: 30,
+                                            marginTop: 10,
+                                            textTransform: 'none',
+                                            wordBreak: 'break-word',
+                                        }}
+                                    >
+                                        {transactionId}
+                                    </div>
+                                </>
+                            )}
+
+                            {renderLabel(<InfoReviewIcon />, 'Payment Verification Status')}
+
+                            <div
+                                style={{
+                                    marginLeft: 30,
+                                    marginTop: 10,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: 8,
+                                }}
+                            >
+                                <Select
+                                    size="small"
+                                    fullWidth
+                                    value={status}
+                                    disabled={isBusy || isGateway}
+                                    onChange={(e) =>
+                                        handleRemainingStatusChange(entry, e.target.value)
+                                    }
+                                >
+                                    <MenuItem value="PENDING_VERIFICATION">
+                                        Payment Verification in Progress
+                                    </MenuItem>
+
+                                    <MenuItem value="VERIFIED">
+                                        Payment Verified
+                                    </MenuItem>
+
+                                    <MenuItem value="REJECTED">
+                                        Payment Verification Failed
+                                    </MenuItem>
+                                </Select>
+
+                                {isBusy && <span>Updating payment status...</span>}
+                            </div>
+
+                            {(entry?.remarks || entry?.rejectionReason) && (
+                                <>
+                                    {renderLabel(<InfoReviewIcon />, 'Remarks')}
+
+                                    <div
+                                        className={orderStyle.proNameText}
+                                        style={{
+                                            marginLeft: 30,
+                                            marginTop: 10,
+                                            textTransform: 'none',
+                                            wordBreak: 'break-word',
+                                        }}
+                                    >
+                                        {entry.remarks || entry.rejectionReason}
+                                    </div>
+                                </>
+                            )}
+
+                            {receiptUrl && (
+                                <>
+                                    {renderLabel(<PaymentIcon />, 'Payment Receipt')}
+
+                                    <div style={{ marginLeft: 30, marginTop: 10 }}>
+                                        {!isPdf && (
+                                            <img
+                                                src={receiptUrl}
+                                                alt="Remaining payment receipt"
+                                                onClick={() => openModal(receiptUrl)}
+                                                onError={(event) => {
+                                                    event.currentTarget.style.display = 'none';
+                                                }}
+                                                style={{
+                                                    width: 220,
+                                                    maxWidth: '100%',
+                                                    maxHeight: 300,
+                                                    objectFit: 'contain',
+                                                    border: '1px solid #E5E7EB',
+                                                    borderRadius: 8,
+                                                    display: 'block',
+                                                    backgroundColor: '#fff',
+                                                    cursor: 'pointer',
+                                                }}
+                                            />
+                                        )}
+
+                                        <a
+                                            href={receiptUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={{
+                                                display: 'inline-block',
+                                                marginTop: 12,
+                                                padding: '10px 16px',
+                                                borderRadius: 6,
+                                                backgroundColor: '#E87819',
+                                                color: '#fff',
+                                                textDecoration: 'none',
+                                                fontSize: 13,
+                                                fontWeight: 500,
+                                            }}
+                                        >
+                                            View Receipt
+                                        </a>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    };
 
     /* ============================================================
        PAYMENT CARD
@@ -1805,7 +1843,7 @@ const renderRemainingPayments = () => {
                     marginTop: 10,
                 }}
             >
-             {paymentMethodLabel}
+                {paymentMethodLabel}
             </div>
         </div>
     );
@@ -1924,12 +1962,12 @@ const renderRemainingPayments = () => {
                 <Select
                     labelId="demo-simple-select-label"
                     id="demo-simple-select"
-             sx={{
-    ...formselect,
-    width: '100%',
-    maxWidth: '282px',
+                    sx={{
+                        ...formselect,
+                        width: '100%',
+                        maxWidth: '282px',
 
-    '& .MuiSelect-select': {
+                        '& .MuiSelect-select': {
                             fontWeight:
                                 values.status
                                     ? '500'
@@ -2078,156 +2116,156 @@ const renderRemainingPayments = () => {
        PAYMENT STATUS CELL
        ============================================================ */
 
- const renderPaymentStatusCell = (item) => {
-    const {
-        state,
-        paidAmount: orderPaidAmount,
-        pendingAmount: orderPendingAmount,
-        viaBank,
-    } = paymentInfo;
+    const renderPaymentStatusCell = (item) => {
+        const {
+            state,
+            paidAmount: orderPaidAmount,
+            pendingAmount: orderPendingAmount,
+            viaBank,
+        } = paymentInfo;
 
-    const productTotal = Math.max(0, toNumber(item?.sellingPrice));
+        const productTotal = Math.max(0, toNumber(item?.sellingPrice));
 
-    const allProductTotals = orderProducts.reduce(
-        (sum, product) => sum + Math.max(0, toNumber(product?.sellingPrice)),
-        0
-    );
-
-    const productShare = allProductTotals > 0
-        ? productTotal / allProductTotals
-        : (orderProducts.length === 1 ? 1 : 0);
-
-    // When bank money is verified (or a gateway amount was inferred),
-    // split the order totals by product share. Per-item fields from the
-    // backend may not be updated yet.
-    const hasProductPaidAmount =
-        !viaBank &&
-        (
-            (item?.adPaymentAmount !== undefined &&
-                item?.adPaymentAmount !== null &&
-                item?.adPaymentAmount !== '') ||
-            (item?.advancePaid !== undefined &&
-                item?.advancePaid !== null &&
-                item?.advancePaid !== '') ||
-            (item?.paidAmount !== undefined &&
-                item?.paidAmount !== null &&
-                item?.paidAmount !== '')
+        const allProductTotals = orderProducts.reduce(
+            (sum, product) => sum + Math.max(0, toNumber(product?.sellingPrice)),
+            0
         );
 
-    const hasProductPendingAmount =
-        !viaBank &&
-        item?.pendingAmount !== undefined &&
-        item?.pendingAmount !== null &&
-        item?.pendingAmount !== '';
+        const productShare = allProductTotals > 0
+            ? productTotal / allProductTotals
+            : (orderProducts.length === 1 ? 1 : 0);
 
-    const productPaidAmount = hasProductPaidAmount
-        ? toNumber(
-            item?.adPaymentAmount ??
-            item?.advancePaid ??
-            item?.paidAmount
-        )
-        : orderPaidAmount * productShare;
+        // When bank money is verified (or a gateway amount was inferred),
+        // split the order totals by product share. Per-item fields from the
+        // backend may not be updated yet.
+        const hasProductPaidAmount =
+            !viaBank &&
+            (
+                (item?.adPaymentAmount !== undefined &&
+                    item?.adPaymentAmount !== null &&
+                    item?.adPaymentAmount !== '') ||
+                (item?.advancePaid !== undefined &&
+                    item?.advancePaid !== null &&
+                    item?.advancePaid !== '') ||
+                (item?.paidAmount !== undefined &&
+                    item?.paidAmount !== null &&
+                    item?.paidAmount !== '')
+            );
 
-    const productPendingAmount = hasProductPendingAmount
-        ? Math.max(0, toNumber(item?.pendingAmount))
-        : (state === 'fully_paid'
-            ? 0
-            : orderPendingAmount * productShare);
+        const hasProductPendingAmount =
+            !viaBank &&
+            item?.pendingAmount !== undefined &&
+            item?.pendingAmount !== null &&
+            item?.pendingAmount !== '';
 
-    if (state === 'cancelled') {
+        const productPaidAmount = hasProductPaidAmount
+            ? toNumber(
+                item?.adPaymentAmount ??
+                item?.advancePaid ??
+                item?.paidAmount
+            )
+            : orderPaidAmount * productShare;
+
+        const productPendingAmount = hasProductPendingAmount
+            ? Math.max(0, toNumber(item?.pendingAmount))
+            : (state === 'fully_paid'
+                ? 0
+                : orderPendingAmount * productShare);
+
+        if (state === 'cancelled') {
+            return (
+                <div style={{
+                    color: '#E4483D',
+                    fontSize: 12,
+                    fontWeight: 500,
+                }}>
+                    Payment Cancelled
+                </div>
+            );
+        }
+
+        if (state === 'failed') {
+            return (
+                <div style={{
+                    color: '#E4483D',
+                    fontSize: 12,
+                    fontWeight: 500,
+                }}>
+                    Payment Failed
+                </div>
+            );
+        }
+
+        // Fully paid is checked before Unpaid so a stale per-item
+        // paidAmount of 0 cannot hide a fully paid order.
+        if (state === 'fully_paid') {
+            return (
+                <div className={orderStyle.fullyPaid}>
+                    Fully Paid
+                </div>
+            );
+        }
+
+        if (state === 'unpaid' || productPaidAmount <= 0.01) {
+            return (
+                <div style={{
+                    color: '#858D9D',
+                    fontSize: 12,
+                    fontWeight: 500,
+                }}>
+                    Unpaid
+                </div>
+            );
+        }
+
+        if (
+            productTotal > 0 &&
+            productPaidAmount >= productTotal - 0.01 &&
+            productPendingAmount <= 0.01
+        ) {
+            return (
+                <div className={orderStyle.fullyPaid}>
+                    Fully Paid
+                </div>
+            );
+        }
+
         return (
-            <div style={{
-                color: '#E4483D',
-                fontSize: 12,
-                fontWeight: 500,
-            }}>
-                Payment Cancelled
-            </div>
-        );
-    }
-
-    if (state === 'failed') {
-        return (
-            <div style={{
-                color: '#E4483D',
-                fontSize: 12,
-                fontWeight: 500,
-            }}>
-                Payment Failed
-            </div>
-        );
-    }
-
-    // Fully paid is checked before Unpaid so a stale per-item
-    // paidAmount of 0 cannot hide a fully paid order.
-    if (state === 'fully_paid') {
-        return (
-            <div className={orderStyle.fullyPaid}>
-                Fully Paid
-            </div>
-        );
-    }
-
-    if (state === 'unpaid' || productPaidAmount <= 0.01) {
-        return (
-            <div style={{
-                color: '#858D9D',
-                fontSize: 12,
-                fontWeight: 500,
-            }}>
-                Unpaid
-            </div>
-        );
-    }
-
-    if (
-        productTotal > 0 &&
-        productPaidAmount >= productTotal - 0.01 &&
-        productPendingAmount <= 0.01
-    ) {
-        return (
-            <div className={orderStyle.fullyPaid}>
-                Fully Paid
-            </div>
-        );
-    }
-
-    return (
-        <div
-            className={orderStyle.pendingAmountStyle}
-            style={{ fontSize: 10 }}
-        >
-            Ad paid: ₹{money(productPaidAmount)}
-
-            <br />
-
             <div
-                className={orderStyle.pendingAmount}
-                onClick={() => openEditPriceModal(ordersDetailsData)}
-                style={{ cursor: 'pointer' }}
+                className={orderStyle.pendingAmountStyle}
+                style={{ fontSize: 10 }}
             >
-                Pending: ₹{money(productPendingAmount)}
-                <EditBlackIcon />
+                Ad paid: ₹{money(productPaidAmount)}
+
+                <br />
+
+                <div
+                    className={orderStyle.pendingAmount}
+                    onClick={() => openEditPriceModal(ordersDetailsData)}
+                    style={{ cursor: 'pointer' }}
+                >
+                    Pending: ₹{money(productPendingAmount)}
+                    <EditBlackIcon />
+                </div>
             </div>
-        </div>
-    );
-};
+        );
+    };
 
     /* ============================================================
        RENDER
        ============================================================ */
 
     return (
-<div className={orderStyle.page}>
-    <div
-        className={`${productStyle.container} ${orderStyle.pageHeader}`}
-    >
+        <div className={orderStyle.page}>
+            <div
+                className={`${productStyle.container} ${orderStyle.pageHeader}`}
+            >
                 <div>
                     <div>
-                   <h2
-    className={productStyle.categoryText}
-    style={{ wordBreak: 'break-all' }}
->
+                        <h2
+                            className={productStyle.categoryText}
+                            style={{ wordBreak: 'break-all' }}
+                        >
                             Order {order?._id}
                         </h2>
                     </div>
@@ -2248,12 +2286,13 @@ const renderRemainingPayments = () => {
                     </div>
                 </div>
 
-             <div
-    className={`${productStyle.attributeStyle} ${orderStyle.actionRow}`}
-    style={{
-        marginTop: 20,
-    }}
-> <div
+                <div
+                    className={`${productStyle.attributeStyle} ${orderStyle.actionRow}`}
+                    style={{
+                        marginTop: 20,
+                    }}
+                >
+                    <div
                         className={
                             orderStyle.exportStyle
                         }
@@ -2426,12 +2465,12 @@ const renderRemainingPayments = () => {
                     </div>
 
 
-<div className={orderStyle.tableSplit}>
+                    <div className={orderStyle.tableSplit}>
                         {/* =================================================
                             PRODUCTS TABLE
                             ================================================= */}
 
-                    <div className={orderStyle.tableLeft}>
+                        <div className={orderStyle.tableLeft}>
                             <div
                                 className={
                                     orderStyle.scrollContainer
@@ -2676,7 +2715,7 @@ const renderRemainingPayments = () => {
                             STATUS + PAYMENT
                             ================================================= */}
 
-                     <div className={orderStyle.tableRight}>
+                        <div className={orderStyle.tableRight}>
                             <div
                                 className={
                                     orderStyle.scrollContainer
@@ -2805,7 +2844,7 @@ const renderRemainingPayments = () => {
                                                                 alignItems: 'center',
                                                             }}
                                                         >
-                                                           {renderPaymentStatusCell(item)}
+                                                            {renderPaymentStatusCell(item)}
                                                         </div>
 
 
@@ -2994,6 +3033,7 @@ const renderRemainingPayments = () => {
 
             {/* =========================================================
                 REJECT PAYMENT REASON DIALOG
+                (shared by the main bank transfer and remaining payments)
                 ========================================================= */}
 
             <Dialog
@@ -3030,7 +3070,7 @@ const renderRemainingPayments = () => {
                             lineHeight: 1.5,
                         }}
                     >
-                        Tell us why this bank transfer could not be verified.
+                        Tell us why this payment could not be verified.
                         This reason will be saved with the order.
                     </p>
 
@@ -3042,7 +3082,7 @@ const renderRemainingPayments = () => {
                         maxRows={8}
                         placeholder="e.g. Amount not received, reference number does not match, receipt is unclear..."
                         value={rejectReason}
-                        disabled={bankTransferBusy}
+                        disabled={rejectBusy}
                         onChange={(e) => {
                             setRejectReason(
                                 e.target.value.slice(0, REJECT_REASON_MAX)
@@ -3076,7 +3116,7 @@ const renderRemainingPayments = () => {
                 <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
                     <Button
                         onClick={closeRejectModal}
-                        disabled={bankTransferBusy}
+                        disabled={rejectBusy}
                         sx={{
                             textTransform: 'none',
                             fontFamily: 'Poppins, sans-serif',
@@ -3092,7 +3132,7 @@ const renderRemainingPayments = () => {
                     <Button
                         variant="contained"
                         onClick={submitBankTransferRejection}
-                        disabled={bankTransferBusy || !rejectReason.trim()}
+                        disabled={rejectBusy || !rejectReason.trim()}
                         sx={{
                             textTransform: 'none',
                             fontFamily: 'Poppins, sans-serif',
@@ -3106,7 +3146,7 @@ const renderRemainingPayments = () => {
                             },
                         }}
                     >
-                        {bankTransferBusy ? 'Rejecting...' : 'Reject Payment'}
+                        {rejectBusy ? 'Rejecting...' : 'Reject Payment'}
                     </Button>
                 </DialogActions>
             </Dialog>
