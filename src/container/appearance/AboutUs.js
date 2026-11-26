@@ -42,6 +42,8 @@ const CustomAccordion = styled(Accordion)(({ theme }) => ({
 }));
 
 
+
+
 // Shared label style
 const labelSx = {
     fontWeight: '500',
